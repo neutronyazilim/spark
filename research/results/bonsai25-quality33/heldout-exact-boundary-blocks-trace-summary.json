@@ -1,0 +1,52 @@
+{
+  "backend": "hybrid",
+  "command": "corpus",
+  "compressed_archive": "Ternary-Bonsai-2.5-27B-exact-boundary-blocks.svq",
+  "dataset": "research/results/bonsai25-quality33/heldout-texts.json",
+  "execution": "native_cuda_with_cpu_auxiliary_ops",
+  "independent_sequences": [
+    {
+      "seconds": 9.569607441,
+      "sequence": 0,
+      "token_count": 24
+    },
+    {
+      "seconds": 10.93004366,
+      "sequence": 1,
+      "token_count": 32
+    },
+    {
+      "seconds": 6.526511622,
+      "sequence": 2,
+      "token_count": 22
+    },
+    {
+      "seconds": 7.44588978,
+      "sequence": 3,
+      "token_count": 27
+    }
+  ],
+  "residency": {
+    "available_projection_weight_budget_bytes": 2991652864,
+    "memory_limited": false,
+    "output_head_resident": true,
+    "post_upload_free_vram_bytes": 384892928,
+    "reserved_vram_headroom_bytes": 268435456,
+    "resident_layers": 64,
+    "resident_projection_weight_bytes": 2873165504,
+    "resident_weight_arena_bytes": 2873235200,
+    "total_layers": 64
+  },
+  "scope": "native teacher forcing with state reset per independent sequence; self-comparison is not evidence of candidate quality; compare original/candidate traces separately",
+  "scored_positions": 101,
+  "self_comparison": {
+    "candidate_mean_nll": 6.353024104258011,
+    "candidate_perplexity": 574.2266070755308,
+    "mean_kl_reference_to_candidate": 0.0,
+    "positions": 101,
+    "reference_mean_nll": 6.353024104258011,
+    "reference_perplexity": 574.2266070755308,
+    "top_token_agreement": 1.0
+  },
+  "source": "Ternary-Bonsai-2.5-27B-PTQ1_0.gguf"
+}

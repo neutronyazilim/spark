@@ -1,0 +1,37 @@
+{
+  "preferred_bytes": 3000000000,
+  "maximum_bytes": 3300000000,
+  "standalone_binding_implemented": false,
+  "artifacts": [
+    {
+      "file": "Ternary-Bonsai-2.5-27B-vq33-diverse.svq",
+      "serialized_bytes": 3299954688,
+      "sha256": "462f5d6e8351a409c15bdfe8577fd76af9e1be1d42789d3b43f00d17c022360b",
+      "within_3_3GB": true
+    },
+    {
+      "file": "Ternary-Bonsai-2.5-27B-vq33.svq",
+      "serialized_bytes": 3299954688,
+      "sha256": "33330b57ad7930322e518fc8137234bb6af7ef5ac0e1a21e83d0a2e92e947dd8",
+      "within_3_3GB": true
+    },
+    {
+      "file": "Ternary-Bonsai-2.5-27B-exact-boundary-blocks.svq",
+      "serialized_bytes": 3267461888,
+      "sha256": "fa81405ad1905c181e4b3e20589c8c9475297956bb68d71ded32e8f416b73723",
+      "within_3_3GB": true
+    },
+    {
+      "file": "Ternary-Bonsai-2.5-27B-exact-full-attention.svq",
+      "serialized_bytes": 3191847936,
+      "sha256": "80d51a814dc266655bfb2cf7e47b2c0c41eb4ab5a9e788e56b8ec837695624d3",
+      "within_3_3GB": true
+    },
+    {
+      "file": "Ternary-Bonsai-2.5-27B-exact-recurrent-qkv.svq",
+      "serialized_bytes": 3295284224,
+      "sha256": "c4618f42e50bbe30570ceb56b67a40cd84c6df99431af019bf94030d83dd08f0",
+      "within_3_3GB": true
+    }
+  ]
+}

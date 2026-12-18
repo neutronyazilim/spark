@@ -1,0 +1,90 @@
+[
+  {
+    "name": "restore-boundary-blocks",
+    "command": [
+      "target/release/spark-vq",
+      "restore",
+      "Ternary-Bonsai-2.5-27B-PTQ1_0.gguf",
+      "Ternary-Bonsai-2.5-27B-vq5-affine.svq",
+      "research/results/bonsai25-quality33/exact-boundary-blocks-names.json",
+      "Ternary-Bonsai-2.5-27B-exact-boundary-blocks.svq",
+      "3300000000"
+    ],
+    "environment_overrides": {},
+    "returncode": 0,
+    "seconds": 11.69408761698287
+  },
+  {
+    "name": "heldout-exact-boundary-blocks",
+    "command": [
+      "target/release/spark-eval",
+      "corpus",
+      "Ternary-Bonsai-2.5-27B-PTQ1_0.gguf",
+      "research/results/bonsai25-quality33/heldout-texts.json",
+      "research/work/heldout-exact-boundary-blocks.jsonl",
+      "hybrid"
+    ],
+    "environment_overrides": {
+      "SPARK_VQ_MODEL": "Ternary-Bonsai-2.5-27B-exact-boundary-blocks.svq"
+    },
+    "returncode": 0,
+    "seconds": 43.34941831900505
+  },
+  {
+    "name": "heldout-exact-boundary-blocks-comparison",
+    "command": [
+      "target/release/spark-research",
+      "compare-logits",
+      "research/work/heldout-original.jsonl",
+      "research/work/heldout-exact-boundary-blocks.jsonl"
+    ],
+    "environment_overrides": {},
+    "returncode": 0,
+    "seconds": 3.452548837987706
+  },
+  {
+    "name": "math-exact-boundary-blocks",
+    "command": [
+      "target/release/spark-eval",
+      "trace",
+      "Ternary-Bonsai-2.5-27B-PTQ1_0.gguf",
+      "research/results/bonsai25-native/math-tokens.json",
+      "research/work/math-exact-boundary-blocks.jsonl",
+      "hybrid"
+    ],
+    "environment_overrides": {
+      "SPARK_VQ_MODEL": "Ternary-Bonsai-2.5-27B-exact-boundary-blocks.svq"
+    },
+    "returncode": 0,
+    "seconds": 10.143162811000366
+  },
+  {
+    "name": "math-exact-boundary-blocks-comparison",
+    "command": [
+      "target/release/spark-research",
+      "compare-logits",
+      "research/work/tmp-artifacts/bonsai25-math-original-logits.jsonl",
+      "research/work/math-exact-boundary-blocks.jsonl"
+    ],
+    "environment_overrides": {},
+    "returncode": 0,
+    "seconds": 0.8877324360073544
+  },
+  {
+    "name": "math-exact-boundary-blocks-answer",
+    "command": [
+      "target/release/spark-eval",
+      "generate",
+      "Ternary-Bonsai-2.5-27B-PTQ1_0.gguf",
+      "research/results/bonsai25-native/math-prompt.txt",
+      "research/results/bonsai25-quality33/math-exact-boundary-blocks-answer.json",
+      "hybrid",
+      "8"
+    ],
+    "environment_overrides": {
+      "SPARK_VQ_MODEL": "Ternary-Bonsai-2.5-27B-exact-boundary-blocks.svq"
+    },
+    "returncode": 0,
+    "seconds": 8.292969784000888
+  }
+]

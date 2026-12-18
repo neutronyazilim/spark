@@ -151,7 +151,10 @@
       }
     }
   ],
-  "note": "Seven-length benchmark remains unrun. See bonsai25-native for original-model generation, CPU/hybrid matched logits, actual lossy archives, full-model quality failures, explicit CUDA validation and operator profiles. No short-context extrapolation to 262K or 40-45 tok/s.",
+  "note": "Seven-length benchmark remains unrun. See bonsai25-native for original-model generation, CPU/hybrid matched logits, actual lossy archives, full-model quality failures, explicit CUDA validation and operator profiles. No short-context extrapolation to 262K or 40-45 tok/s. Additional 3.3 GB experiments and architecture-specific precision ablations remain below useful quality; actual archives and independent-sequence comparisons are in bonsai25-quality33/.",
   "checkpoint_date": "2026-12-18",
-  "native_smoke_results": "bonsai25-native/"
+  "native_smoke_results": "bonsai25-native/",
+  "preferred_serialized_model_bytes": 3000000000,
+  "maximum_serialized_model_bytes": 3300000000,
+  "latest_quality_report": "../QUALITY33.md"
 }

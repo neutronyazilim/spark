@@ -1,0 +1,6 @@
+[
+  "<|im_start|>user\nWhat is 9 minus 4?<|im_end|>\n<|im_start|>assistant\n<think>\n</think>\n\n5.<|im_end|>\n",
+  "<|im_start|>user\nReturn Python code to double x.<|im_end|>\n<|im_start|>assistant\n<think>\n</think>\n\ndef double(x):\n    return x * 2<|im_end|>\n",
+  "<|im_start|>user\nTranslate dog to Turkish.<|im_end|>\n<|im_start|>assistant\n<think>\n</think>\n\nkopek.<|im_end|>\n",
+  "<|im_start|>user\nReturn JSON with ok set to true.<|im_end|>\n<|im_start|>assistant\n<think>\n</think>\n\n{\"ok\": true}<|im_end|>\n"
+]

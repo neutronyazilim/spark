@@ -1,0 +1,10 @@
+   Compiling spark v0.1.0 (/mnt/data/spark)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1.96s
+     Running tests/research_cli.rs (target/debug/build/spark/14f8896668048de9/out/research_cli-14f8896668048de9)
+
+running 2 tests
+test complete_container_budget_and_roundtrip_with_corruption ... ok
+test vector_model_archive_rewrite_and_malformed_files_are_checked ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.11s
+

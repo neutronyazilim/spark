@@ -1,0 +1,16 @@
+{
+  "command": [
+    "target/release/spark-vq",
+    "refine",
+    "Ternary-Bonsai-2.5-27B-PTQ1_0.gguf",
+    "Ternary-Bonsai-2.5-27B-vq5-affine.svq",
+    "/tmp/bonsai25-calibration",
+    "research/results/bonsai25-native/vq5-reconstruction.json",
+    "Ternary-Bonsai-2.5-27B-vq33.svq",
+    "3300000000",
+    "400"
+  ],
+  "returncode": 0,
+  "elapsed_seconds": 151.20599989398033,
+  "peak_child_rss_KiB": 2960204
+}

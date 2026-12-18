@@ -1,0 +1,18 @@
+[
+  {
+    "name": "heldout-exact-recurrent-qkv",
+    "command": [
+      "target/release/spark-eval",
+      "corpus",
+      "Ternary-Bonsai-2.5-27B-PTQ1_0.gguf",
+      "research/results/bonsai25-quality33/heldout-texts.json",
+      "research/work/heldout-exact-recurrent-qkv.jsonl",
+      "hybrid"
+    ],
+    "environment_overrides": {
+      "SPARK_VQ_MODEL": "Ternary-Bonsai-2.5-27B-exact-recurrent-qkv.svq"
+    },
+    "returncode": -15,
+    "seconds": 196.99157019899576
+  }
+]

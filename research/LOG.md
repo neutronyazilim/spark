@@ -273,3 +273,61 @@ The independently built clean staged snapshot also reproduced original math
 answer `4` and mixed-archive immediate EOS, with the same 256 MiB reserve and
 64-layer compressed projection residency. These results are recorded separately
 as `clean-index-original-answer.json` and `clean-index-mixed-answer.json`.
+
+
+## Quality-first 3.3 GB allowance and native weight arena — 2026-12-18
+
+The user clarified that 3 GB is preferred and 3,300,000,000 bytes is the complete
+serialized upper limit when quality benefits. The earlier 200–300 MB statement
+concerned this model-size allowance, not additional VRAM headroom. Updated native
+budget validation and contributor instructions; the backend reserve stays a
+separate execution policy. No existing commit was rewritten or pushed.
+
+Expanded measured codebook probing from 16 to all 400 compressed projections.
+Native exact allocation selected 341 upgrades and wrote 3,299,954,688 bytes.
+The 24-position math diagnostic improves from affine VQ5 PPL 591.1397 to 453.0172,
+but generation still ends immediately. Complete file size includes all metadata,
+scales, books, protected tensors, reconstruction parameters and padding.
+
+Added native independent-sequence capture/evaluation and a state-reset logit
+regression fixture. Four calibration sequences provide 95 original input/output
+pairs per projection, split 47/24/24 for fitting/tuning/held-out reporting. Composed
+affine correction keeps the same archive size and improves projection NMSE from
+0.1528688 to 0.1213210. It does not improve full-model quality: on the independent
+101-position corpus, PPL changes from 865.5191 to 865.8702 and KL worsens. The
+original's PPL is 32.35977. Better operator calibration is not represented as
+better model quality.
+
+Added native architecture-specific exact restoration within a lossy archive.
+Restored 48 recurrent QKV matrices (3,295,284,224 bytes) and 64 full-attention
+matrices (3,191,847,936 bytes); both fail to improve the corpus over affine VQ5.
+Restoring the first and last three complete blocks' 37 quantized projections
+performs best in this batch: 3,267,461,888 bytes, corpus PPL 574.2266, math PPL
+208.5519, compared with affine VQ5's 1027.9918 and 591.1397. This remains far below
+useful quality. Arithmetic and coding generation both emit immediate EOS.
+
+A restored-QKV upload exposed real allocation overhead/capacity failure. Keeping
+actual free-memory checks with separate allocations retained 54 layers rather
+than discarding the whole GPU upload; that partial diagnostic was stopped and
+excluded. Implemented one 256-byte-aligned native CUDA weight arena, capacity
+backoff at complete-layer boundaries and explicit head/residency/free-memory
+reporting. The restored-QKV archive then fits all 64 layers with 2,900,989,952
+payload bytes and 357,629,952 reported free VRAM bytes in the measured run. All
+three architecture candidates have full projection residency in their completed
+runs. GPU sharing varies; these are not controlled peak-VRAM or speed benchmarks.
+
+Moved only Spark's large temporary artifacts from a full RAM-backed /tmp onto
+workspace disk. A partial failed calibration capture was excluded and restarted
+in a fresh directory. Existing lossless SQ remains unchanged as a validated
+reference. New work is lossy compression and mixed precision, not another
+lossless repacking attempt.
+
+Tests and strict Clippy passed in the working tree and clean staged snapshot;
+explicit SM 8.6 vector and PTQ/Q1/Q2 GPU checks passed. A clean release build
+reproduced original-model arithmetic answer `4` after the allocator change and
+the lossy candidate's empty coding response. Archive hashes, actual sizes,
+commands, initial failures, paired comparisons and generation reports are under
+`results/bonsai25-quality33/`. See [QUALITY33.md](QUALITY33.md) for complete detail.
+
+Useful quality, 40–45 accepted tok/s, archive-only binding, nonlinear layer
+reconstruction, hierarchical 262K context and native MTP remain unfinished.

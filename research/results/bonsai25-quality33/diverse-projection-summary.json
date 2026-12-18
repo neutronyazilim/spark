@@ -1,0 +1,13 @@
+{
+  "calibration_sequences": 4,
+  "samples_per_projection": 95,
+  "train_samples": 47,
+  "tune_samples": 24,
+  "held_out_samples": 24,
+  "projection_count": 400,
+  "baseline_description": "3.3 GB mixed VQ with prior 20-sample affine correction",
+  "held_out_projection_NMSE_before": 0.15286881367391786,
+  "held_out_projection_NMSE_after": 0.12132095212338671,
+  "complete_bytes": 3299954688,
+  "interpretation": "projection proxy on calibration splits; full-model held-out corpus is evaluated separately; no quality preservation claim"
+}

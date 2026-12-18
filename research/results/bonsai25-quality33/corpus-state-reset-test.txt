@@ -1,0 +1,10 @@
+   Compiling spark v0.1.0 (/mnt/data/spark)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1.98s
+     Running tests/session_positions.rs (target/debug/build/spark/44ef631d15c4b035/out/session_positions-44ef631d15c4b035)
+
+running 2 tests
+test decode_and_next_turn_match_teacher_forced_cache_at_every_position ... ok
+test corpus_cli_resets_context_between_independent_sequences ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+

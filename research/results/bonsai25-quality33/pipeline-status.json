@@ -1,0 +1,222 @@
+[
+  {
+    "name": "math-vq33-trace",
+    "command": [
+      "target/release/spark-eval",
+      "trace",
+      "Ternary-Bonsai-2.5-27B-PTQ1_0.gguf",
+      "research/results/bonsai25-native/math-tokens.json",
+      "research/work/math-vq33.jsonl",
+      "hybrid"
+    ],
+    "environment_overrides": {
+      "SPARK_VQ_MODEL": "Ternary-Bonsai-2.5-27B-vq33.svq"
+    },
+    "returncode": 0,
+    "seconds": 19.420844940992538
+  },
+  {
+    "name": "math-vq33-comparison",
+    "command": [
+      "target/release/spark-research",
+      "compare-logits",
+      "research/work/tmp-artifacts/bonsai25-math-original-logits.jsonl",
+      "research/work/math-vq33.jsonl"
+    ],
+    "environment_overrides": {},
+    "returncode": 0,
+    "seconds": 1.5752808210090734
+  },
+  {
+    "name": "math-vq33-answer",
+    "command": [
+      "target/release/spark-eval",
+      "generate",
+      "Ternary-Bonsai-2.5-27B-PTQ1_0.gguf",
+      "research/results/bonsai25-native/math-prompt.txt",
+      "research/results/bonsai25-quality33/math-vq33-answer.json",
+      "hybrid",
+      "8"
+    ],
+    "environment_overrides": {
+      "SPARK_VQ_MODEL": "Ternary-Bonsai-2.5-27B-vq33.svq"
+    },
+    "returncode": 0,
+    "seconds": 16.871602983010234
+  },
+  {
+    "name": "diverse-calibration",
+    "command": [
+      "target/release/spark-eval",
+      "calibrate",
+      "Ternary-Bonsai-2.5-27B-PTQ1_0.gguf",
+      "research/results/bonsai25-quality33/diverse-calibration-texts.json",
+      "research/results/bonsai25-quality33/diverse-calibration.json",
+      "hybrid"
+    ],
+    "environment_overrides": {
+      "SPARK_CAPTURE_DIR": "research/work/calibration-diverse",
+      "SPARK_CAPTURE_MAX_SAMPLES": "128"
+    },
+    "returncode": 0,
+    "seconds": 290.8421551620122
+  },
+  {
+    "name": "diverse-reconstruction",
+    "command": [
+      "target/release/spark-vq",
+      "reconstruct",
+      "Ternary-Bonsai-2.5-27B-PTQ1_0.gguf",
+      "Ternary-Bonsai-2.5-27B-vq33.svq",
+      "research/work/calibration-diverse",
+      "Ternary-Bonsai-2.5-27B-vq33-diverse.svq",
+      "3300000000"
+    ],
+    "environment_overrides": {},
+    "returncode": 0,
+    "seconds": 48.943527521012584
+  },
+  {
+    "name": "heldout-original",
+    "command": [
+      "target/release/spark-eval",
+      "corpus",
+      "Ternary-Bonsai-2.5-27B-PTQ1_0.gguf",
+      "research/results/bonsai25-quality33/heldout-texts.json",
+      "research/work/heldout-original.jsonl",
+      "hybrid"
+    ],
+    "environment_overrides": {},
+    "returncode": 0,
+    "seconds": 267.0872198790021
+  },
+  {
+    "name": "heldout-affine3",
+    "command": [
+      "target/release/spark-eval",
+      "corpus",
+      "Ternary-Bonsai-2.5-27B-PTQ1_0.gguf",
+      "research/results/bonsai25-quality33/heldout-texts.json",
+      "research/work/heldout-affine3.jsonl",
+      "hybrid"
+    ],
+    "environment_overrides": {
+      "SPARK_VQ_MODEL": "Ternary-Bonsai-2.5-27B-vq5-affine.svq"
+    },
+    "returncode": 0,
+    "seconds": 43.13238856900716
+  },
+  {
+    "name": "heldout-affine3-comparison",
+    "command": [
+      "target/release/spark-research",
+      "compare-logits",
+      "research/work/heldout-original.jsonl",
+      "research/work/heldout-affine3.jsonl"
+    ],
+    "environment_overrides": {},
+    "returncode": 0,
+    "seconds": 3.9979226940195076
+  },
+  {
+    "name": "heldout-vq33",
+    "command": [
+      "target/release/spark-eval",
+      "corpus",
+      "Ternary-Bonsai-2.5-27B-PTQ1_0.gguf",
+      "research/results/bonsai25-quality33/heldout-texts.json",
+      "research/work/heldout-vq33.jsonl",
+      "hybrid"
+    ],
+    "environment_overrides": {
+      "SPARK_VQ_MODEL": "Ternary-Bonsai-2.5-27B-vq33.svq"
+    },
+    "returncode": 0,
+    "seconds": 39.67533669099794
+  },
+  {
+    "name": "heldout-vq33-comparison",
+    "command": [
+      "target/release/spark-research",
+      "compare-logits",
+      "research/work/heldout-original.jsonl",
+      "research/work/heldout-vq33.jsonl"
+    ],
+    "environment_overrides": {},
+    "returncode": 0,
+    "seconds": 3.4657267309958115
+  },
+  {
+    "name": "heldout-vq33-diverse",
+    "command": [
+      "target/release/spark-eval",
+      "corpus",
+      "Ternary-Bonsai-2.5-27B-PTQ1_0.gguf",
+      "research/results/bonsai25-quality33/heldout-texts.json",
+      "research/work/heldout-vq33-diverse.jsonl",
+      "hybrid"
+    ],
+    "environment_overrides": {
+      "SPARK_VQ_MODEL": "Ternary-Bonsai-2.5-27B-vq33-diverse.svq"
+    },
+    "returncode": 0,
+    "seconds": 38.551205308991484
+  },
+  {
+    "name": "heldout-vq33-diverse-comparison",
+    "command": [
+      "target/release/spark-research",
+      "compare-logits",
+      "research/work/heldout-original.jsonl",
+      "research/work/heldout-vq33-diverse.jsonl"
+    ],
+    "environment_overrides": {},
+    "returncode": 0,
+    "seconds": 3.7032243440044113
+  },
+  {
+    "name": "math-diverse-trace",
+    "command": [
+      "target/release/spark-eval",
+      "trace",
+      "Ternary-Bonsai-2.5-27B-PTQ1_0.gguf",
+      "research/results/bonsai25-native/math-tokens.json",
+      "research/work/math-diverse.jsonl",
+      "hybrid"
+    ],
+    "environment_overrides": {
+      "SPARK_VQ_MODEL": "Ternary-Bonsai-2.5-27B-vq33-diverse.svq"
+    },
+    "returncode": 0,
+    "seconds": 11.281952046992956
+  },
+  {
+    "name": "math-diverse-comparison",
+    "command": [
+      "target/release/spark-research",
+      "compare-logits",
+      "research/work/tmp-artifacts/bonsai25-math-original-logits.jsonl",
+      "research/work/math-diverse.jsonl"
+    ],
+    "environment_overrides": {},
+    "returncode": 0,
+    "seconds": 0.9340335679880809
+  },
+  {
+    "name": "math-diverse-answer",
+    "command": [
+      "target/release/spark-eval",
+      "generate",
+      "Ternary-Bonsai-2.5-27B-PTQ1_0.gguf",
+      "research/results/bonsai25-native/math-prompt.txt",
+      "research/results/bonsai25-quality33/math-diverse-answer.json",
+      "hybrid",
+      "8"
+    ],
+    "environment_overrides": {
+      "SPARK_VQ_MODEL": "Ternary-Bonsai-2.5-27B-vq33-diverse.svq"
+    },
+    "returncode": 0,
+    "seconds": 10.236807048990158
+  }
+]

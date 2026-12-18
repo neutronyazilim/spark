@@ -1,0 +1,5 @@
+[spark] native projection offload: 64/64 layers, output head true, 2873165504 weight bytes, 384892928 free VRAM bytes; remaining tensors execute on CPU
+independent sequence 0: 24 tokens, 9.570s
+independent sequence 1: 32 tokens, 10.930s
+independent sequence 2: 22 tokens, 6.527s
+independent sequence 3: 27 tokens, 7.446s

@@ -1,0 +1,21 @@
+{
+  "observations": [
+    {
+      "phase": "first wider calibration attempt",
+      "status": "failed_and_excluded",
+      "completed_sequences": 1,
+      "first_sequence_seconds": 116.281,
+      "error": "No space left on device",
+      "storage": "/tmp tmpfs, 7.7 GiB capacity, full during capture",
+      "partial_directory": "research/work/tmp-artifacts/bonsai25-calibration-diverse",
+      "recovery": "moved only Spark artifacts to workspace disk and restarted in a fresh directory"
+    },
+    {
+      "phase": "initial vq33 math trace concurrent with original calibration",
+      "status": "stopped_and_excluded",
+      "resident_layers": 2,
+      "resident_projection_weight_bytes": 81531648,
+      "reason": "competing full-model allocations make residency and timing unsuitable; rerun sequentially"
+    }
+  ]
+}

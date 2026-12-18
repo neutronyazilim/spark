@@ -1,0 +1,9 @@
+{
+  "positions": 24,
+  "mean_kl_reference_to_candidate": 2.9031064049695807,
+  "top_token_agreement": 0.3333333333333333,
+  "reference_mean_nll": 4.313211484481803,
+  "candidate_mean_nll": 5.340187725939635,
+  "reference_perplexity": 74.67993770258842,
+  "candidate_perplexity": 208.55185720789223
+}

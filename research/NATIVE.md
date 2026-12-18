@@ -1,5 +1,10 @@
 # Native Bonsai 2.5 checkpoint — 2026-12-18
 
+The serialized model limit has since been clarified: 3 GB is preferred and
+3,300,000,000 bytes is the upper limit when quality improves. This is separate
+from the runtime's VRAM reserve. The measurements below retain the earlier 3 GB
+checkpoint; current experiments are described in [QUALITY33.md](QUALITY33.md).
+
 Original-model inference now works in Spark. This continuation implements FP32
 recurrent alpha/beta projections, release-specific signed Hadamard transforms,
 inverse embeddings, grouped recurrent value-head output and native Unicode BPE
@@ -90,9 +95,9 @@ repeated uploads and an odd-shaped 5 × 1408 affine frame.
 
 VRAM availability is queried after context, modules and execution buffers exist.
 Default reserve is 256 MiB = 268,435,456 bytes. `SPARK_GPU_RESERVE_MIB` is clamped
-to 200,000,000–300,000,000 bytes after conversion. This follows the requested
-200–300 MB headroom. Weight uploads are bounded by both remaining memory and
-3,000,000,000 bytes. Other graphics applications were left running.
+to 200,000,000–300,000,000 bytes after conversion. This research-backend reserve
+is independent of the clarified 3.3 GB serialized model allowance. Weight uploads
+are bounded by both remaining memory and 3,000,000,000 bytes. Other graphics applications were left running.
 
 With this reserve the mixed candidate has all 64 compressed projection layers
 and the protected output head resident: 2,604,998,656 weight bytes. Embeddings,
@@ -151,12 +156,13 @@ cargo build --release --offline --bin spark-vq --bin spark-eval --bin spark-rese
 # Keep MODEL pointing at the complete official PTQ1_0 file.
 target/release/spark-vq pack "$MODEL" candidate.svq > training.json
 # Default policy protects token_embd.weight and output.weight, uses 5-bit
-# indices, ten Lloyd iterations and an exact complete-file 3,000,000,000-byte cap.
-SPARK_CAPTURE_DIR=/tmp/spark-calibration SPARK_CAPTURE_MAX_SAMPLES=20 \
+# indices, ten Lloyd iterations and an exact complete-file 3,300,000,000-byte cap.
+# Set policy budget_bytes=3000000000 to reproduce the earlier preferred-size trial.
+SPARK_CAPTURE_DIR=research/work/spark-calibration SPARK_CAPTURE_MAX_SAMPLES=20 \
   target/release/spark-eval trace "$MODEL" calibration-tokens.json original.jsonl hybrid
-target/release/spark-vq reconstruct "$MODEL" candidate.svq /tmp/spark-calibration \
+target/release/spark-vq reconstruct "$MODEL" candidate.svq research/work/spark-calibration \
   affine.svq > reconstruction.json
-target/release/spark-vq refine "$MODEL" affine.svq /tmp/spark-calibration \
+target/release/spark-vq refine "$MODEL" affine.svq research/work/spark-calibration \
   reconstruction.json mixed.svq > allocation.json
 SPARK_VQ_MODEL=mixed.svq target/release/spark-eval trace \
   "$MODEL" heldout-tokens.json candidate.jsonl hybrid
@@ -168,7 +174,11 @@ cargo clippy --offline --all-targets -- -D warnings
 cargo test --release --offline --test cuda_vector -- --ignored --nocapture
 ```
 
-Use fresh output paths; archive creation/refinement refuses overwrites. JSON
+Use fresh output paths; archive creation/refinement refuses overwrites. Current
+`reconstruct` and `refine` accept an optional final byte budget; `refine` also
+accepts a probe count (default 400). Pass `3000000000 16` to reproduce the earlier
+small refinement sweep. Store large calibration/logit files on disk under the
+ignored `research/work/`, since `/tmp` may be RAM-backed. JSON
 policies accept `default_bits`, `tensor_bits`, `protected`, `iterations` and
 `budget_bytes`; inspect `quant::vector_archive::Policy` for the exact schema.
 Record full-model logits and actual serialized bytes after each candidate,

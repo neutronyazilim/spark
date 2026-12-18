@@ -1,0 +1,9 @@
+   Compiling spark v0.1.0 (/mnt/data/spark/research/work/clean-index-final33)
+    Finished `release` profile [optimized] target(s) in 1.89s
+     Running tests/cuda_vector.rs (target/release/build/spark/0a809d6c0636ef50/out/cuda_vector-0a809d6c0636ef50)
+
+running 1 test
+test learned_vector_fused_gpu_matches_scalar_for_all_index_widths ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.22s
+

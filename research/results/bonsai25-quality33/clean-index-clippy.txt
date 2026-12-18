@@ -1,0 +1,2 @@
+    Checking spark v0.1.0 (/mnt/data/spark/research/work/clean-index-final33)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 7.82s

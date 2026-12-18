@@ -1,0 +1,48 @@
+{
+  "backend": "hybrid",
+  "command": "corpus",
+  "compressed_archive": null,
+  "dataset": "research/results/bonsai25-quality33/heldout-texts.json",
+  "execution": "native_cuda_with_cpu_auxiliary_ops",
+  "independent_sequences": [
+    {
+      "seconds": 64.673907877,
+      "sequence": 0,
+      "token_count": 24
+    },
+    {
+      "seconds": 78.216932542,
+      "sequence": 1,
+      "token_count": 32
+    },
+    {
+      "seconds": 54.843429235,
+      "sequence": 2,
+      "token_count": 22
+    },
+    {
+      "seconds": 62.627790136,
+      "sequence": 3,
+      "token_count": 27
+    }
+  ],
+  "residency": {
+    "available_projection_weight_budget_bytes": 2991652864,
+    "reserved_vram_headroom_bytes": 268435456,
+    "resident_layers": 32,
+    "resident_projection_weight_bytes": 2938880000,
+    "total_layers": 64
+  },
+  "scope": "native teacher forcing with state reset per independent sequence; self-comparison is not evidence of candidate quality; compare original/candidate traces separately",
+  "scored_positions": 101,
+  "self_comparison": {
+    "candidate_mean_nll": 3.4769158529438573,
+    "candidate_perplexity": 32.359765738833346,
+    "mean_kl_reference_to_candidate": 0.0,
+    "positions": 101,
+    "reference_mean_nll": 3.4769158529438573,
+    "reference_perplexity": 32.359765738833346,
+    "top_token_agreement": 1.0
+  },
+  "source": "Ternary-Bonsai-2.5-27B-PTQ1_0.gguf"
+}

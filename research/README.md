@@ -2,9 +2,11 @@
 
 Original Bonsai 2.5 now executes end to end using native Rust and PTX. Learned
 vector archives fit below 3,000,000,000 bytes, but every measured lossy candidate
-still fails the quality bar. A useful sub-3 GB model, 40–45 accepted tok/s,
+still fails the quality bar. The preferred target is 3 GB, with an authorized
+3.3 GB complete-file ceiling when quality benefits. A useful compressed model, 40–45 accepted tok/s,
 hierarchical 262K context and native MTP remain unachieved. See
-[NATIVE.md](NATIVE.md) for implementation details, commands and measured results.
+[NATIVE.md](NATIVE.md) and [QUALITY33.md](QUALITY33.md) for implementation details,
+commands and measured results.
 Existing inference commands remain available; `cargo run` defaults to `spark`.
 
 Build the independent native research binary:

@@ -1,0 +1,1 @@
+[spark] PTQ reference GPU initialization failed (cuMemAlloc failed with error code 2); using CPU

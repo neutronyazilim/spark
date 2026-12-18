@@ -1,0 +1,33 @@
+[
+  {
+    "name": "restore-recurrent-qkv",
+    "command": [
+      "target/release/spark-vq",
+      "restore",
+      "Ternary-Bonsai-2.5-27B-PTQ1_0.gguf",
+      "Ternary-Bonsai-2.5-27B-vq5-affine.svq",
+      "research/results/bonsai25-quality33/exact-recurrent-qkv-names.json",
+      "Ternary-Bonsai-2.5-27B-exact-recurrent-qkv.svq",
+      "3300000000"
+    ],
+    "environment_overrides": {},
+    "returncode": 0,
+    "seconds": 15.169011599005898
+  },
+  {
+    "name": "heldout-exact-recurrent-qkv",
+    "command": [
+      "target/release/spark-eval",
+      "corpus",
+      "Ternary-Bonsai-2.5-27B-PTQ1_0.gguf",
+      "research/results/bonsai25-quality33/heldout-texts.json",
+      "research/work/heldout-exact-recurrent-qkv.jsonl",
+      "hybrid"
+    ],
+    "environment_overrides": {
+      "SPARK_VQ_MODEL": "Ternary-Bonsai-2.5-27B-exact-recurrent-qkv.svq"
+    },
+    "returncode": -15,
+    "seconds": 157.22894924800494
+  }
+]

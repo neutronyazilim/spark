@@ -1,0 +1,163 @@
+[
+  {
+    "name": "heldout-exact-recurrent-qkv",
+    "command": [
+      "target/release/spark-eval",
+      "corpus",
+      "Ternary-Bonsai-2.5-27B-PTQ1_0.gguf",
+      "research/results/bonsai25-quality33/heldout-texts.json",
+      "research/work/heldout-exact-recurrent-qkv.jsonl",
+      "hybrid"
+    ],
+    "environment_overrides": {
+      "SPARK_VQ_MODEL": "Ternary-Bonsai-2.5-27B-exact-recurrent-qkv.svq"
+    },
+    "returncode": 0,
+    "seconds": 54.48175644301227
+  },
+  {
+    "name": "heldout-exact-recurrent-qkv-comparison",
+    "command": [
+      "target/release/spark-research",
+      "compare-logits",
+      "research/work/heldout-original.jsonl",
+      "research/work/heldout-exact-recurrent-qkv.jsonl"
+    ],
+    "environment_overrides": {},
+    "returncode": 0,
+    "seconds": 4.084593424020568
+  },
+  {
+    "name": "math-exact-recurrent-qkv",
+    "command": [
+      "target/release/spark-eval",
+      "trace",
+      "Ternary-Bonsai-2.5-27B-PTQ1_0.gguf",
+      "research/results/bonsai25-native/math-tokens.json",
+      "research/work/math-exact-recurrent-qkv.jsonl",
+      "hybrid"
+    ],
+    "environment_overrides": {
+      "SPARK_VQ_MODEL": "Ternary-Bonsai-2.5-27B-exact-recurrent-qkv.svq"
+    },
+    "returncode": 0,
+    "seconds": 22.6549104010046
+  },
+  {
+    "name": "math-exact-recurrent-qkv-comparison",
+    "command": [
+      "target/release/spark-research",
+      "compare-logits",
+      "research/work/tmp-artifacts/bonsai25-math-original-logits.jsonl",
+      "research/work/math-exact-recurrent-qkv.jsonl"
+    ],
+    "environment_overrides": {},
+    "returncode": 0,
+    "seconds": 0.910133224009769
+  },
+  {
+    "name": "math-exact-recurrent-qkv-answer",
+    "command": [
+      "target/release/spark-eval",
+      "generate",
+      "Ternary-Bonsai-2.5-27B-PTQ1_0.gguf",
+      "research/results/bonsai25-native/math-prompt.txt",
+      "research/results/bonsai25-quality33/math-exact-recurrent-qkv-answer.json",
+      "hybrid",
+      "8"
+    ],
+    "environment_overrides": {
+      "SPARK_VQ_MODEL": "Ternary-Bonsai-2.5-27B-exact-recurrent-qkv.svq"
+    },
+    "returncode": 0,
+    "seconds": 10.641305080003804
+  },
+  {
+    "name": "restore-full-attention",
+    "command": [
+      "target/release/spark-vq",
+      "restore",
+      "Ternary-Bonsai-2.5-27B-PTQ1_0.gguf",
+      "Ternary-Bonsai-2.5-27B-vq5-affine.svq",
+      "research/results/bonsai25-quality33/exact-full-attention-names.json",
+      "Ternary-Bonsai-2.5-27B-exact-full-attention.svq",
+      "3300000000"
+    ],
+    "environment_overrides": {},
+    "returncode": 0,
+    "seconds": 17.202329963998636
+  },
+  {
+    "name": "heldout-exact-full-attention",
+    "command": [
+      "target/release/spark-eval",
+      "corpus",
+      "Ternary-Bonsai-2.5-27B-PTQ1_0.gguf",
+      "research/results/bonsai25-quality33/heldout-texts.json",
+      "research/work/heldout-exact-full-attention.jsonl",
+      "hybrid"
+    ],
+    "environment_overrides": {
+      "SPARK_VQ_MODEL": "Ternary-Bonsai-2.5-27B-exact-full-attention.svq"
+    },
+    "returncode": 0,
+    "seconds": 39.766832253022585
+  },
+  {
+    "name": "heldout-exact-full-attention-comparison",
+    "command": [
+      "target/release/spark-research",
+      "compare-logits",
+      "research/work/heldout-original.jsonl",
+      "research/work/heldout-exact-full-attention.jsonl"
+    ],
+    "environment_overrides": {},
+    "returncode": 0,
+    "seconds": 3.855204296996817
+  },
+  {
+    "name": "math-exact-full-attention",
+    "command": [
+      "target/release/spark-eval",
+      "trace",
+      "Ternary-Bonsai-2.5-27B-PTQ1_0.gguf",
+      "research/results/bonsai25-native/math-tokens.json",
+      "research/work/math-exact-full-attention.jsonl",
+      "hybrid"
+    ],
+    "environment_overrides": {
+      "SPARK_VQ_MODEL": "Ternary-Bonsai-2.5-27B-exact-full-attention.svq"
+    },
+    "returncode": 0,
+    "seconds": 11.591613496013451
+  },
+  {
+    "name": "math-exact-full-attention-comparison",
+    "command": [
+      "target/release/spark-research",
+      "compare-logits",
+      "research/work/tmp-artifacts/bonsai25-math-original-logits.jsonl",
+      "research/work/math-exact-full-attention.jsonl"
+    ],
+    "environment_overrides": {},
+    "returncode": 0,
+    "seconds": 1.0329323059995659
+  },
+  {
+    "name": "math-exact-full-attention-answer",
+    "command": [
+      "target/release/spark-eval",
+      "generate",
+      "Ternary-Bonsai-2.5-27B-PTQ1_0.gguf",
+      "research/results/bonsai25-native/math-prompt.txt",
+      "research/results/bonsai25-quality33/math-exact-full-attention-answer.json",
+      "hybrid",
+      "8"
+    ],
+    "environment_overrides": {
+      "SPARK_VQ_MODEL": "Ternary-Bonsai-2.5-27B-exact-full-attention.svq"
+    },
+    "returncode": 0,
+    "seconds": 10.440467575012008
+  }
+]

@@ -1,0 +1,40 @@
+{
+  "backend": "hybrid",
+  "command": "calibrate",
+  "compressed_archive": null,
+  "dataset": "research/results/bonsai25-quality33/diverse-calibration-texts.json",
+  "execution": "native_cuda_with_cpu_auxiliary_ops",
+  "independent_sequences": [
+    {
+      "seconds": 94.368238189,
+      "sequence": 0,
+      "token_count": 24
+    },
+    {
+      "seconds": 72.622000362,
+      "sequence": 1,
+      "token_count": 28
+    },
+    {
+      "seconds": 58.93109596,
+      "sequence": 2,
+      "token_count": 22
+    },
+    {
+      "seconds": 55.821306191,
+      "sequence": 3,
+      "token_count": 21
+    }
+  ],
+  "residency": {
+    "available_projection_weight_budget_bytes": 2991652864,
+    "reserved_vram_headroom_bytes": 268435456,
+    "resident_layers": 32,
+    "resident_projection_weight_bytes": 2938880000,
+    "total_layers": 64
+  },
+  "scope": "native teacher forcing with state reset per independent sequence; self-comparison is not evidence of candidate quality; compare original/candidate traces separately",
+  "scored_positions": 0,
+  "self_comparison": null,
+  "source": "Ternary-Bonsai-2.5-27B-PTQ1_0.gguf"
+}

@@ -1,0 +1,6 @@
+[
+  "<|im_start|>user\nCompute 3 * 7.<|im_end|>\n<|im_start|>assistant\n<think>\n</think>\n\n21.<|im_end|>\n",
+  "<|im_start|>user\nWrite a Python identity function.<|im_end|>\n<|im_start|>assistant\n<think>\n</think>\n\ndef identity(x):\n    return x<|im_end|>\n",
+  "<|im_start|>user\nTranslate cat to Turkish.<|im_end|>\n<|im_start|>assistant\n<think>\n</think>\n\nkedi.<|im_end|>\n",
+  "<|im_start|>user\nName one primary color.<|im_end|>\n<|im_start|>assistant\n<think>\n</think>\n\nBlue.<|im_end|>\n"
+]

@@ -1,0 +1,94 @@
+{
+  "preferred_bytes": 3000000000,
+  "maximum_bytes": 3300000000,
+  "heldout_protocol": "101 teacher-forced positions over four independent sequences, separate from calibration; small diagnostic, not a general benchmark",
+  "lowest_measured_corpus_PPL_candidate": "exact-boundary-blocks",
+  "useful_quality_recovered": false,
+  "accepted_generation_40_to_45_tps_demonstrated": false,
+  "experiments": [
+    {
+      "candidate": "affine3",
+      "complete_serialized_bytes": 2984705024,
+      "quality_accepted": false,
+      "comparison": {
+        "positions": 101,
+        "mean_kl_reference_to_candidate": 4.4923382408182135,
+        "top_token_agreement": 0.25742574257425743,
+        "reference_mean_nll": 3.4769158529438573,
+        "candidate_mean_nll": 6.9353624399934315,
+        "reference_perplexity": 32.359765738833346,
+        "candidate_perplexity": 1027.9917698426596
+      }
+    },
+    {
+      "candidate": "mixed33",
+      "complete_serialized_bytes": 3299954688,
+      "quality_accepted": false,
+      "comparison": {
+        "positions": 101,
+        "mean_kl_reference_to_candidate": 4.316102561058743,
+        "top_token_agreement": 0.2079207920792079,
+        "reference_mean_nll": 3.4769158529438573,
+        "candidate_mean_nll": 6.763329443947492,
+        "reference_perplexity": 32.359765738833346,
+        "candidate_perplexity": 865.5191012169524
+      }
+    },
+    {
+      "candidate": "mixed33-diverse",
+      "complete_serialized_bytes": 3299954688,
+      "quality_accepted": false,
+      "comparison": {
+        "positions": 101,
+        "mean_kl_reference_to_candidate": 4.394814814713147,
+        "top_token_agreement": 0.21782178217821782,
+        "reference_mean_nll": 3.4769158529438573,
+        "candidate_mean_nll": 6.763734997419519,
+        "reference_perplexity": 32.359765738833346,
+        "candidate_perplexity": 865.8701866807091
+      }
+    },
+    {
+      "candidate": "exact-recurrent-qkv",
+      "complete_serialized_bytes": 3295284224,
+      "quality_accepted": false,
+      "comparison": {
+        "positions": 101,
+        "mean_kl_reference_to_candidate": 4.3607737581556005,
+        "top_token_agreement": 0.25742574257425743,
+        "reference_mean_nll": 3.4769158529438573,
+        "candidate_mean_nll": 6.947028258728213,
+        "reference_perplexity": 32.359765738833346,
+        "candidate_perplexity": 1040.054358677065
+      }
+    },
+    {
+      "candidate": "exact-full-attention",
+      "complete_serialized_bytes": 3191847936,
+      "quality_accepted": false,
+      "comparison": {
+        "positions": 101,
+        "mean_kl_reference_to_candidate": 4.519487520442675,
+        "top_token_agreement": 0.21782178217821782,
+        "reference_mean_nll": 3.4769158529438573,
+        "candidate_mean_nll": 6.957450283442678,
+        "reference_perplexity": 32.359765738833346,
+        "candidate_perplexity": 1050.950512271713
+      }
+    },
+    {
+      "candidate": "exact-boundary-blocks",
+      "complete_serialized_bytes": 3267461888,
+      "quality_accepted": false,
+      "comparison": {
+        "positions": 101,
+        "mean_kl_reference_to_candidate": 4.037135774237414,
+        "top_token_agreement": 0.2376237623762376,
+        "reference_mean_nll": 3.4769158529438573,
+        "candidate_mean_nll": 6.353024104258011,
+        "reference_perplexity": 32.359765738833346,
+        "candidate_perplexity": 574.2266070755308
+      }
+    }
+  ]
+}
