@@ -1,0 +1,477 @@
+{
+  "started_unix": 1797601954.5151315,
+  "phases": [
+    {
+      "name": "gpu",
+      "start": 1797601954.515167,
+      "args": [
+        "nvidia-smi",
+        "--query-gpu=name,memory.total,driver_version,compute_cap",
+        "--format=csv"
+      ],
+      "returncode": 0,
+      "seconds": 0.03871631622314453
+    },
+    {
+      "name": "rust-install",
+      "start": 1797601954.6838722,
+      "args": [
+        "sh",
+        "/kaggle/temp/spark/rustup-init.sh",
+        "-y",
+        "--profile",
+        "minimal"
+      ],
+      "returncode": 0,
+      "seconds": 12.961153984069824
+    },
+    {
+      "name": "rust-version",
+      "start": 1797601967.6454577,
+      "args": [
+        "rustc",
+        "--version"
+      ],
+      "returncode": 0,
+      "seconds": 0.015521526336669922
+    },
+    {
+      "name": "build",
+      "start": 1797601967.6612654,
+      "args": [
+        "cargo",
+        "build",
+        "--release",
+        "--locked",
+        "--bins"
+      ],
+      "returncode": 0,
+      "seconds": 32.003819704055786
+    },
+    {
+      "name": "t4-vector",
+      "start": 1797601999.6655822,
+      "args": [
+        "cargo",
+        "test",
+        "--release",
+        "--locked",
+        "--test",
+        "cuda_vector",
+        "--",
+        "--ignored",
+        "--nocapture"
+      ],
+      "returncode": 0,
+      "seconds": 1.6566476821899414
+    },
+    {
+      "name": "t4-ternary",
+      "start": 1797602001.3227139,
+      "args": [
+        "cargo",
+        "test",
+        "--release",
+        "--locked",
+        "--test",
+        "cuda_ternary",
+        "--",
+        "--nocapture"
+      ],
+      "returncode": 0,
+      "seconds": 1.1452929973602295
+    },
+    {
+      "name": "download-original",
+      "start": 1797602002.4684536,
+      "args": [
+        "curl",
+        "--fail",
+        "--location",
+        "--retry",
+        "5",
+        "--output",
+        "/kaggle/temp/spark/original.gguf",
+        "https://huggingface.co/prism-ml/Ternary-Bonsai-2.5-27B-GGUF/resolve/28a7093cc25bc151cc2b284c5570f12ce343fdcf/Ternary-Bonsai-2.5-27B-PTQ1_0.gguf"
+      ],
+      "returncode": 0,
+      "seconds": 63.333988666534424
+    },
+    {
+      "name": "original-corpus",
+      "start": 1797602083.5251653,
+      "args": [
+        "/kaggle/temp/spark/target/release/spark-eval",
+        "corpus",
+        "/kaggle/temp/spark/original.gguf",
+        "/kaggle/temp/spark/research/results/bonsai25-quality33/heldout-texts.json",
+        "/kaggle/working/spark-results/original.jsonl",
+        "hybrid"
+      ],
+      "returncode": 0,
+      "seconds": 53.20150399208069
+    },
+    {
+      "name": "teacher-capture",
+      "start": 1797602136.7272513,
+      "args": [
+        "/kaggle/temp/spark/target/release/spark-eval",
+        "calibrate",
+        "/kaggle/temp/spark/original.gguf",
+        "/kaggle/temp/spark/kaggle-calibration.json",
+        "/kaggle/working/spark-results/calibration.json",
+        "hybrid"
+      ],
+      "returncode": 0,
+      "seconds": 108.94159603118896
+    },
+    {
+      "name": "learn-codebooks",
+      "start": 1797602245.6694772,
+      "args": [
+        "/kaggle/temp/spark/target/release/spark-vq",
+        "pack",
+        "/kaggle/temp/spark/original.gguf",
+        "/kaggle/temp/spark/base.svq"
+      ],
+      "returncode": 0,
+      "seconds": 130.86442279815674
+    },
+    {
+      "name": "base-corpus",
+      "start": 1797602384.6022372,
+      "args": [
+        "/kaggle/temp/spark/target/release/spark-eval",
+        "corpus",
+        "/kaggle/temp/spark/original.gguf",
+        "/kaggle/temp/spark/research/results/bonsai25-quality33/heldout-texts.json",
+        "/kaggle/working/spark-results/base.jsonl",
+        "hybrid"
+      ],
+      "returncode": 0,
+      "seconds": 49.96645760536194
+    },
+    {
+      "name": "base-comparison",
+      "start": 1797602434.5691614,
+      "args": [
+        "/kaggle/temp/spark/target/release/spark-research",
+        "compare-logits",
+        "/kaggle/working/spark-results/original.jsonl",
+        "/kaggle/working/spark-results/base.jsonl"
+      ],
+      "returncode": 0,
+      "seconds": 4.003728628158569
+    },
+    {
+      "name": "base-math",
+      "start": 1797602438.5735576,
+      "args": [
+        "/kaggle/temp/spark/target/release/spark-eval",
+        "generate",
+        "/kaggle/temp/spark/original.gguf",
+        "/kaggle/temp/spark/math.txt",
+        "/kaggle/working/spark-results/base-math.json",
+        "hybrid",
+        "32"
+      ],
+      "returncode": 0,
+      "seconds": 24.21516180038452
+    },
+    {
+      "name": "base-code",
+      "start": 1797602462.7893581,
+      "args": [
+        "/kaggle/temp/spark/target/release/spark-eval",
+        "generate",
+        "/kaggle/temp/spark/original.gguf",
+        "/kaggle/temp/spark/code.txt",
+        "/kaggle/working/spark-results/base-code.json",
+        "hybrid",
+        "32"
+      ],
+      "returncode": 0,
+      "seconds": 24.568286180496216
+    },
+    {
+      "name": "affine-reconstruct",
+      "start": 1797602487.3586144,
+      "args": [
+        "/kaggle/temp/spark/target/release/spark-vq",
+        "reconstruct",
+        "/kaggle/temp/spark/original.gguf",
+        "/kaggle/temp/spark/base.svq",
+        "/kaggle/temp/spark/calibration",
+        "/kaggle/temp/spark/affine.svq",
+        "3300000000"
+      ],
+      "returncode": 0,
+      "seconds": 48.78799891471863
+    },
+    {
+      "name": "affine-corpus",
+      "start": 1797602544.6744032,
+      "args": [
+        "/kaggle/temp/spark/target/release/spark-eval",
+        "corpus",
+        "/kaggle/temp/spark/original.gguf",
+        "/kaggle/temp/spark/research/results/bonsai25-quality33/heldout-texts.json",
+        "/kaggle/working/spark-results/affine.jsonl",
+        "hybrid"
+      ],
+      "returncode": 0,
+      "seconds": 59.49786639213562
+    },
+    {
+      "name": "affine-comparison",
+      "start": 1797602604.1729424,
+      "args": [
+        "/kaggle/temp/spark/target/release/spark-research",
+        "compare-logits",
+        "/kaggle/working/spark-results/original.jsonl",
+        "/kaggle/working/spark-results/affine.jsonl"
+      ],
+      "returncode": 0,
+      "seconds": 6.021333694458008
+    },
+    {
+      "name": "affine-math",
+      "start": 1797602610.1951816,
+      "args": [
+        "/kaggle/temp/spark/target/release/spark-eval",
+        "generate",
+        "/kaggle/temp/spark/original.gguf",
+        "/kaggle/temp/spark/math.txt",
+        "/kaggle/working/spark-results/affine-math.json",
+        "hybrid",
+        "32"
+      ],
+      "returncode": 0,
+      "seconds": 13.705846071243286
+    },
+    {
+      "name": "affine-code",
+      "start": 1797602623.901831,
+      "args": [
+        "/kaggle/temp/spark/target/release/spark-eval",
+        "generate",
+        "/kaggle/temp/spark/original.gguf",
+        "/kaggle/temp/spark/code.txt",
+        "/kaggle/working/spark-results/affine-code.json",
+        "hybrid",
+        "32"
+      ],
+      "returncode": 0,
+      "seconds": 13.804959058761597
+    },
+    {
+      "name": "sensitivity-mixed",
+      "start": 1797602637.7077842,
+      "args": [
+        "/kaggle/temp/spark/target/release/spark-vq",
+        "refine",
+        "/kaggle/temp/spark/original.gguf",
+        "/kaggle/temp/spark/affine.svq",
+        "/kaggle/temp/spark/calibration",
+        "/kaggle/working/spark-results/affine-reconstruct.stdout.log",
+        "/kaggle/temp/spark/mixed.svq",
+        "3300000000",
+        "400"
+      ],
+      "returncode": 0,
+      "seconds": 219.8778793811798
+    },
+    {
+      "name": "mixed-corpus",
+      "start": 1797602867.1625178,
+      "args": [
+        "/kaggle/temp/spark/target/release/spark-eval",
+        "corpus",
+        "/kaggle/temp/spark/original.gguf",
+        "/kaggle/temp/spark/research/results/bonsai25-quality33/heldout-texts.json",
+        "/kaggle/working/spark-results/mixed.jsonl",
+        "hybrid"
+      ],
+      "returncode": 0,
+      "seconds": 60.419480085372925
+    },
+    {
+      "name": "mixed-comparison",
+      "start": 1797602927.5826583,
+      "args": [
+        "/kaggle/temp/spark/target/release/spark-research",
+        "compare-logits",
+        "/kaggle/working/spark-results/original.jsonl",
+        "/kaggle/working/spark-results/mixed.jsonl"
+      ],
+      "returncode": 0,
+      "seconds": 4.294192790985107
+    },
+    {
+      "name": "mixed-math",
+      "start": 1797602931.8777602,
+      "args": [
+        "/kaggle/temp/spark/target/release/spark-eval",
+        "generate",
+        "/kaggle/temp/spark/original.gguf",
+        "/kaggle/temp/spark/math.txt",
+        "/kaggle/working/spark-results/mixed-math.json",
+        "hybrid",
+        "32"
+      ],
+      "returncode": 0,
+      "seconds": 13.682406902313232
+    },
+    {
+      "name": "mixed-code",
+      "start": 1797602945.5609386,
+      "args": [
+        "/kaggle/temp/spark/target/release/spark-eval",
+        "generate",
+        "/kaggle/temp/spark/original.gguf",
+        "/kaggle/temp/spark/code.txt",
+        "/kaggle/working/spark-results/mixed-code.json",
+        "hybrid",
+        "32"
+      ],
+      "returncode": 0,
+      "seconds": 14.001882791519165
+    },
+    {
+      "name": "restore-boundaries",
+      "start": 1797602959.563787,
+      "args": [
+        "/kaggle/temp/spark/target/release/spark-vq",
+        "restore",
+        "/kaggle/temp/spark/original.gguf",
+        "/kaggle/temp/spark/affine.svq",
+        "/kaggle/temp/spark/research/results/bonsai25-quality33/exact-boundary-blocks-names.json",
+        "/kaggle/temp/spark/boundary.svq",
+        "3300000000"
+      ],
+      "returncode": 0,
+      "seconds": 16.988544702529907
+    },
+    {
+      "name": "boundary-corpus",
+      "start": 1797602986.169877,
+      "args": [
+        "/kaggle/temp/spark/target/release/spark-eval",
+        "corpus",
+        "/kaggle/temp/spark/original.gguf",
+        "/kaggle/temp/spark/research/results/bonsai25-quality33/heldout-texts.json",
+        "/kaggle/working/spark-results/boundary.jsonl",
+        "hybrid"
+      ],
+      "returncode": 0,
+      "seconds": 53.60387659072876
+    },
+    {
+      "name": "boundary-comparison",
+      "start": 1797603039.7744865,
+      "args": [
+        "/kaggle/temp/spark/target/release/spark-research",
+        "compare-logits",
+        "/kaggle/working/spark-results/original.jsonl",
+        "/kaggle/working/spark-results/boundary.jsonl"
+      ],
+      "returncode": 0,
+      "seconds": 4.034903287887573
+    },
+    {
+      "name": "boundary-math",
+      "start": 1797603043.8103683,
+      "args": [
+        "/kaggle/temp/spark/target/release/spark-eval",
+        "generate",
+        "/kaggle/temp/spark/original.gguf",
+        "/kaggle/temp/spark/math.txt",
+        "/kaggle/working/spark-results/boundary-math.json",
+        "hybrid",
+        "32"
+      ],
+      "returncode": 0,
+      "seconds": 12.93329906463623
+    },
+    {
+      "name": "boundary-code",
+      "start": 1797603056.7446022,
+      "args": [
+        "/kaggle/temp/spark/target/release/spark-eval",
+        "generate",
+        "/kaggle/temp/spark/original.gguf",
+        "/kaggle/temp/spark/code.txt",
+        "/kaggle/working/spark-results/boundary-code.json",
+        "hybrid",
+        "32"
+      ],
+      "returncode": 0,
+      "seconds": 12.610321760177612
+    }
+  ],
+  "scope": "native learned vector codebooks and affine projection reconstruction; not full nonlinear layer reconstruction",
+  "serialized_limit_bytes": 3300000000,
+  "gpu_use": "device 0 only; GPU memory is not pooled",
+  "candidates": [
+    {
+      "name": "base",
+      "bytes": 2953509888,
+      "sha256": "879d21c28fe395c93ae1d36f89dc2aadeeaae27e810e303ef3fae0c957e09ee2",
+      "metrics": {
+        "positions": 101,
+        "mean_kl_reference_to_candidate": 6.820785182769732,
+        "top_token_agreement": 0.019801980198019802,
+        "reference_mean_nll": 3.476915791695383,
+        "candidate_mean_nll": 9.420181298809588,
+        "reference_perplexity": 32.35976375684712,
+        "candidate_perplexity": 12334.818304890228
+      }
+    },
+    {
+      "name": "affine",
+      "bytes": 2984705024,
+      "sha256": "a21fe1565fabd46675d8d29e25f758cd23289b33a6b187c3c0887e5643e549c6",
+      "metrics": {
+        "positions": 101,
+        "mean_kl_reference_to_candidate": 4.966148698166507,
+        "top_token_agreement": 0.21782178217821782,
+        "reference_mean_nll": 3.476915791695383,
+        "candidate_mean_nll": 7.279440560715842,
+        "reference_perplexity": 32.35976375684712,
+        "candidate_perplexity": 1450.176512429568
+      }
+    },
+    {
+      "name": "mixed",
+      "bytes": 3299957760,
+      "sha256": "a1eeeb2cddc5e69a27f5df0aa68ac0fcd6d0043b094194a5016c7a66d6ca091a",
+      "metrics": {
+        "positions": 101,
+        "mean_kl_reference_to_candidate": 4.769273619530748,
+        "top_token_agreement": 0.21782178217821782,
+        "reference_mean_nll": 3.476915791695383,
+        "candidate_mean_nll": 7.168586282107884,
+        "reference_perplexity": 32.35976375684712,
+        "candidate_perplexity": 1298.008287553773
+      }
+    },
+    {
+      "name": "boundary",
+      "bytes": 3267461888,
+      "sha256": "6cc64b815d806de8ca3acfe87acd234d70d7109fc81cad725ff73e9223fdd299",
+      "metrics": {
+        "positions": 101,
+        "mean_kl_reference_to_candidate": 4.370641575092568,
+        "top_token_agreement": 0.21782178217821782,
+        "reference_mean_nll": 3.476915791695383,
+        "candidate_mean_nll": 6.548192824396783,
+        "reference_perplexity": 32.35976375684712,
+        "candidate_perplexity": 697.9816579418193
+      }
+    }
+  ],
+  "completed_unix": 1797603070.8699734,
+  "lowest_measured_perplexity_candidate": "boundary",
+  "retained_candidate": "boundary",
+  "quality_status": "measurements only; no quality recovery or speed target asserted"
+}

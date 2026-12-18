@@ -36,34 +36,63 @@ impl VectorKernel {
         inputs: &[Vec<f32>],
     ) -> Result<Vec<Vec<f32>>, String> {
         let frame = crate::quant::vector::Frame::parse(bytes)?;
+        if inputs.iter().any(|x| x.len() != frame.cols) {
+            return Err("calibration input width mismatch".into());
+        }
+        if inputs.is_empty() {
+            return Ok(Vec::new());
+        }
+        // Bound workspace independently of calibration corpus size. One launch
+        // evaluates up to 32 samples with the same immutable compressed weights.
+        let batch = inputs.len().min(32);
+        let input_bytes = frame
+            .cols
+            .checked_mul(4)
+            .and_then(|n| n.checked_mul(batch))
+            .ok_or("input size overflow")?;
+        let row_bytes = frame.rows.checked_mul(4).ok_or("output size overflow")?;
+        let output_bytes = row_bytes.checked_mul(batch).ok_or("output size overflow")?;
         let weights = Buffer::new(&self.device, bytes.len())?;
-        let input = Buffer::new(
-            &self.device,
-            frame.cols.checked_mul(4).ok_or("input size overflow")?,
-        )?;
-        let output = Buffer::new(
-            &self.device,
-            frame.rows.checked_mul(4).ok_or("output size overflow")?,
-        )?;
+        let input = Buffer::new(&self.device, input_bytes)?;
+        let output = Buffer::new(&self.device, output_bytes)?;
         self.device.copy_to_device(weights.ptr, bytes)?;
-        let mut predictions = Vec::new();
-        for x in inputs {
-            if x.len() != frame.cols {
-                return Err("calibration input width mismatch".into());
-            }
-            let packed: Vec<u8> = x.iter().flat_map(|v| v.to_le_bytes()).collect();
+        let mut predictions = Vec::with_capacity(inputs.len());
+        for chunk in inputs.chunks(batch) {
+            let packed: Vec<u8> = chunk
+                .iter()
+                .flatten()
+                .flat_map(|v| v.to_le_bytes())
+                .collect();
             self.device.copy_to_device(input.ptr, &packed)?;
-            self.launch(weights.ptr, input.ptr, output.ptr, frame.cols, frame.rows)?;
-            let mut bytes = vec![0u8; frame.rows * 4];
+            // Pageable HtoD can return after staging while legacy-stream DMA
+            // is still pending. Our nonblocking compute stream must not race
+            // that upload. Synchronize only stream 0, never the whole context
+            // (which could contain the persistent keepalive kernel).
+            let status = unsafe { (self.device.driver.cu_stream_synchronize)(0) };
+            if status != 0 {
+                return Err(format!(
+                    "calibration upload synchronization failed: {status}"
+                ));
+            }
+            self.launch_batch(
+                weights.ptr,
+                input.ptr,
+                output.ptr,
+                frame.cols,
+                frame.rows,
+                chunk.len(),
+            )?;
+            let mut bytes = vec![0u8; row_bytes * chunk.len()];
             self.device.copy_from_device(&mut bytes, output.ptr)?;
-            predictions.push(
-                bytes
-                    .as_chunks::<4>()
-                    .0
-                    .iter()
-                    .map(|b| f32::from_le_bytes(*b))
-                    .collect(),
-            );
+            for row in bytes.chunks_exact(row_bytes) {
+                predictions.push(
+                    row.as_chunks::<4>()
+                        .0
+                        .iter()
+                        .map(|b| f32::from_le_bytes(*b))
+                        .collect(),
+                );
+            }
         }
         Ok(predictions)
     }
@@ -105,6 +134,21 @@ impl VectorKernel {
         cols: usize,
         rows: usize,
     ) -> Result<(), String> {
+        self.launch_batch(frame, input, output, cols, rows, 1)
+    }
+    fn launch_batch(
+        &self,
+        frame: usize,
+        input: usize,
+        output: usize,
+        cols: usize,
+        rows: usize,
+        samples: usize,
+    ) -> Result<(), String> {
+        let samples = u32::try_from(samples)
+            .ok()
+            .filter(|&n| n > 0 && n <= 32)
+            .ok_or("invalid vector sample batch")?;
         let cols = u32::try_from(cols).map_err(|_| "vector columns exceed u32")?;
         let rows = u32::try_from(rows).map_err(|_| "vector rows exceed u32")?;
         let mut args = [
@@ -120,7 +164,7 @@ impl VectorKernel {
             (self.device.driver.cu_launch_kernel)(
                 self.function,
                 rows.div_ceil(4),
-                1,
+                samples,
                 1,
                 32,
                 4,

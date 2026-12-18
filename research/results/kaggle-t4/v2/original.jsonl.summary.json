@@ -1,0 +1,52 @@
+{
+  "backend": "hybrid",
+  "command": "corpus",
+  "compressed_archive": null,
+  "dataset": "/kaggle/temp/spark/research/results/bonsai25-quality33/heldout-texts.json",
+  "execution": "native_cuda_with_cpu_auxiliary_ops",
+  "independent_sequences": [
+    {
+      "seconds": 11.01237565,
+      "sequence": 0,
+      "token_count": 24
+    },
+    {
+      "seconds": 14.163066777,
+      "sequence": 1,
+      "token_count": 32
+    },
+    {
+      "seconds": 10.007488832,
+      "sequence": 2,
+      "token_count": 22
+    },
+    {
+      "seconds": 13.774968928,
+      "sequence": 3,
+      "token_count": 27
+    }
+  ],
+  "residency": {
+    "available_projection_weight_budget_bytes": 8000000000,
+    "memory_limited": false,
+    "output_head_resident": true,
+    "post_upload_free_vram_bytes": 9920380928,
+    "reserved_vram_headroom_bytes": 268435456,
+    "resident_layers": 64,
+    "resident_projection_weight_bytes": 5599641600,
+    "resident_weight_arena_bytes": 5599641600,
+    "total_layers": 64
+  },
+  "scope": "native teacher forcing with state reset per independent sequence; self-comparison is not evidence of candidate quality; compare original/candidate traces separately",
+  "scored_positions": 101,
+  "self_comparison": {
+    "candidate_mean_nll": 3.476915791695383,
+    "candidate_perplexity": 32.35976375684712,
+    "mean_kl_reference_to_candidate": 0.0,
+    "positions": 101,
+    "reference_mean_nll": 3.476915791695383,
+    "reference_perplexity": 32.35976375684712,
+    "top_token_agreement": 1.0
+  },
+  "source": "/kaggle/temp/spark/original.gguf"
+}

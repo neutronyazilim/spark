@@ -14,6 +14,10 @@
  .reg .f32 %f<24>;
  ld.param.u64 %p0,[frame_ptr];ld.param.u64 %p1,[input_ptr];ld.param.u64 %p2,[output_ptr];
  ld.param.u32 %r0,[cols];ld.param.u32 %r1,[rows];
+ // Grid Y selects an independent calibration sample; ordinary GEMV uses Y=1.
+ mov.u32 %r17,%ctaid.y;
+ mul.wide.u32 %p17,%r17,%r0;shl.b64 %p17,%p17,2;add.u64 %p1,%p1,%p17;
+ mul.wide.u32 %p18,%r17,%r1;shl.b64 %p18,%p18,2;add.u64 %p2,%p2,%p18;
  mov.u32 %r2,%tid.x;mov.u32 %r3,%tid.y;mov.u32 %r4,%ctaid.x;mov.u32 %r5,%ntid.y;mad.lo.u32 %r3,%r4,%r5,%r3;
  setp.ge.u32 %bad,%r3,%r1;@%bad ret;
  ld.global.u32 %r6,[%p0+20];ld.global.u32 %r7,[%p0+16];sub.u32 %r7,%r7,1;

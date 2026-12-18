@@ -1,0 +1,56 @@
+{
+  "accepted_tokens_per_second": null,
+  "backend": "hybrid",
+  "compressed_archive": "/kaggle/temp/spark/mixed.svq",
+  "emitted_token_count": 0,
+  "execution": "native_cuda_with_cpu_auxiliary_ops",
+  "generation_seconds": 0.000570824,
+  "note": "greedy native-model run; first sample uses prefill logits; EOS is excluded from emitted-token throughput. Rate is null for fewer than two emitted tokens. Model loading and tokenization are excluded; prefill is reported separately.",
+  "output_tokens": [
+    248046
+  ],
+  "overall_output_tokens_per_second_including_prefill": 0.0,
+  "prefill_seconds": 10.672174841,
+  "prompt": "<|im_start|>user\nWrite a Python function that adds two numbers.<|im_end|>\n<|im_start|>assistant\n<think>\n</think>\n\n",
+  "prompt_tokens": [
+    248045,
+    846,
+    198,
+    7734,
+    264,
+    12654,
+    709,
+    421,
+    11039,
+    1330,
+    4947,
+    13,
+    248046,
+    198,
+    248045,
+    74455,
+    198,
+    248068,
+    198,
+    248069,
+    271
+  ],
+  "residency": {
+    "available_projection_weight_budget_bytes": 8000000000,
+    "memory_limited": false,
+    "output_head_resident": true,
+    "post_upload_free_vram_bytes": 12615221248,
+    "reserved_vram_headroom_bytes": 268435456,
+    "resident_layers": 64,
+    "resident_projection_weight_bytes": 2905654272,
+    "resident_weight_arena_bytes": 2905730880,
+    "total_layers": 64
+  },
+  "sample_latencies_seconds": [
+    0.00056884
+  ],
+  "sampled_token_count": 1,
+  "stopped_on_eos": true,
+  "text": "",
+  "time_to_first_emitted_token_seconds": null
+}

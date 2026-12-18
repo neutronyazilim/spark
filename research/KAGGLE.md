@@ -79,3 +79,10 @@ training sequences rather than only the first sequences before a global cap.
 These jobs also compare a refitted boundary-protected model and sensitivity
 upgrades within its remaining serialized budget. Additional affine fitting and
 six-bit allocation must still pass the independent full-model quality checks.
+
+The native vector calibration evaluator batches at most 32 input vectors per
+launch using grid Y as the sample index. Workspace remains bounded independently
+of corpus size. Legacy-stream HtoD upload completion is explicitly ordered
+before nonblocking-stream computation. Tests span 33 distinct samples, all
+4/5/6-bit formats and original/composed affine frames. Cloud phase timing changes
+between runs with different calibration policies do not isolate kernel speedup.

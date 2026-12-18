@@ -41,6 +41,31 @@ fn learned_vector_fused_gpu_matches_scalar_for_all_index_widths() {
                     expected[row]
                 );
             }
+            // Cross the 32-sample workspace boundary and vary every sample
+            // to catch input/output stride aliasing in batched reconstruction.
+            let inputs: Vec<Vec<f32>> = (0..33)
+                .map(|sample| {
+                    input
+                        .iter()
+                        .map(|&x| x * (sample as f32 + 1.0) / 33.0)
+                        .collect()
+                })
+                .collect();
+            let predictions = kernel.project_samples(&bytes, &inputs).unwrap();
+            assert_eq!(predictions.len(), inputs.len());
+            for (sample, (input, actual)) in inputs.iter().zip(predictions).enumerate() {
+                let mut expected = [0.0; 5];
+                frame.gemv_scalar(input, &mut expected).unwrap();
+                for (got, want) in actual.iter().zip(expected) {
+                    assert!(
+                        (got - want).abs() < 2e-4 * want.abs().max(1.0),
+                        "bits {bits}, version {}, sample {sample}: {got} != {want}",
+                        bytes[8]
+                    );
+                }
+            }
+            assert!(kernel.project_samples(&bytes, &[]).unwrap().is_empty());
+            assert!(kernel.project_samples(&bytes, &[vec![0.0; 8]]).is_err());
             device.free(w);
             device.free(x);
             device.free(y);

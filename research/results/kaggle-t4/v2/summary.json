@@ -1,0 +1,130 @@
+{
+  "kernel": "naevui/notebook7f46d35264/2",
+  "quality_recovered": false,
+  "accepted_40_to_45_tokens_per_second_demonstrated": false,
+  "scope": "101 held-out teacher-forced positions; diagnostic corpus, not general benchmark",
+  "candidates": [
+    {
+      "name": "base",
+      "bytes": 2953509888,
+      "sha256": "879d21c28fe395c93ae1d36f89dc2aadeeaae27e810e303ef3fae0c957e09ee2",
+      "metrics": {
+        "positions": 101,
+        "mean_kl_reference_to_candidate": 6.820785182769732,
+        "top_token_agreement": 0.019801980198019802,
+        "reference_mean_nll": 3.476915791695383,
+        "candidate_mean_nll": 9.420181298809588,
+        "reference_perplexity": 32.35976375684712,
+        "candidate_perplexity": 12334.818304890228
+      }
+    },
+    {
+      "name": "affine",
+      "bytes": 2984705024,
+      "sha256": "a21fe1565fabd46675d8d29e25f758cd23289b33a6b187c3c0887e5643e549c6",
+      "metrics": {
+        "positions": 101,
+        "mean_kl_reference_to_candidate": 4.966148698166507,
+        "top_token_agreement": 0.21782178217821782,
+        "reference_mean_nll": 3.476915791695383,
+        "candidate_mean_nll": 7.279440560715842,
+        "reference_perplexity": 32.35976375684712,
+        "candidate_perplexity": 1450.176512429568
+      }
+    },
+    {
+      "name": "mixed",
+      "bytes": 3299957760,
+      "sha256": "a1eeeb2cddc5e69a27f5df0aa68ac0fcd6d0043b094194a5016c7a66d6ca091a",
+      "metrics": {
+        "positions": 101,
+        "mean_kl_reference_to_candidate": 4.769273619530748,
+        "top_token_agreement": 0.21782178217821782,
+        "reference_mean_nll": 3.476915791695383,
+        "candidate_mean_nll": 7.168586282107884,
+        "reference_perplexity": 32.35976375684712,
+        "candidate_perplexity": 1298.008287553773
+      }
+    },
+    {
+      "name": "boundary",
+      "bytes": 3267461888,
+      "sha256": "6cc64b815d806de8ca3acfe87acd234d70d7109fc81cad725ff73e9223fdd299",
+      "metrics": {
+        "positions": 101,
+        "mean_kl_reference_to_candidate": 4.370641575092568,
+        "top_token_agreement": 0.21782178217821782,
+        "reference_mean_nll": 3.476915791695383,
+        "candidate_mean_nll": 6.548192824396783,
+        "reference_perplexity": 32.35976375684712,
+        "candidate_perplexity": 697.9816579418193
+      }
+    }
+  ],
+  "generations": {
+    "affine-code": {
+      "text": "",
+      "stopped_on_eos": true,
+      "emitted_token_count": 0,
+      "accepted_tokens_per_second": null,
+      "prefill_seconds": 10.584560822,
+      "generation_seconds": 0.000595357
+    },
+    "affine-math": {
+      "text": "",
+      "stopped_on_eos": true,
+      "emitted_token_count": 0,
+      "accepted_tokens_per_second": null,
+      "prefill_seconds": 10.442390559,
+      "generation_seconds": 0.000547398
+    },
+    "base-code": {
+      "text": " is is is is is is is is is is is is is is is is is is is is is is is is is is is is is is is is",
+      "stopped_on_eos": false,
+      "emitted_token_count": 32,
+      "accepted_tokens_per_second": 2.58444152831928,
+      "prefill_seconds": 9.230695467,
+      "generation_seconds": 12.381785252
+    },
+    "base-math": {
+      "text": "   or or, is is is is is is is is is is is is is is is is is is is is is is is is is is is",
+      "stopped_on_eos": false,
+      "emitted_token_count": 32,
+      "accepted_tokens_per_second": 2.598899615896866,
+      "prefill_seconds": 8.857445282,
+      "generation_seconds": 12.312903432
+    },
+    "boundary-code": {
+      "text": "",
+      "stopped_on_eos": true,
+      "emitted_token_count": 0,
+      "accepted_tokens_per_second": null,
+      "prefill_seconds": 9.477389593,
+      "generation_seconds": 0.00051982
+    },
+    "boundary-math": {
+      "text": "",
+      "stopped_on_eos": true,
+      "emitted_token_count": 0,
+      "accepted_tokens_per_second": null,
+      "prefill_seconds": 9.650814247,
+      "generation_seconds": 0.00053593
+    },
+    "mixed-code": {
+      "text": "",
+      "stopped_on_eos": true,
+      "emitted_token_count": 0,
+      "accepted_tokens_per_second": null,
+      "prefill_seconds": 10.672174841,
+      "generation_seconds": 0.000570824
+    },
+    "mixed-math": {
+      "text": "",
+      "stopped_on_eos": true,
+      "emitted_token_count": 0,
+      "accepted_tokens_per_second": null,
+      "prefill_seconds": 10.213188475,
+      "generation_seconds": 0.000558234
+    }
+  }
+}

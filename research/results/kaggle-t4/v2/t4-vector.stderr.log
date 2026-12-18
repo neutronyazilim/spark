@@ -1,0 +1,3 @@
+   Compiling spark v0.1.0 (/kaggle/temp/spark)
+    Finished `release` profile [optimized] target(s) in 0.28s
+     Running tests/cuda_vector.rs (target/release/build/spark/4730e05acb707533/out/cuda_vector-4730e05acb707533)
