@@ -12,7 +12,7 @@ ROOT = Path('/kaggle/temp/spark')
 OUT = Path('/kaggle/working/spark-results')
 OUT.mkdir(parents=True, exist_ok=True)
 os.chdir(ROOT)
-ENV = dict(os.environ, SPARK_GPU_WEIGHT_BUDGET_BYTES='8000000000', SPARK_CAPTURE_MAX_SAMPLES='128')
+ENV = dict(os.environ, SPARK_GPU_WEIGHT_BUDGET_BYTES='8000000000', SPARK_CAPTURE_MAX_SAMPLES='128', SPARK_EVAL_PROFILE='1')
 ENV['PATH'] = str(Path.home() / '.cargo/bin') + ':' + ENV['PATH']
 STATE = {'started_unix': time.time(), 'phases': [], 'scope': 'native learned vector codebooks and affine projection reconstruction; not full nonlinear layer reconstruction', 'serialized_limit_bytes': 3300000000, 'gpu_use': 'device 0 only; GPU memory is not pooled'}
 
@@ -30,7 +30,16 @@ def run(name, args, extra=None):
     if extra:
         env.update({k: str(v) for k, v in extra.items()})
     with (OUT / f'{name}.stdout.log').open('w') as stdout, (OUT / f'{name}.stderr.log').open('w') as stderr:
-        p = subprocess.run(list(map(str, args)), env=env, stdout=stdout, stderr=stderr)
+        p = subprocess.Popen(list(map(str, args)), env=env, stdout=stdout, stderr=stderr)
+        while True:
+            try:
+                p.wait(timeout=30)
+                break
+            except subprocess.TimeoutExpired:
+                phase['elapsed_seconds'] = time.time() - phase['start']
+                save()
+                tail = (OUT / f'{name}.stderr.log').read_bytes()[-1200:].decode(errors='replace').splitlines()
+                print(f'[{time.strftime("%H:%M:%S")}] {name}: {phase["elapsed_seconds"]:.0f}s; ' + (tail[-1] if tail else 'running'), flush=True)
     phase.update(returncode=p.returncode, seconds=time.time() - phase['start'])
     save()
     if p.returncode:
@@ -50,10 +59,14 @@ def main():
         installer = ROOT / 'rustup-init.sh'
         urllib.request.urlretrieve('https://sh.rustup.rs', installer)
         run('rust-install', ['sh', installer, '-y', '--profile', 'minimal'])
+    version = subprocess.check_output(['rustc', '--version'], env=ENV, text=True).split()[1]
+    if tuple(map(int, version.split('.')[:2])) < (1, 88):
+        raise RuntimeError('Rust 1.88 or newer is required; update the cloud toolchain')
     run('rust-version', ['rustc', '--version'])
     run('build', ['cargo', 'build', '--release', '--locked', '--bins'])
     run('t4-vector', ['cargo', 'test', '--release', '--locked', '--test', 'cuda_vector', '--', '--ignored', '--nocapture'])
     run('t4-ternary', ['cargo', 'test', '--release', '--locked', '--test', 'cuda_ternary', '--', '--nocapture'])
+    assert 'skipping ternary GPU validation' not in (OUT / 't4-ternary.stderr.log').read_text(), 'ternary fixture skipped GPU execution'
     model = ROOT / 'original.gguf'
     url = 'https://huggingface.co/prism-ml/Ternary-Bonsai-2.5-27B-GGUF/resolve/28a7093cc25bc151cc2b284c5570f12ce343fdcf/Ternary-Bonsai-2.5-27B-PTQ1_0.gguf'
     run('download-original', ['curl', '--fail', '--location', '--retry', '5', '--output', model, url])
@@ -67,6 +80,10 @@ def main():
     shutil.copy(train, OUT / train.name)
     shutil.copy(held, OUT / held.name)
     run('original-corpus', [ev, 'corpus', model, held, OUT / 'original.jsonl', 'hybrid'])
+    for task, question in [('math', 'What is 2 plus 2?'), ('code', 'Write a Python function that adds two numbers.')]:
+        prompt = ROOT / f'original-{task}.txt'
+        prompt.write_text(f'<|im_start|>user\n{question}<|im_end|>\n<|im_start|>assistant\n<think>\n</think>\n\n')
+        run('original-' + task, [ev, 'generate', model, prompt, OUT / f'original-{task}.json', 'hybrid', '32'])
     cal = ROOT / 'calibration'
     cal.mkdir(exist_ok=False)
     run('teacher-capture', [ev, 'calibrate', model, train, OUT / 'calibration.json', 'hybrid'], {'SPARK_CAPTURE_DIR': cal})
@@ -82,6 +99,7 @@ def main():
         run(name + '-comparison', [ROOT / 'target/release/spark-research', 'compare-logits', OUT / 'original.jsonl', trace])
         metrics = json.loads((OUT / f'{name}-comparison.stdout.log').read_text())
         item['metrics'] = metrics
+        print(json.dumps({'candidate': name, 'bytes': size, **metrics}), flush=True)
         candidates.append((metrics['candidate_perplexity'], name, archive))
         for task, question in [('math', 'What is 2 plus 2?'), ('code', 'Write a Python function that adds two numbers.')]:
             prompt = ROOT / f'{task}.txt'
@@ -101,7 +119,10 @@ def main():
     best = min(candidates)
     retained = [c for c in candidates if c[2].exists()]
     chosen = min(retained)
-    shutil.copyfile(chosen[2], OUT / 'best-retained.svq')
+    temporary = OUT / 'best-retained.svq.partial'
+    shutil.copyfile(chosen[2], temporary)
+    assert digest(temporary) == digest(chosen[2]), 'persisted archive SHA mismatch'
+    temporary.replace(OUT / 'best-retained.svq')
     STATE.update(completed_unix=time.time(), lowest_measured_perplexity_candidate=best[1], retained_candidate=chosen[1], quality_status='measurements only; no quality recovery or speed target asserted')
     save()
 

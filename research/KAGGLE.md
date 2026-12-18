@@ -55,3 +55,16 @@ Retrieve metrics without downloading multi-gigabyte archives:
 kaggle kernels output naevui/notebook7f46d35264 \
   -p research/work/kaggle/output --file-pattern '.*(json|log)$'
 ```
+
+For a pinned version, wait and collect a compact result summary:
+
+```sh
+python3 tools/kaggle_collect.py --version 2 \
+  --output research/work/kaggle/output-v2
+```
+
+The collector downloads JSON and logs, excluding full-vocabulary JSONL traces
+and model archives. It fails on a failed worker, missing status artifact or
+reported experiment error. Updated jobs print phase heartbeats, print candidate
+metrics as they are measured, and also profile original-model generation.
+Changes committed after a submission affect only subsequently prepared jobs.
