@@ -1,0 +1,21 @@
+{
+  "budget_bytes": 3000000000,
+  "standalone_archive_binding_integrated": false,
+  "artifacts": [
+    {
+      "path": "Ternary-Bonsai-2.5-27B-vq-mixed.svq",
+      "serialized_bytes": 2999302144,
+      "sha256": "3a116d2c77ae3c429e518499fe6d309f4fe5b58776c36bb178d6dbfcf56c6c36"
+    },
+    {
+      "path": "Ternary-Bonsai-2.5-27B-vq5-affine.svq",
+      "serialized_bytes": 2984705024,
+      "sha256": "6567ca42481180bfc5cbabda3a69c20bc207380f2186d582d067b703cf583bcc"
+    },
+    {
+      "path": "Ternary-Bonsai-2.5-27B-vq5.svq",
+      "serialized_bytes": 2953509888,
+      "sha256": "879d21c28fe395c93ae1d36f89dc2aadeeaae27e810e303ef3fae0c957e09ee2"
+    }
+  ]
+}

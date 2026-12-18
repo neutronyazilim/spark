@@ -1,0 +1,2 @@
+    Checking spark v0.1.0 (/mnt/data/spark)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.61s

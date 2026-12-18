@@ -1,0 +1,23 @@
+{
+  "source": "code-original-answer.json",
+  "restricted_ast": true,
+  "cases": [
+    [
+      2,
+      3,
+      5
+    ],
+    [
+      -4,
+      9,
+      5
+    ],
+    [
+      0,
+      0,
+      0
+    ]
+  ],
+  "passed": true,
+  "scope": "one fixed generated-function smoke test; not a coding benchmark"
+}

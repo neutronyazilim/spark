@@ -1,0 +1,68 @@
+{
+  "date": "2026-12-18",
+  "status": "size_target_met_by_archives_but_useful_model_quality_failed",
+  "full_model_40_to_45_accepted_tok_per_second": false,
+  "hierarchical_262K_implemented": false,
+  "native_MTP_implemented": false,
+  "headroom_default_bytes": 268435456,
+  "headroom_allowed_range_bytes": [
+    200000000,
+    300000000
+  ],
+  "experiments": [
+    {
+      "name": "vq5",
+      "actual_serialized_bytes": 2953509888,
+      "within_3GB": true,
+      "quality_accepted": false,
+      "separate_math_prompt_24_positions": {
+        "positions": 24,
+        "mean_kl_reference_to_candidate": 5.596798857952913,
+        "top_token_agreement": 0.0,
+        "reference_mean_nll": 4.313211484481803,
+        "candidate_mean_nll": 8.358435148649145,
+        "reference_perplexity": 74.67993770258842,
+        "candidate_perplexity": 4266.013862892267
+      },
+      "hello_prompt_12_positions": {
+        "positions": 12,
+        "mean_kl_reference_to_candidate": 6.269206301001002,
+        "top_token_agreement": 0.0,
+        "reference_mean_nll": 3.239085663608053,
+        "candidate_mean_nll": 10.274774362866586,
+        "reference_perplexity": 25.51038600632045,
+        "candidate_perplexity": 28991.975473470695
+      }
+    },
+    {
+      "name": "vq5-affine",
+      "actual_serialized_bytes": 2984705024,
+      "within_3GB": true,
+      "quality_accepted": false,
+      "separate_math_prompt_24_positions": {
+        "positions": 24,
+        "mean_kl_reference_to_candidate": 3.7625154501658433,
+        "top_token_agreement": 0.375,
+        "reference_mean_nll": 4.313211484481803,
+        "candidate_mean_nll": 6.382052446874977,
+        "reference_perplexity": 74.67993770258842,
+        "candidate_perplexity": 591.1397463355322
+      }
+    },
+    {
+      "name": "vq-mixed",
+      "actual_serialized_bytes": 2999302144,
+      "within_3GB": true,
+      "quality_accepted": false,
+      "separate_math_prompt_24_positions": {
+        "positions": 24,
+        "mean_kl_reference_to_candidate": 3.79138608014986,
+        "top_token_agreement": 0.375,
+        "reference_mean_nll": 4.313211484481803,
+        "candidate_mean_nll": 6.399851888589278,
+        "reference_perplexity": 74.67993770258842,
+        "candidate_perplexity": 601.755904355495
+      }
+    }
+  ]
+}

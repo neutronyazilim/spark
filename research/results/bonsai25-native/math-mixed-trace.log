@@ -1,0 +1,25 @@
+[spark] native projection offload: 59 layers and output head resident, 2424115200 weight bytes; remaining tensors execute on CPU
+position 0: 15.068s
+position 1: 11.504s
+position 2: 11.324s
+position 3: 12.170s
+position 4: 12.467s
+position 5: 12.569s
+position 6: 12.185s
+position 7: 13.582s
+position 8: 12.343s
+position 9: 11.592s
+position 10: 11.645s
+position 11: 11.762s
+position 12: 13.707s
+position 13: 11.967s
+position 14: 12.566s
+position 15: 11.822s
+position 16: 11.673s
+position 17: 11.506s
+position 18: 11.541s
+position 19: 12.147s
+position 20: 11.967s
+position 21: 11.313s
+position 22: 11.270s
+position 23: 11.538s

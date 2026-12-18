@@ -1,0 +1,1 @@
+error: exact host cache needs 34516631552 bytes, but 5646282752 bytes are available with 536870912 reserved; requested context is retained and rejected, not truncated. Hierarchical quantized context is not yet integrated.

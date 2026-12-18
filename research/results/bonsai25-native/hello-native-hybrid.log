@@ -1,0 +1,10 @@
+[spark] original PTQ baseline: 32 layers and output head resident, 2938880000 weight bytes; remaining tensors execute on CPU
+accepted 1 tokens
+accepted 2 tokens
+accepted 3 tokens
+accepted 4 tokens
+accepted 5 tokens
+accepted 6 tokens
+accepted 7 tokens
+accepted 8 tokens
+Hello! How can I help you today

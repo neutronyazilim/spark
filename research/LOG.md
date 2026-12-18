@@ -213,3 +213,63 @@ The candidate is numerically correct as a weight representation and fails the
 compression target. No lossy full model was generated without a valid original
 inference/quality baseline. The unresolved forward-path and quality prerequisites
 remain the next engineering work; the end objective is not represented as done.
+
+
+## Native inference and lossy implementation continuation — 2026-12-18
+
+Implemented FP32 recurrent projection, release-specific signed Hadamard/inverse
+embedding and recurrent output grouping, Unicode BPE parity fixtures and pending
+decode/turn position correction. The original 27B source now completes native
+hello, arithmetic and Python-add smoke generations. Twelve paired CPU/hybrid
+positions agree on every top token, with mean KL 7.853699e-6. This is two native
+paths, not an independent full-model release oracle.
+
+Moved beyond the failed lossless reference: native learned eight-weight codebooks,
+complete mmap archives, calibration capture, affine projection reconstruction,
+sensitivity-aware 5/6-bit allocation and fused compressed SM 8.6 PTX now execute.
+Actual complete archives are 2,953,509,888, 2,984,705,024 and 2,999,302,144 bytes.
+All include original metadata, protected tensors, scales, books and padding.
+SHA256 hashes, per-tensor reports and complete-file lengths are recorded.
+
+Quality remains unacceptable. On a separate 24-position math prompt the original
+PPL is 74.67994, raw VQ5 is 4266.0139, affine VQ5 is 591.1397 and optimized mixed
+VQ is 601.7559. Reconstruction improves projection held-out NMSE from 0.30610 to
+0.17704, but is only per-projection affine correction using one calibration
+prompt. Mixed allocation improves its operator proxy while worsening full-model
+PPL. Its math generation stops immediately with EOS. These are failed quality
+experiments, not preserved model capability. Full nonlinear layer reconstruction
+and activation-aware vector assignment are still pending.
+
+The user's 200–300 MB headroom constraint is enforced for the active research
+backend, default 256 MiB/268,435,456 bytes after module/buffer setup. All 64 mixed
+projection layers plus protected head fit in 2,604,998,656 VRAM bytes, with CPU
+auxiliary operators, embeddings, states and KV remaining. Original-model hybrid
+inference fits about 30–32 layers. Other graphics applications remain untouched.
+The original GGUF is still required alongside vector archive overlays; standalone
+archive binding remains unfinished despite self-contained serialized payloads.
+
+The mixed kernel decodes eight weights per lane and matches scalar math for
+4/5/6-bit indices and affine frames on the actual GPU. Native AVX/FMA improves
+remaining FP32 and recurrent work. The original generated 17-token Python answer
+measured 0.4597 emitted tok/s, 65.16 s prefill and 36.98 s decoding; this short
+hybrid sample is not a sustained benchmark. The unusable mixed model's short
+teacher-forced steps usually take 0.23–0.43 s after cold initialization. Neither
+meets or demonstrates 40–45 accepted tok/s. EOS accounting now excludes EOS from
+emitted count and suppresses rates for fewer than two emitted tokens, avoiding a
+false speed claim from an immediate cached EOS.
+
+Exact host-cache preflight rejects the requested 262K FP32 cache before a
+34,516,631,552-byte allocation rather than silently shrinking context. Hierarchical
+KV tiers, native MTP and the seven-context benchmark remain unfinished. Current
+benchmark status no longer incorrectly reports unsupported FP32 initialization.
+
+Working-tree and independently exported staged-index tests and strict Clippy
+passed. Explicit real-device PTQ, validated SQ reference and learned-vector CUDA
+tests passed. The staged build excludes pre-existing unrelated uncommitted work.
+See [NATIVE.md](NATIVE.md) and `results/bonsai25-native/` for commands, formats,
+measured failures, profiling and the remaining quality/performance limitations.
+
+The independently built clean staged snapshot also reproduced original math
+answer `4` and mixed-archive immediate EOS, with the same 256 MiB reserve and
+64-layer compressed projection residency. These results are recorded separately
+as `clean-index-original-answer.json` and `clean-index-mixed-answer.json`.

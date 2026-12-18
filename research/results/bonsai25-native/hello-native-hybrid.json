@@ -1,0 +1,50 @@
+{
+  "accepted_tokens_per_second": 0.4885267146070443,
+  "backend": "hybrid",
+  "generation_seconds": 16.375767713,
+  "note": "historical raw timings and token IDs retained; derived throughput corrected to exclude EOS. Rate is null with fewer than two emitted tokens. First sample uses prefill logits; these are short smoke tests, not sustained performance benchmarks.",
+  "output_tokens": [
+    9419,
+    0,
+    2500,
+    628,
+    353,
+    1438,
+    488,
+    3242
+  ],
+  "prefill_seconds": 42.485665878,
+  "prompt": "<|im_start|>user\nSay hello.<|im_end|>\n<|im_start|>assistant\n<think>\n</think>\n\n",
+  "prompt_tokens": [
+    248045,
+    846,
+    198,
+    44240,
+    23066,
+    13,
+    248046,
+    198,
+    248045,
+    74455,
+    198,
+    248068,
+    198,
+    248069,
+    271
+  ],
+  "sample_latencies_seconds": [
+    0.00138979,
+    2.763927119,
+    2.316491156,
+    2.183030179,
+    2.107908901,
+    2.116292686,
+    2.216548099,
+    2.66075607
+  ],
+  "stopped_on_eos": false,
+  "text": "Hello! How can I help you today",
+  "sampled_token_count": 8,
+  "emitted_token_count": 8,
+  "overall_output_tokens_per_second_including_prefill": 0.13591242197035466
+}

@@ -6,7 +6,7 @@
     {
       "context_tokens": 512,
       "status": "not_run",
-      "reason": "Plain Bonsai baseline initialization fails on blk.0.ssm_alpha.weight (FP32 matrix unsupported); release-specific Hadamard and tokenizer parity also unvalidated.",
+      "reason": "Original native inference now works at short context. This context-length performance/quality suite has not run; short smoke tests are recorded separately. Hierarchical KV is not integrated; the exact FP32 cache preflight rejects requests exceeding available host memory.",
       "measurements": {
         "prompt_tokens_per_second": null,
         "time_to_first_token_seconds": null,
@@ -27,7 +27,7 @@
     {
       "context_tokens": 2048,
       "status": "not_run",
-      "reason": "Plain Bonsai baseline initialization fails on blk.0.ssm_alpha.weight (FP32 matrix unsupported); release-specific Hadamard and tokenizer parity also unvalidated.",
+      "reason": "Original native inference now works at short context. This context-length performance/quality suite has not run; short smoke tests are recorded separately. Hierarchical KV is not integrated; the exact FP32 cache preflight rejects requests exceeding available host memory.",
       "measurements": {
         "prompt_tokens_per_second": null,
         "time_to_first_token_seconds": null,
@@ -48,7 +48,7 @@
     {
       "context_tokens": 8192,
       "status": "not_run",
-      "reason": "Plain Bonsai baseline initialization fails on blk.0.ssm_alpha.weight (FP32 matrix unsupported); release-specific Hadamard and tokenizer parity also unvalidated.",
+      "reason": "Original native inference now works at short context. This context-length performance/quality suite has not run; short smoke tests are recorded separately. Hierarchical KV is not integrated; the exact FP32 cache preflight rejects requests exceeding available host memory.",
       "measurements": {
         "prompt_tokens_per_second": null,
         "time_to_first_token_seconds": null,
@@ -69,7 +69,7 @@
     {
       "context_tokens": 32768,
       "status": "not_run",
-      "reason": "Plain Bonsai baseline initialization fails on blk.0.ssm_alpha.weight (FP32 matrix unsupported); release-specific Hadamard and tokenizer parity also unvalidated.",
+      "reason": "Original native inference now works at short context. This context-length performance/quality suite has not run; short smoke tests are recorded separately. Hierarchical KV is not integrated; the exact FP32 cache preflight rejects requests exceeding available host memory.",
       "measurements": {
         "prompt_tokens_per_second": null,
         "time_to_first_token_seconds": null,
@@ -90,7 +90,7 @@
     {
       "context_tokens": 65536,
       "status": "not_run",
-      "reason": "Plain Bonsai baseline initialization fails on blk.0.ssm_alpha.weight (FP32 matrix unsupported); release-specific Hadamard and tokenizer parity also unvalidated.",
+      "reason": "Original native inference now works at short context. This context-length performance/quality suite has not run; short smoke tests are recorded separately. Hierarchical KV is not integrated; the exact FP32 cache preflight rejects requests exceeding available host memory.",
       "measurements": {
         "prompt_tokens_per_second": null,
         "time_to_first_token_seconds": null,
@@ -111,7 +111,7 @@
     {
       "context_tokens": 131072,
       "status": "not_run",
-      "reason": "Plain Bonsai baseline initialization fails on blk.0.ssm_alpha.weight (FP32 matrix unsupported); release-specific Hadamard and tokenizer parity also unvalidated.",
+      "reason": "Original native inference now works at short context. This context-length performance/quality suite has not run; short smoke tests are recorded separately. Hierarchical KV is not integrated; the exact FP32 cache preflight rejects requests exceeding available host memory.",
       "measurements": {
         "prompt_tokens_per_second": null,
         "time_to_first_token_seconds": null,
@@ -132,7 +132,7 @@
     {
       "context_tokens": 262144,
       "status": "not_run",
-      "reason": "Plain Bonsai baseline initialization fails on blk.0.ssm_alpha.weight (FP32 matrix unsupported); release-specific Hadamard and tokenizer parity also unvalidated.",
+      "reason": "Original native inference now works at short context. This context-length performance/quality suite has not run; short smoke tests are recorded separately. Hierarchical KV is not integrated; the exact FP32 cache preflight rejects requests exceeding available host memory.",
       "measurements": {
         "prompt_tokens_per_second": null,
         "time_to_first_token_seconds": null,
@@ -151,5 +151,7 @@
       }
     }
   ],
-  "note": "Only the default-context initialization was attempted. Other rows report unrun work, not successful or attempted context benchmarks. No short-context extrapolation."
+  "note": "Seven-length benchmark remains unrun. See bonsai25-native for original-model generation, CPU/hybrid matched logits, actual lossy archives, full-model quality failures, explicit CUDA validation and operator profiles. No short-context extrapolation to 262K or 40-45 tok/s.",
+  "checkpoint_date": "2026-12-18",
+  "native_smoke_results": "bonsai25-native/"
 }

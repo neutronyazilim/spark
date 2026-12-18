@@ -1,0 +1,6 @@
+<|im_start|>user
+Return only Python code defining add(a, b) that returns a + b.<|im_end|>
+<|im_start|>assistant
+<think>
+</think>
+

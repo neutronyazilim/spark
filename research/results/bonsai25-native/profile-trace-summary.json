@@ -1,0 +1,43 @@
+{
+  "backend": "hybrid",
+  "compressed_archive": "Ternary-Bonsai-2.5-27B-vq-mixed.svq",
+  "execution": "native_cuda_with_cpu_auxiliary_ops",
+  "latencies_seconds": [
+    2.543539214,
+    0.285847458,
+    0.257157177,
+    0.264534125,
+    0.253857092,
+    0.25067686,
+    0.239941004,
+    0.249588952
+  ],
+  "quality": {
+    "candidate_mean_nll": 6.605533116924983,
+    "candidate_perplexity": 739.1738302681298,
+    "mean_kl_reference_to_candidate": 0.0,
+    "positions": 8,
+    "reference_mean_nll": 6.605533116924983,
+    "reference_perplexity": 739.1738302681298,
+    "top_token_agreement": 1.0
+  },
+  "residency": {
+    "resident_layers": 64,
+    "resident_projection_weight_bytes": 2604998656,
+    "total_layers": 64
+  },
+  "scope": "teacher-forced native-model trace, not accepted generation throughput; self-comparison KL is zero by construction",
+  "teacher_forced_seconds": 4.345141882,
+  "teacher_forced_tokens_per_second": 1.8411366572724495,
+  "tokens": [
+    248045,
+    846,
+    198,
+    3710,
+    369,
+    220,
+    17,
+    478,
+    220
+  ]
+}

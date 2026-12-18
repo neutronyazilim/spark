@@ -1,0 +1,9 @@
+   Compiling spark v0.1.0 (/mnt/data/spark)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 4.41s
+     Running unittests src/lib.rs (target/debug/build/spark/8a668fa4f9284002/out/spark-8a668fa4f9284002)
+
+running 1 test
+test kernel::pool::recurrent_dispatch_tests::recurrent_dispatch_matches_scalar_for_short_and_release_head_widths ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 71 filtered out; finished in 0.02s
+

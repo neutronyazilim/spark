@@ -1,0 +1,2 @@
+    Checking spark v0.1.0 (/tmp/spark-index-vq)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 1.60s

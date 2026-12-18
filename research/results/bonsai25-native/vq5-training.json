@@ -1,0 +1,5620 @@
+{
+  "complete_bytes": 2953509888,
+  "file": "Ternary-Bonsai-2.5-27B-vq5.svq",
+  "fits_3GB": true,
+  "lossless": false,
+  "policy": {
+    "budget_bytes": 3000000000,
+    "default_bits": 5,
+    "iterations": 10,
+    "protected": [
+      "token_embd.weight",
+      "output.weight"
+    ],
+    "tensor_bits": {}
+  },
+  "quality_status": "not yet evaluated; weight MSE is not model quality",
+  "source_bytes": 5993834848,
+  "tensors": [
+    {
+      "name": "blk.0.attn_gate.weight",
+      "source_bytes": 6881280,
+      "training": {
+        "bits_per_vector": 5,
+        "complete_frame_bytes": 2950208,
+        "iterations": 10,
+        "observed_patterns": 6561,
+        "reference_squared_energy": 6588.043762897287,
+        "relative_squared_error": 0.45927777693898836,
+        "vectors": 3932160,
+        "weighted_squared_error": 3025.7420938002338
+      }
+    },
+    {
+      "name": "blk.0.attn_qkv.weight",
+      "source_bytes": 11468800,
+      "training": {
+        "bits_per_vector": 5,
+        "complete_frame_bytes": 4916288,
+        "iterations": 10,
+        "observed_patterns": 6561,
+        "reference_squared_energy": 10435.380407962017,
+        "relative_squared_error": 0.45853015227665556,
+        "vectors": 6553600,
+        "weighted_squared_error": 4784.936567527651
+      }
+    },
+    {
+      "name": "blk.0.ffn_down.weight",
+      "source_bytes": 19496960,
+      "training": {
+        "bits_per_vector": 5,
+        "complete_frame_bytes": 8356928,
+        "iterations": 10,
+        "observed_patterns": 6561,
+        "reference_squared_energy": 8305.245518877171,
+        "relative_squared_error": 0.45821378753305997,
+        "vectors": 11141120,
+        "weighted_squared_error": 3805.5780055966825
+      }
+    },
+    {
+      "name": "blk.0.ffn_gate.weight",
+      "source_bytes": 19496960,
+      "training": {
+        "bits_per_vector": 5,
+        "complete_frame_bytes": 8356928,
+        "iterations": 10,
+        "observed_patterns": 6561,
+        "reference_squared_energy": 7693.726545350335,
+        "relative_squared_error": 0.4575269614035069,
+        "vectors": 11141120,
+        "weighted_squared_error": 3520.087328163639
+      }
+    },
+    {
+      "name": "blk.0.ffn_up.weight",
+      "source_bytes": 19496960,
+      "training": {
+        "bits_per_vector": 5,
+        "complete_frame_bytes": 8356928,
+        "iterations": 10,
+        "observed_patterns": 6561,
+        "reference_squared_energy": 7183.153880587561,
+        "relative_squared_error": 0.4604566949269218,
+        "vectors": 11141120,
+        "weighted_squared_error": 3307.531295006841
+      }
+    },
+    {
+      "name": "blk.0.ssm_out.weight",
+      "source_bytes": 6881280,
+      "training": {
+        "bits_per_vector": 5,
+        "complete_frame_bytes": 2950208,
+        "iterations": 10,
+        "observed_patterns": 6561,
+        "reference_squared_energy": 6218.561371226853,
+        "relative_squared_error": 0.45845799027561634,
+        "vectors": 3932160,
+        "weighted_squared_error": 2850.949148658244
+      }
+    },
+    {
+      "name": "blk.1.attn_gate.weight",
+      "source_bytes": 6881280,
+      "training": {
+        "bits_per_vector": 5,
+        "complete_frame_bytes": 2950208,
+        "iterations": 10,
+        "observed_patterns": 6561,
+        "reference_squared_energy": 6119.947604644043,
+        "relative_squared_error": 0.45821813470172207,
+        "vectors": 3932160,
+        "weighted_squared_error": 2804.2709758722654
+      }
+    },
+    {
+      "name": "blk.1.attn_qkv.weight",
+      "source_bytes": 11468800,
+      "training": {
+        "bits_per_vector": 5,
+        "complete_frame_bytes": 4916288,
+        "iterations": 10,
+        "observed_patterns": 6561,
+        "reference_squared_energy": 10116.399051805725,
+        "relative_squared_error": 0.4599999310830262,
+        "vectors": 6553600,
+        "weighted_squared_error": 4653.542866639025
+      }
+    },
+    {
+      "name": "blk.1.ffn_down.weight",
+      "source_bytes": 19496960,
+      "training": {
+        "bits_per_vector": 5,
+        "complete_frame_bytes": 8356928,
+        "iterations": 10,
+        "observed_patterns": 6561,
+        "reference_squared_energy": 8554.244602131308,
+        "relative_squared_error": 0.4572385368998062,
+        "vectors": 11141120,
+        "weighted_squared_error": 3911.330286161584
+      }
+    },
+    {
+      "name": "blk.1.ffn_gate.weight",
+      "source_bytes": 19496960,
+      "training": {
+        "bits_per_vector": 5,
+        "complete_frame_bytes": 8356928,
+        "iterations": 10,
+        "observed_patterns": 6561,
+        "reference_squared_energy": 8361.887427627516,
+        "relative_squared_error": 0.45891283576192615,
+        "vectors": 11141120,
+        "weighted_squared_error": 3837.377471734542
+      }
+    },
+    {
+      "name": "blk.1.ffn_up.weight",
+      "source_bytes": 19496960,
+      "training": {
+        "bits_per_vector": 5,
+        "complete_frame_bytes": 8356928,
+        "iterations": 10,
+        "observed_patterns": 6561,
+        "reference_squared_energy": 8031.322059112688,
+        "relative_squared_error": 0.4568362096840453,
+        "vectors": 11141120,
+        "weighted_squared_error": 3668.9987282369025
+      }
+    },
+    {
+      "name": "blk.1.ssm_out.weight",
+      "source_bytes": 6881280,
+      "training": {
+        "bits_per_vector": 5,
+        "complete_frame_bytes": 2950208,
+        "iterations": 10,
+        "observed_patterns": 6561,
+        "reference_squared_energy": 6517.553329254617,
+        "relative_squared_error": 0.45983099654183407,
+        "vectors": 3932160,
+        "weighted_squared_error": 2996.973042405699
+      }
+    },
+    {
+      "name": "blk.2.attn_gate.weight",
+      "source_bytes": 6881280,
+      "training": {
+        "bits_per_vector": 5,
+        "complete_frame_bytes": 2950208,
+        "iterations": 10,
+        "observed_patterns": 6561,
+        "reference_squared_energy": 6302.320959922159,
+        "relative_squared_error": 0.45784893327590165,
+        "vectors": 3932160,
+        "weighted_squared_error": 2885.510928662717
+      }
+    },
+    {
+      "name": "blk.2.attn_qkv.weight",
+      "source_bytes": 11468800,
+      "training": {
+        "bits_per_vector": 5,
+        "complete_frame_bytes": 4916288,
+        "iterations": 10,
+        "observed_patterns": 6561,
+        "reference_squared_energy": 10476.53608187742,
+        "relative_squared_error": 0.45734448729573907,
+        "vectors": 6553600,
+        "weighted_squared_error": 4791.38602300154
+      }
+    },
+    {
+      "name": "blk.2.ffn_down.weight",
+      "source_bytes": 19496960,
+      "training": {
+        "bits_per_vector": 5,
+        "complete_frame_bytes": 8356928,
+        "iterations": 10,
+        "observed_patterns": 6561,
+        "reference_squared_energy": 8781.507498579842,
+        "relative_squared_error": 0.4604039276238178,
+        "vectors": 11141120,
+        "weighted_squared_error": 4043.040542804167
+      }
+    },
+    {
+      "name": "blk.2.ffn_gate.weight",
+      "source_bytes": 19496960,
+      "training": {
+        "bits_per_vector": 5,
+        "complete_frame_bytes": 8356928,
+        "iterations": 10,
+        "observed_patterns": 6561,
+        "reference_squared_energy": 8848.84986401064,
+        "relative_squared_error": 0.4592615746106118,
+        "vectors": 11141120,
+        "weighted_squared_error": 4063.936722038425
+      }
+    },
+    {
+      "name": "blk.2.ffn_up.weight",
+      "source_bytes": 19496960,
+      "training": {
+        "bits_per_vector": 5,
+        "complete_frame_bytes": 8356928,
+        "iterations": 10,
+        "observed_patterns": 6561,
+        "reference_squared_energy": 8303.74568512151,
+        "relative_squared_error": 0.4576712799194179,
+        "vectors": 11141120,
+        "weighted_squared_error": 3800.3859158349055
+      }
+    },
+    {
+      "name": "blk.2.ssm_out.weight",
+      "source_bytes": 6881280,
+      "training": {
+        "bits_per_vector": 5,
+        "complete_frame_bytes": 2950208,
+        "iterations": 10,
+        "observed_patterns": 6561,
+        "reference_squared_energy": 6631.787353488267,
+        "relative_squared_error": 0.4601727651238746,
+        "vectors": 3932160,
+        "weighted_squared_error": 3051.7679241682386
+      }
+    },
+    {
+      "name": "blk.3.attn_k.weight",
+      "source_bytes": 1146880,
+      "training": {
+        "bits_per_vector": 5,
+        "complete_frame_bytes": 492608,
+        "iterations": 10,
+        "observed_patterns": 6561,
+        "reference_squared_energy": 1082.5170210165088,
+        "relative_squared_error": 0.4572373759256073,
+        "vectors": 655360,
+        "weighted_squared_error": 494.967242084394
+      }
+    },
+    {
+      "name": "blk.3.attn_output.weight",
+      "source_bytes": 6881280,
+      "training": {
+        "bits_per_vector": 5,
+        "complete_frame_bytes": 2950208,
+        "iterations": 10,
+        "observed_patterns": 6561,
+        "reference_squared_energy": 6425.7336026226985,
+        "relative_squared_error": 0.4580694979872237,
+        "vectors": 3932160,
+        "weighted_squared_error": 2943.432565553014
+      }
+    },
+    {
+      "name": "blk.3.attn_q.weight",
+      "source_bytes": 13762560,
+      "training": {
+        "bits_per_vector": 5,
+        "complete_frame_bytes": 5899328,
+        "iterations": 10,
+        "observed_patterns": 6561,
+        "reference_squared_energy": 15037.484773167293,
+        "relative_squared_error": 0.45904759056996397,
+        "vectors": 7864320,
+        "weighted_squared_error": 6902.921153354967
+      }
+    },
+    {
+      "name": "blk.3.attn_v.weight",
+      "source_bytes": 1146880,
+      "training": {
+        "bits_per_vector": 5,
+        "complete_frame_bytes": 492608,
+        "iterations": 10,
+        "observed_patterns": 6561,
+        "reference_squared_energy": 1199.6370714421428,
+        "relative_squared_error": 0.45793383174013597,
+        "vectors": 655360,
+        "weighted_squared_error": 549.3544008230157
+      }
+    },
+    {
+      "name": "blk.3.ffn_down.weight",
+      "source_bytes": 19496960,
+      "training": {
+        "bits_per_vector": 5,
+        "complete_frame_bytes": 8356928,
+        "iterations": 10,
+        "observed_patterns": 6561,
+        "reference_squared_energy": 8774.418072806526,
+        "relative_squared_error": 0.4567639798867786,
+        "vectors": 11141120,
+        "weighted_squared_error": 4007.8381201255866
+      }
+    },
+    {
+      "name": "blk.3.ffn_gate.weight",
+      "source_bytes": 19496960,
+      "training": {
+        "bits_per_vector": 5,
+        "complete_frame_bytes": 8356928,
+        "iterations": 10,
+        "observed_patterns": 6561,
+        "reference_squared_energy": 8891.37299003749,
+        "relative_squared_error": 0.4572077303867544,
+        "vectors": 11141120,
+        "weighted_squared_error": 4065.2044647971306
+      }
+    },
+    {
+      "name": "blk.3.ffn_up.weight",
+      "source_bytes": 19496960,
+      "training": {
+        "bits_per_vector": 5,
+        "complete_frame_bytes": 8356928,
+        "iterations": 10,
+        "observed_patterns": 6561,
+        "reference_squared_energy": 8608.088676764106,
+        "relative_squared_error": 0.4581526042959664,
+        "vectors": 11141120,
+        "weighted_squared_error": 3943.8182452700944
+      }
+    },
+    {
+      "name": "blk.4.attn_gate.weight",
+      "source_bytes": 6881280,
+      "training": {
+        "bits_per_vector": 5,
+        "complete_frame_bytes": 2950208,
+        "iterations": 10,
+        "observed_patterns": 6561,
+        "reference_squared_energy": 6821.828385205601,
+        "relative_squared_error": 0.45792538653657905,
+        "vectors": 3932160,
+        "weighted_squared_error": 3123.8884001814818
+      }
+    },
+    {
+      "name": "blk.4.attn_qkv.weight",
+      "source_bytes": 11468800,
+      "training": {
+        "bits_per_vector": 5,
+        "complete_frame_bytes": 4916288,
+        "iterations": 10,
+        "observed_patterns": 6561,
+        "reference_squared_energy": 10795.87954152457,
+        "relative_squared_error": 0.46093402735414646,
+        "vectors": 6553600,
+        "weighted_squared_error": 4976.188235905156
+      }
+    },
+    {
+      "name": "blk.4.ffn_down.weight",
+      "source_bytes": 19496960,
+      "training": {
+        "bits_per_vector": 5,
+        "complete_frame_bytes": 8356928,
+        "iterations": 10,
+        "observed_patterns": 6561,
+        "reference_squared_energy": 8779.757860298589,
+        "relative_squared_error": 0.4583456765871439,
+        "vectors": 11141120,
+        "weighted_squared_error": 4024.1640567498516
+      }
+    },
+    {
+      "name": "blk.4.ffn_gate.weight",
+      "source_bytes": 19496960,
+      "training": {
+        "bits_per_vector": 5,
+        "complete_frame_bytes": 8356928,
+        "iterations": 10,
+        "observed_patterns": 6561,
+        "reference_squared_energy": 8974.919202530873,
+        "relative_squared_error": 0.4587394878236848,
+        "vectors": 11141120,
+        "weighted_squared_error": 4117.149838227966
+      }
+    },
+    {
+      "name": "blk.4.ffn_up.weight",
+      "source_bytes": 19496960,
+      "training": {
+        "bits_per_vector": 5,
+        "complete_frame_bytes": 8356928,
+        "iterations": 10,
+        "observed_patterns": 6561,
+        "reference_squared_energy": 8777.27867197909,
+        "relative_squared_error": 0.45652143558549696,
+        "vectors": 11141120,
+        "weighted_squared_error": 4007.015859865858
+      }
+    },
+    {
+      "name": "blk.4.ssm_out.weight",
+      "source_bytes": 6881280,
+      "training": {
+        "bits_per_vector": 5,
+        "complete_frame_bytes": 2950208,
+        "iterations": 10,
+        "observed_patterns": 6561,
+        "reference_squared_energy": 6652.28787766138,
+        "relative_squared_error": 0.4613044100596126,
+        "vectors": 3932160,
+        "weighted_squared_error": 3068.729734951295
+      }
+    },
+    {
+      "name": "blk.5.attn_gate.weight",
+      "source_bytes": 6881280,
+      "training": {
+        "bits_per_vector": 5,
+        "complete_frame_bytes": 2950208,
+        "iterations": 10,
+        "observed_patterns": 6561,
+        "reference_squared_energy": 6720.172835584963,
+        "relative_squared_error": 0.45912852138255544,
+        "vectors": 3932160,
+        "weighted_squared_error": 3085.423017437339
+      }
+    },
+    {
+      "name": "blk.5.attn_qkv.weight",
+      "source_bytes": 11468800,
+      "training": {
+        "bits_per_vector": 5,
+        "complete_frame_bytes": 4916288,
+        "iterations": 10,
+        "observed_patterns": 6561,
+        "reference_squared_energy": 10396.34541799812,
+        "relative_squared_error": 0.45875964121553975,
+        "vectors": 6553600,
+        "weighted_squared_error": 4769.423693913638
+      }
+    },
+    {
+      "name": "blk.5.ffn_down.weight",
+      "source_bytes": 19496960,
+      "training": {
+        "bits_per_vector": 5,
+        "complete_frame_bytes": 8356928,
+        "iterations": 10,
+        "observed_patterns": 6561,
+        "reference_squared_energy": 8710.271025253838,
+        "relative_squared_error": 0.45944138652595257,
+        "vectors": 11141120,
+        "weighted_squared_error": 4001.858996859454
+      }
+    },
+    {
+      "name": "blk.5.ffn_gate.weight",
+      "source_bytes": 19496960,
+      "training": {
+        "bits_per_vector": 5,
+        "complete_frame_bytes": 8356928,
+        "iterations": 10,
+        "observed_patterns": 6561,
+        "reference_squared_energy": 9144.320230688492,
+        "relative_squared_error": 0.4584164877727744,
+        "vectors": 11141120,
+        "weighted_squared_error": 4191.907163221745
+      }
+    },
+    {
+      "name": "blk.5.ffn_up.weight",
+      "source_bytes": 19496960,
+      "training": {
+        "bits_per_vector": 5,
+        "complete_frame_bytes": 8356928,
+        "iterations": 10,
+        "observed_patterns": 6561,
+        "reference_squared_energy": 8633.074842580012,
+        "relative_squared_error": 0.4571670605283198,
+        "vectors": 11141120,
+        "weighted_squared_error": 3946.757449103291
+      }
+    },
+    {
+      "name": "blk.5.ssm_out.weight",
+      "source_bytes": 6881280,
+      "training": {
+        "bits_per_vector": 5,
+        "complete_frame_bytes": 2950208,
+        "iterations": 10,
+        "observed_patterns": 6561,
+        "reference_squared_energy": 6505.759480318942,
+        "relative_squared_error": 0.4583786233490254,
+        "vectors": 3932160,
+        "weighted_squared_error": 2982.1010744284677
+      }
+    },
+    {
+      "name": "blk.6.attn_gate.weight",
+      "source_bytes": 6881280,
+      "training": {
+        "bits_per_vector": 5,
+        "complete_frame_bytes": 2950208,
+        "iterations": 10,
+        "observed_patterns": 6561,
+        "reference_squared_energy": 6342.422407864571,
+        "relative_squared_error": 0.4573467787554884,
+        "vectors": 3932160,
+        "weighted_squared_error": 2900.68645774349
+      }
+    },
+    {
+      "name": "blk.6.attn_qkv.weight",
+      "source_bytes": 11468800,
+      "training": {
+        "bits_per_vector": 5,
+        "complete_frame_bytes": 4916288,
+        "iterations": 10,
+        "observed_patterns": 6561,
+        "reference_squared_energy": 10761.47156440765,
+        "relative_squared_error": 0.45846491677436635,
+        "vectors": 6553600,
+        "weighted_squared_error": 4933.757165145863
+      }
+    },
+    {
+      "name": "blk.6.ffn_down.weight",
+      "source_bytes": 19496960,
+      "training": {
+        "bits_per_vector": 5,
+        "complete_frame_bytes": 8356928,
+        "iterations": 10,
+        "observed_patterns": 6561,
+        "reference_squared_energy": 8510.826728018554,
+        "relative_squared_error": 0.4588054347829275,
+        "vectors": 11141120,
+        "weighted_squared_error": 3904.813557310713
+      }
+    },
+    {
+      "name": "blk.6.ffn_gate.weight",
+      "source_bytes": 19496960,
+      "training": {
+        "bits_per_vector": 5,
+        "complete_frame_bytes": 8356928,
+        "iterations": 10,
+        "observed_patterns": 6561,
+        "reference_squared_energy": 9094.333260264,
+        "relative_squared_error": 0.4595767843411605,
+        "vectors": 11141120,
+        "weighted_squared_error": 4179.5444354789915
+      }
+    },
+    {
+      "name": "blk.6.ffn_up.weight",
+      "source_bytes": 19496960,
+      "training": {
+        "bits_per_vector": 5,
+        "complete_frame_bytes": 8356928,
+        "iterations": 10,
+        "observed_patterns": 6561,
+        "reference_squared_energy": 8528.378162286928,
+        "relative_squared_error": 0.4573575324056678,
+        "vectors": 11141120,
+        "weighted_squared_error": 3900.5179917259334
+      }
+    },
+    {
+      "name": "blk.6.ssm_out.weight",
+      "source_bytes": 6881280,
+      "training": {
+        "bits_per_vector": 5,
+        "complete_frame_bytes": 2950208,
+        "iterations": 10,
+        "observed_patterns": 6561,
+        "reference_squared_energy": 6474.032359873847,
+        "relative_squared_error": 0.4596559671875466,
+        "vectors": 3932160,
+        "weighted_squared_error": 2975.827605981288
+      }
+    },
+    {
+      "name": "blk.7.attn_k.weight",
+      "source_bytes": 1146880,
+      "training": {
+        "bits_per_vector": 5,
+        "complete_frame_bytes": 492608,
+        "iterations": 10,
+        "observed_patterns": 6561,
+        "reference_squared_energy": 1012.9512065471499,
+        "relative_squared_error": 0.45825395700458893,
+        "vectors": 655360,
+        "weighted_squared_error": 464.18889865280414
+      }
+    },
+    {
+      "name": "blk.7.attn_output.weight",
+      "source_bytes": 6881280,
+      "training": {
+        "bits_per_vector": 5,
+        "complete_frame_bytes": 2950208,
+        "iterations": 10,
+        "observed_patterns": 6561,
+        "reference_squared_energy": 6074.901536761245,
+        "relative_squared_error": 0.4611292464242029,
+        "vectors": 3932160,
+        "weighted_squared_error": 2801.3147677479446
+      }
+    },
+    {
+      "name": "blk.7.attn_q.weight",
+      "source_bytes": 13762560,
+      "training": {
+        "bits_per_vector": 5,
+        "complete_frame_bytes": 5899328,
+        "iterations": 10,
+        "observed_patterns": 6561,
+        "reference_squared_energy": 13502.634094105524,
+        "relative_squared_error": 0.45678435474175755,
+        "vectors": 7864320,
+        "weighted_squared_error": 6167.7920019900475
+      }
+    },
+    {
+      "name": "blk.7.attn_v.weight",
+      "source_bytes": 1146880,
+      "training": {
+        "bits_per_vector": 5,
+        "complete_frame_bytes": 492608,
+        "iterations": 10,
+        "observed_patterns": 6561,
+        "reference_squared_energy": 1074.4668496486556,
+        "relative_squared_error": 0.46020099143515497,
+        "vectors": 655360,
+        "weighted_squared_error": 494.47070947251893
+      }
+    },
+    {
+      "name": "blk.7.ffn_down.weight",
+      "source_bytes": 19496960,
+      "training": {
+        "bits_per_vector": 5,
+        "complete_frame_bytes": 8356928,
+        "iterations": 10,
+        "observed_patterns": 6561,
+        "reference_squared_energy": 8714.177509115849,
+        "relative_squared_error": 0.4605195178612777,
+        "vectors": 11141120,
+        "weighted_squared_error": 4013.0488250556205
+      }
+    },
+    {
+      "name": "blk.7.ffn_gate.weight",
+      "source_bytes": 19496960,
+      "training": {
+        "bits_per_vector": 5,
+        "complete_frame_bytes": 8356928,
+        "iterations": 10,
+        "observed_patterns": 6561,
+        "reference_squared_energy": 9301.076542892726,
+        "relative_squared_error": 0.45609380356447415,
+        "vectors": 11141120,
+        "weighted_squared_error": 4242.163377692254
+      }
+    },
+    {
+      "name": "blk.7.ffn_up.weight",
+      "source_bytes": 19496960,
+      "training": {
+        "bits_per_vector": 5,
+        "complete_frame_bytes": 8356928,
+        "iterations": 10,
+        "observed_patterns": 6561,
+        "reference_squared_energy": 8702.997910962033,
+        "relative_squared_error": 0.4582104959884816,
+        "vectors": 11141120,
+        "weighted_squared_error": 3987.8049893686325
+      }
+    },
+    {
+      "name": "blk.8.attn_gate.weight",
+      "source_bytes": 6881280,
+      "training": {
+        "bits_per_vector": 5,
+        "complete_frame_bytes": 2950208,
+        "iterations": 10,
+        "observed_patterns": 6561,
+        "reference_squared_energy": 6594.883315951942,
+        "relative_squared_error": 0.4586114149809162,
+        "vectors": 3932160,
+        "weighted_squared_error": 3024.4887691627564
+      }
+    },
+    {
+      "name": "blk.8.attn_qkv.weight",
+      "source_bytes": 11468800,
+      "training": {
+        "bits_per_vector": 5,
+        "complete_frame_bytes": 4916288,
+        "iterations": 10,
+        "observed_patterns": 6561,
+        "reference_squared_energy": 10467.09870084966,
+        "relative_squared_error": 0.45943707616750196,
+        "vectors": 6553600,
+        "weighted_squared_error": 4808.973223075026
+      }
+    },
+    {
+      "name": "blk.8.ffn_down.weight",
+      "source_bytes": 19496960,
+      "training": {
+        "bits_per_vector": 5,
+        "complete_frame_bytes": 8356928,
+        "iterations": 10,
+        "observed_patterns": 6561,
+        "reference_squared_energy": 8794.963501817605,
+        "relative_squared_error": 0.4573628394769343,
+        "vectors": 11141120,
+        "weighted_squared_error": 4022.4894802873014
+      }
+    },
+    {
+      "name": "blk.8.ffn_gate.weight",
+      "source_bytes": 19496960,
+      "training": {
+        "bits_per_vector": 5,
+        "complete_frame_bytes": 8356928,
+        "iterations": 10,
+        "observed_patterns": 6561,
+        "reference_squared_energy": 9298.571550591092,
+        "relative_squared_error": 0.45901475389711294,
+        "vectors": 11141120,
+        "weighted_squared_error": 4268.181531889266
+      }
+    },
+    {
+      "name": "blk.8.ffn_up.weight",
+      "source_bytes": 19496960,
+      "training": {
+        "bits_per_vector": 5,
+        "complete_frame_bytes": 8356928,
+        "iterations": 10,
+        "observed_patterns": 6561,
+        "reference_squared_energy": 8764.998761806812,
+        "relative_squared_error": 0.4577776747407322,
+        "vectors": 11141120,
+        "weighted_squared_error": 4012.4207522853194
+      }
+    },
+    {
+      "name": "blk.8.ssm_out.weight",
+      "source_bytes": 6881280,
+      "training": {
+        "bits_per_vector": 5,
+        "complete_frame_bytes": 2950208,
+        "iterations": 10,
+        "observed_patterns": 6561,
+        "reference_squared_energy": 6411.854941068334,
+        "relative_squared_error": 0.45904872691632503,
+        "vectors": 3932160,
+        "weighted_squared_error": 2943.353847869567
+      }
+    },
+    {
+      "name": "blk.9.attn_gate.weight",
+      "source_bytes": 6881280,
+      "training": {
+        "bits_per_vector": 5,
+        "complete_frame_bytes": 2950208,
+        "iterations": 10,
+        "observed_patterns": 6561,
+        "reference_squared_energy": 6340.533736357029,
+        "relative_squared_error": 0.45712379417126325,
+        "vectors": 3932160,
+        "weighted_squared_error": 2898.408838634421
+      }
+    },
+    {
+      "name": "blk.9.attn_qkv.weight",
+      "source_bytes": 11468800,
+      "training": {
+        "bits_per_vector": 5,
+        "complete_frame_bytes": 4916288,
+        "iterations": 10,
+        "observed_patterns": 6561,
+        "reference_squared_energy": 10449.06203777403,
+        "relative_squared_error": 0.45849750807867273,
+        "vectors": 6553600,
+        "weighted_squared_error": 4790.868906078851
+      }
+    },
+    {
+      "name": "blk.9.ffn_down.weight",
+      "source_bytes": 19496960,
+      "training": {
+        "bits_per_vector": 5,
+        "complete_frame_bytes": 8356928,
+        "iterations": 10,
+        "observed_patterns": 6561,
+        "reference_squared_energy": 8711.08641726982,
+        "relative_squared_error": 0.45827039048336576,
+        "vectors": 11141120,
+        "weighted_squared_error": 3992.0329739765843
+      }
+    },
+    {
+      "name": "blk.9.ffn_gate.weight",
+      "source_bytes": 19496960,
+      "training": {
+        "bits_per_vector": 5,
+        "complete_frame_bytes": 8356928,
+        "iterations": 10,
+        "observed_patterns": 6561,
+        "reference_squared_energy": 9181.496306346962,
+        "relative_squared_error": 0.4580461690039418,
+        "vectors": 11141120,
+        "weighted_squared_error": 4205.549208846068
+      }
+    },
+    {
+      "name": "blk.9.ffn_up.weight",
+      "source_bytes": 19496960,
+      "training": {
+        "bits_per_vector": 5,
+        "complete_frame_bytes": 8356928,
+        "iterations": 10,
+        "observed_patterns": 6561,
+        "reference_squared_energy": 8713.20288953383,
+        "relative_squared_error": 0.459806313247492,
+        "vectors": 11141120,
+        "weighted_squared_error": 4006.3856972139447
+      }
+    },
+    {
+      "name": "blk.9.ssm_out.weight",
+      "source_bytes": 6881280,
+      "training": {
+        "bits_per_vector": 5,
+        "complete_frame_bytes": 2950208,
+        "iterations": 10,
+        "observed_patterns": 6561,
+        "reference_squared_energy": 6412.748871445292,
+        "relative_squared_error": 0.46000288152109803,
+        "vectors": 3932160,
+        "weighted_squared_error": 2949.8829593360038
+      }
+    },
+    {
+      "name": "blk.10.attn_gate.weight",
+      "source_bytes": 6881280,
+      "training": {
+        "bits_per_vector": 5,
+        "complete_frame_bytes": 2950208,
+        "iterations": 10,
+        "observed_patterns": 6561,
+        "reference_squared_energy": 6233.255414315296,
+        "relative_squared_error": 0.4580460761379259,
+        "vectors": 3932160,
+        "weighted_squared_error": 2855.118184092603
+      }
+    },
+    {
+      "name": "blk.10.attn_qkv.weight",
+      "source_bytes": 11468800,
+      "training": {
+        "bits_per_vector": 5,
+        "complete_frame_bytes": 4916288,
+        "iterations": 10,
+        "observed_patterns": 6561,
+        "reference_squared_energy": 10525.629574029941,
+        "relative_squared_error": 0.45837780483356755,
+        "vectors": 6553600,
+        "weighted_squared_error": 4824.714978635123
+      }
+    },
+    {
+      "name": "blk.10.ffn_down.weight",
+      "source_bytes": 19496960,
+      "training": {
+        "bits_per_vector": 5,
+        "complete_frame_bytes": 8356928,
+        "iterations": 10,
+        "observed_patterns": 6561,
+        "reference_squared_energy": 8493.770113826962,
+        "relative_squared_error": 0.45854155603558533,
+        "vectors": 11141120,
+        "weighted_squared_error": 3894.746564602766
+      }
+    },
+    {
+      "name": "blk.10.ffn_gate.weight",
+      "source_bytes": 19496960,
+      "training": {
+        "bits_per_vector": 5,
+        "complete_frame_bytes": 8356928,
+        "iterations": 10,
+        "observed_patterns": 6561,
+        "reference_squared_energy": 8910.791719994275,
+        "relative_squared_error": 0.4583066160485912,
+        "vectors": 11141120,
+        "weighted_squared_error": 4083.8747995043814
+      }
+    },
+    {
+      "name": "blk.10.ffn_up.weight",
+      "source_bytes": 19496960,
+      "training": {
+        "bits_per_vector": 5,
+        "complete_frame_bytes": 8356928,
+        "iterations": 10,
+        "observed_patterns": 6561,
+        "reference_squared_energy": 8548.792570955819,
+        "relative_squared_error": 0.4581426255321108,
+        "vectors": 11141120,
+        "weighted_squared_error": 3916.5662735871024
+      }
+    },
+    {
+      "name": "blk.10.ssm_out.weight",
+      "source_bytes": 6881280,
+      "training": {
+        "bits_per_vector": 5,
+        "complete_frame_bytes": 2950208,
+        "iterations": 10,
+        "observed_patterns": 6561,
+        "reference_squared_energy": 6341.298663239897,
+        "relative_squared_error": 0.45981975422397087,
+        "vectors": 3932160,
+        "weighted_squared_error": 2915.8543927917644
+      }
+    },
+    {
+      "name": "blk.11.attn_k.weight",
+      "source_bytes": 1146880,
+      "training": {
+        "bits_per_vector": 5,
+        "complete_frame_bytes": 492608,
+        "iterations": 10,
+        "observed_patterns": 6561,
+        "reference_squared_energy": 1045.5012422158325,
+        "relative_squared_error": 0.4572199615233139,
+        "vectors": 655360,
+        "weighted_squared_error": 478.0240377384998
+      }
+    },
+    {
+      "name": "blk.11.attn_output.weight",
+      "source_bytes": 6881280,
+      "training": {
+        "bits_per_vector": 5,
+        "complete_frame_bytes": 2950208,
+        "iterations": 10,
+        "observed_patterns": 6561,
+        "reference_squared_energy": 6005.771053167278,
+        "relative_squared_error": 0.45907555627275554,
+        "vectors": 3932160,
+        "weighted_squared_error": 2757.1026870795813
+      }
+    },
+    {
+      "name": "blk.11.attn_q.weight",
+      "source_bytes": 13762560,
+      "training": {
+        "bits_per_vector": 5,
+        "complete_frame_bytes": 5899328,
+        "iterations": 10,
+        "observed_patterns": 6561,
+        "reference_squared_energy": 13320.052982237268,
+        "relative_squared_error": 0.4594677776524463,
+        "vectors": 7864320,
+        "weighted_squared_error": 6120.1351419613975
+      }
+    },
+    {
+      "name": "blk.11.attn_v.weight",
+      "source_bytes": 1146880,
+      "training": {
+        "bits_per_vector": 5,
+        "complete_frame_bytes": 492608,
+        "iterations": 10,
+        "observed_patterns": 6561,
+        "reference_squared_energy": 1084.358049051676,
+        "relative_squared_error": 0.4574784015063386,
+        "vectors": 655360,
+        "weighted_squared_error": 496.0703869406927
+      }
+    },
+    {
+      "name": "blk.11.ffn_down.weight",
+      "source_bytes": 19496960,
+      "training": {
+        "bits_per_vector": 5,
+        "complete_frame_bytes": 8356928,
+        "iterations": 10,
+        "observed_patterns": 6561,
+        "reference_squared_energy": 8632.736300516568,
+        "relative_squared_error": 0.45949487137448175,
+        "vectors": 11141120,
+        "weighted_squared_error": 3966.69805601568
+      }
+    },
+    {
+      "name": "blk.11.ffn_gate.weight",
+      "source_bytes": 19496960,
+      "training": {
+        "bits_per_vector": 5,
+        "complete_frame_bytes": 8356928,
+        "iterations": 10,
+        "observed_patterns": 6561,
+        "reference_squared_energy": 9057.529629112629,
+        "relative_squared_error": 0.4567763837570289,
+        "vectors": 11141120,
+        "weighted_squared_error": 4137.26562975821
+      }
+    },
+    {
+      "name": "blk.11.ffn_up.weight",
+      "source_bytes": 19496960,
+      "training": {
+        "bits_per_vector": 5,
+        "complete_frame_bytes": 8356928,
+        "iterations": 10,
+        "observed_patterns": 6561,
+        "reference_squared_energy": 8687.338893857843,
+        "relative_squared_error": 0.456941744085652,
+        "vectors": 11141120,
+        "weighted_squared_error": 3969.6077856225215
+      }
+    },
+    {
+      "name": "blk.12.attn_gate.weight",
+      "source_bytes": 6881280,
+      "training": {
+        "bits_per_vector": 5,
+        "complete_frame_bytes": 2950208,
+        "iterations": 10,
+        "observed_patterns": 6561,
+        "reference_squared_energy": 6299.124932144434,
+        "relative_squared_error": 0.45596733012221435,
+        "vectors": 3932160,
+        "weighted_squared_error": 2872.195177416172
+      }
+    },
+    {
+      "name": "blk.12.attn_qkv.weight",
+      "source_bytes": 11468800,
+      "training": {
+        "bits_per_vector": 5,
+        "complete_frame_bytes": 4916288,
+        "iterations": 10,
+        "observed_patterns": 6561,
+        "reference_squared_energy": 10675.02538818575,
+        "relative_squared_error": 0.45744860554550754,
+        "vectors": 6553600,
+        "weighted_squared_error": 4883.275477988462
+      }
+    },
+    {
+      "name": "blk.12.ffn_down.weight",
+      "source_bytes": 19496960,
+      "training": {
+        "bits_per_vector": 5,
+        "complete_frame_bytes": 8356928,
+        "iterations": 10,
+        "observed_patterns": 6561,
+        "reference_squared_energy": 8621.87401617998,
+        "relative_squared_error": 0.4576036131491514,
+        "vectors": 11141120,
+        "weighted_squared_error": 3945.4007019207434
+      }
+    },
+    {
+      "name": "blk.12.ffn_gate.weight",
+      "source_bytes": 19496960,
+      "training": {
+        "bits_per_vector": 5,
+        "complete_frame_bytes": 8356928,
+        "iterations": 10,
+        "observed_patterns": 6561,
+        "reference_squared_energy": 9000.985044088855,
+        "relative_squared_error": 0.45751045648366173,
+        "vectors": 11141120,
+        "weighted_squared_error": 4118.044776323704
+      }
+    },
+    {
+      "name": "blk.12.ffn_up.weight",
+      "source_bytes": 19496960,
+      "training": {
+        "bits_per_vector": 5,
+        "complete_frame_bytes": 8356928,
+        "iterations": 10,
+        "observed_patterns": 6561,
+        "reference_squared_energy": 8648.287983835791,
+        "relative_squared_error": 0.4570345291732399,
+        "vectors": 11141120,
+        "weighted_squared_error": 3952.5662268469787
+      }
+    },
+    {
+      "name": "blk.12.ssm_out.weight",
+      "source_bytes": 6881280,
+      "training": {
+        "bits_per_vector": 5,
+        "complete_frame_bytes": 2950208,
+        "iterations": 10,
+        "observed_patterns": 6561,
+        "reference_squared_energy": 6357.430296376173,
+        "relative_squared_error": 0.45776006675986275,
+        "vectors": 3932160,
+        "weighted_squared_error": 2910.177716890331
+      }
+    },
+    {
+      "name": "blk.13.attn_gate.weight",
+      "source_bytes": 6881280,
+      "training": {
+        "bits_per_vector": 5,
+        "complete_frame_bytes": 2950208,
+        "iterations": 10,
+        "observed_patterns": 6561,
+        "reference_squared_energy": 6080.816964738584,
+        "relative_squared_error": 0.4581865876831244,
+        "vectors": 3932160,
+        "weighted_squared_error": 2786.1487753992255
+      }
+    },
+    {
+      "name": "blk.13.attn_qkv.weight",
+      "source_bytes": 11468800,
+      "training": {
+        "bits_per_vector": 5,
+        "complete_frame_bytes": 4916288,
+        "iterations": 10,
+        "observed_patterns": 6561,
+        "reference_squared_energy": 10858.8037539465,
+        "relative_squared_error": 0.45924741154656634,
+        "vectors": 6553600,
+        "weighted_squared_error": 4986.877516492068
+      }
+    },
+    {
+      "name": "blk.13.ffn_down.weight",
+      "source_bytes": 19496960,
+      "training": {
+        "bits_per_vector": 5,
+        "complete_frame_bytes": 8356928,
+        "iterations": 10,
+        "observed_patterns": 6561,
+        "reference_squared_energy": 8525.056270339614,
+        "relative_squared_error": 0.45842215497611655,
+        "vectors": 11141120,
+        "weighted_squared_error": 3908.0746667417407
+      }
+    },
+    {
+      "name": "blk.13.ffn_gate.weight",
+      "source_bytes": 19496960,
+      "training": {
+        "bits_per_vector": 5,
+        "complete_frame_bytes": 8356928,
+        "iterations": 10,
+        "observed_patterns": 6561,
+        "reference_squared_energy": 8922.137288623664,
+        "relative_squared_error": 0.4585757288762727,
+        "vectors": 11141120,
+        "weighted_squared_error": 4091.475610264768
+      }
+    },
+    {
+      "name": "blk.13.ffn_up.weight",
+      "source_bytes": 19496960,
+      "training": {
+        "bits_per_vector": 5,
+        "complete_frame_bytes": 8356928,
+        "iterations": 10,
+        "observed_patterns": 6561,
+        "reference_squared_energy": 8551.225216849009,
+        "relative_squared_error": 0.4577383778559853,
+        "vectors": 11141120,
+        "weighted_squared_error": 3914.2239594416615
+      }
+    },
+    {
+      "name": "blk.13.ssm_out.weight",
+      "source_bytes": 6881280,
+      "training": {
+        "bits_per_vector": 5,
+        "complete_frame_bytes": 2950208,
+        "iterations": 10,
+        "observed_patterns": 6561,
+        "reference_squared_energy": 6406.740900717137,
+        "relative_squared_error": 0.46082501391905667,
+        "vectors": 3932160,
+        "weighted_squared_error": 2952.3864647487644
+      }
+    },
+    {
+      "name": "blk.14.attn_gate.weight",
+      "source_bytes": 6881280,
+      "training": {
+        "bits_per_vector": 5,
+        "complete_frame_bytes": 2950208,
+        "iterations": 10,
+        "observed_patterns": 6561,
+        "reference_squared_energy": 6233.6763527617,
+        "relative_squared_error": 0.4584596027651864,
+        "vectors": 3932160,
+        "weighted_squared_error": 2857.888784453865
+      }
+    },
+    {
+      "name": "blk.14.attn_qkv.weight",
+      "source_bytes": 11468800,
+      "training": {
+        "bits_per_vector": 5,
+        "complete_frame_bytes": 4916288,
+        "iterations": 10,
+        "observed_patterns": 6561,
+        "reference_squared_energy": 10662.084845851456,
+        "relative_squared_error": 0.45744220686634063,
+        "vectors": 6553600,
+        "weighted_squared_error": 4877.287621682457
+      }
+    },
+    {
+      "name": "blk.14.ffn_down.weight",
+      "source_bytes": 19496960,
+      "training": {
+        "bits_per_vector": 5,
+        "complete_frame_bytes": 8356928,
+        "iterations": 10,
+        "observed_patterns": 6561,
+        "reference_squared_energy": 8434.86352067237,
+        "relative_squared_error": 0.4590057085865663,
+        "vectors": 11141120,
+        "weighted_squared_error": 3871.6505071372007
+      }
+    },
+    {
+      "name": "blk.14.ffn_gate.weight",
+      "source_bytes": 19496960,
+      "training": {
+        "bits_per_vector": 5,
+        "complete_frame_bytes": 8356928,
+        "iterations": 10,
+        "observed_patterns": 6561,
+        "reference_squared_energy": 8819.709802702244,
+        "relative_squared_error": 0.4593195378086171,
+        "vectors": 11141120,
+        "weighted_squared_error": 4051.0650301833243
+      }
+    },
+    {
+      "name": "blk.14.ffn_up.weight",
+      "source_bytes": 19496960,
+      "training": {
+        "bits_per_vector": 5,
+        "complete_frame_bytes": 8356928,
+        "iterations": 10,
+        "observed_patterns": 6561,
+        "reference_squared_energy": 8475.038944633794,
+        "relative_squared_error": 0.45680046826649434,
+        "vectors": 11141120,
+        "weighted_squared_error": 3871.4017584854932
+      }
+    },
+    {
+      "name": "blk.14.ssm_out.weight",
+      "source_bytes": 6881280,
+      "training": {
+        "bits_per_vector": 5,
+        "complete_frame_bytes": 2950208,
+        "iterations": 10,
+        "observed_patterns": 6561,
+        "reference_squared_energy": 6308.4719820908795,
+        "relative_squared_error": 0.4610084481712171,
+        "vectors": 3932160,
+        "weighted_squared_error": 2908.2588787953187
+      }
+    },
+    {
+      "name": "blk.15.attn_k.weight",
+      "source_bytes": 1146880,
+      "training": {
+        "bits_per_vector": 5,
+        "complete_frame_bytes": 492608,
+        "iterations": 10,
+        "observed_patterns": 6561,
+        "reference_squared_energy": 1082.6540832898172,
+        "relative_squared_error": 0.46025229613083485,
+        "vectors": 655360,
+        "weighted_squared_error": 498.2940277495625
+      }
+    },
+    {
+      "name": "blk.15.attn_output.weight",
+      "source_bytes": 6881280,
+      "training": {
+        "bits_per_vector": 5,
+        "complete_frame_bytes": 2950208,
+        "iterations": 10,
+        "observed_patterns": 6561,
+        "reference_squared_energy": 5969.032801599838,
+        "relative_squared_error": 0.45650456043893756,
+        "vectors": 3932160,
+        "weighted_squared_error": 2724.890695339934
+      }
+    },
+    {
+      "name": "blk.15.attn_q.weight",
+      "source_bytes": 13762560,
+      "training": {
+        "bits_per_vector": 5,
+        "complete_frame_bytes": 5899328,
+        "iterations": 10,
+        "observed_patterns": 6561,
+        "reference_squared_energy": 12691.88852330229,
+        "relative_squared_error": 0.45983653637931227,
+        "vectors": 7864320,
+        "weighted_squared_error": 5836.194058667669
+      }
+    },
+    {
+      "name": "blk.15.attn_v.weight",
+      "source_bytes": 1146880,
+      "training": {
+        "bits_per_vector": 5,
+        "complete_frame_bytes": 492608,
+        "iterations": 10,
+        "observed_patterns": 6561,
+        "reference_squared_energy": 1164.9016995431157,
+        "relative_squared_error": 0.4600937125794534,
+        "vectors": 655360,
+        "weighted_squared_error": 535.9639477329071
+      }
+    },
+    {
+      "name": "blk.15.ffn_down.weight",
+      "source_bytes": 19496960,
+      "training": {
+        "bits_per_vector": 5,
+        "complete_frame_bytes": 8356928,
+        "iterations": 10,
+        "observed_patterns": 6561,
+        "reference_squared_energy": 8550.867696383735,
+        "relative_squared_error": 0.45922724795496217,
+        "vectors": 11141120,
+        "weighted_squared_error": 3926.7914398372895
+      }
+    },
+    {
+      "name": "blk.15.ffn_gate.weight",
+      "source_bytes": 19496960,
+      "training": {
+        "bits_per_vector": 5,
+        "complete_frame_bytes": 8356928,
+        "iterations": 10,
+        "observed_patterns": 6561,
+        "reference_squared_energy": 8902.893434993748,
+        "relative_squared_error": 0.459588940141639,
+        "vectors": 11141120,
+        "weighted_squared_error": 4091.6713579827324
+      }
+    },
+    {
+      "name": "blk.15.ffn_up.weight",
+      "source_bytes": 19496960,
+      "training": {
+        "bits_per_vector": 5,
+        "complete_frame_bytes": 8356928,
+        "iterations": 10,
+        "observed_patterns": 6561,
+        "reference_squared_energy": 8636.938720180624,
+        "relative_squared_error": 0.459093232972612,
+        "vectors": 11141120,
+        "weighted_squared_error": 3965.1601200340565
+      }
+    },
+    {
+      "name": "blk.16.attn_gate.weight",
+      "source_bytes": 6881280,
+      "training": {
+        "bits_per_vector": 5,
+        "complete_frame_bytes": 2950208,
+        "iterations": 10,
+        "observed_patterns": 6561,
+        "reference_squared_energy": 6093.708723217831,
+        "relative_squared_error": 0.4586768030351832,
+        "vectors": 3932160,
+        "weighted_squared_error": 2795.042835793163
+      }
+    },
+    {
+      "name": "blk.16.attn_qkv.weight",
+      "source_bytes": 11468800,
+      "training": {
+        "bits_per_vector": 5,
+        "complete_frame_bytes": 4916288,
+        "iterations": 10,
+        "observed_patterns": 6561,
+        "reference_squared_energy": 10741.989164496816,
+        "relative_squared_error": 0.4588119466788593,
+        "vectors": 6553600,
+        "weighted_squared_error": 4928.552959765997
+      }
+    },
+    {
+      "name": "blk.16.ffn_down.weight",
+      "source_bytes": 19496960,
+      "training": {
+        "bits_per_vector": 5,
+        "complete_frame_bytes": 8356928,
+        "iterations": 10,
+        "observed_patterns": 6561,
+        "reference_squared_energy": 8565.419896534848,
+        "relative_squared_error": 0.4591880160547885,
+        "vectors": 11141120,
+        "weighted_squared_error": 3933.1381689660484
+      }
+    },
+    {
+      "name": "blk.16.ffn_gate.weight",
+      "source_bytes": 19496960,
+      "training": {
+        "bits_per_vector": 5,
+        "complete_frame_bytes": 8356928,
+        "iterations": 10,
+        "observed_patterns": 6561,
+        "reference_squared_energy": 9006.091361547413,
+        "relative_squared_error": 0.4583172003616414,
+        "vectors": 11141120,
+        "weighted_squared_error": 4127.646579025573
+      }
+    },
+    {
+      "name": "blk.16.ffn_up.weight",
+      "source_bytes": 19496960,
+      "training": {
+        "bits_per_vector": 5,
+        "complete_frame_bytes": 8356928,
+        "iterations": 10,
+        "observed_patterns": 6561,
+        "reference_squared_energy": 8721.913050827978,
+        "relative_squared_error": 0.4580932702019834,
+        "vectors": 11141120,
+        "weighted_squared_error": 3995.449671871146
+      }
+    },
+    {
+      "name": "blk.16.ssm_out.weight",
+      "source_bytes": 6881280,
+      "training": {
+        "bits_per_vector": 5,
+        "complete_frame_bytes": 2950208,
+        "iterations": 10,
+        "observed_patterns": 6561,
+        "reference_squared_energy": 6296.475674585716,
+        "relative_squared_error": 0.45825305265145744,
+        "vectors": 3932160,
+        "weighted_squared_error": 2885.379198824549
+      }
+    },
+    {
+      "name": "blk.17.attn_gate.weight",
+      "source_bytes": 6881280,
+      "training": {
+        "bits_per_vector": 5,
+        "complete_frame_bytes": 2950208,
+        "iterations": 10,
+        "observed_patterns": 6561,
+        "reference_squared_energy": 5739.621454017791,
+        "relative_squared_error": 0.459781294138471,
+        "vectors": 3932160,
+        "weighted_squared_error": 2638.9705799932326
+      }
+    },
+    {
+      "name": "blk.17.attn_qkv.weight",
+      "source_bytes": 11468800,
+      "training": {
+        "bits_per_vector": 5,
+        "complete_frame_bytes": 4916288,
+        "iterations": 10,
+        "observed_patterns": 6561,
+        "reference_squared_energy": 11173.712644560934,
+        "relative_squared_error": 0.45729119399154,
+        "vectors": 6553600,
+        "weighted_squared_error": 5109.640396549637
+      }
+    },
+    {
+      "name": "blk.17.ffn_down.weight",
+      "source_bytes": 19496960,
+      "training": {
+        "bits_per_vector": 5,
+        "complete_frame_bytes": 8356928,
+        "iterations": 10,
+        "observed_patterns": 6561,
+        "reference_squared_energy": 8653.138979775307,
+        "relative_squared_error": 0.4570570580721359,
+        "vectors": 11141120,
+        "weighted_squared_error": 3954.9782451854257
+      }
+    },
+    {
+      "name": "blk.17.ffn_gate.weight",
+      "source_bytes": 19496960,
+      "training": {
+        "bits_per_vector": 5,
+        "complete_frame_bytes": 8356928,
+        "iterations": 10,
+        "observed_patterns": 6561,
+        "reference_squared_energy": 9078.403015191783,
+        "relative_squared_error": 0.4581979514401133,
+        "vectors": 11141120,
+        "weighted_squared_error": 4159.705663908623
+      }
+    },
+    {
+      "name": "blk.17.ffn_up.weight",
+      "source_bytes": 19496960,
+      "training": {
+        "bits_per_vector": 5,
+        "complete_frame_bytes": 8356928,
+        "iterations": 10,
+        "observed_patterns": 6561,
+        "reference_squared_energy": 8791.074727968895,
+        "relative_squared_error": 0.456861369295105,
+        "vectors": 11141120,
+        "weighted_squared_error": 4016.302437795462
+      }
+    },
+    {
+      "name": "blk.17.ssm_out.weight",
+      "source_bytes": 6881280,
+      "training": {
+        "bits_per_vector": 5,
+        "complete_frame_bytes": 2950208,
+        "iterations": 10,
+        "observed_patterns": 6561,
+        "reference_squared_energy": 6338.816405049496,
+        "relative_squared_error": 0.45883303202410913,
+        "vectors": 3932160,
+        "weighted_squared_error": 2908.458350573024
+      }
+    },
+    {
+      "name": "blk.18.attn_gate.weight",
+      "source_bytes": 6881280,
+      "training": {
+        "bits_per_vector": 5,
+        "complete_frame_bytes": 2950208,
+        "iterations": 10,
+        "observed_patterns": 6561,
+        "reference_squared_energy": 6058.713004698569,
+        "relative_squared_error": 0.4584183222146979,
+        "vectors": 3932160,
+        "weighted_squared_error": 2777.4250503942894
+      }
+    },
+    {
+      "name": "blk.18.attn_qkv.weight",
+      "source_bytes": 11468800,
+      "training": {
+        "bits_per_vector": 5,
+        "complete_frame_bytes": 4916288,
+        "iterations": 10,
+        "observed_patterns": 6561,
+        "reference_squared_energy": 10967.44794342015,
+        "relative_squared_error": 0.4577535164042213,
+        "vectors": 6553600,
+        "weighted_squared_error": 5020.387862080818
+      }
+    },
+    {
+      "name": "blk.18.ffn_down.weight",
+      "source_bytes": 19496960,
+      "training": {
+        "bits_per_vector": 5,
+        "complete_frame_bytes": 8356928,
+        "iterations": 10,
+        "observed_patterns": 6561,
+        "reference_squared_energy": 8601.436656216742,
+        "relative_squared_error": 0.46023967016657985,
+        "vectors": 11141120,
+        "weighted_squared_error": 3958.7223696159226
+      }
+    },
+    {
+      "name": "blk.18.ffn_gate.weight",
+      "source_bytes": 19496960,
+      "training": {
+        "bits_per_vector": 5,
+        "complete_frame_bytes": 8356928,
+        "iterations": 10,
+        "observed_patterns": 6561,
+        "reference_squared_energy": 9160.689569658396,
+        "relative_squared_error": 0.459117055595947,
+        "vectors": 11141120,
+        "weighted_squared_error": 4205.828822450066
+      }
+    },
+    {
+      "name": "blk.18.ffn_up.weight",
+      "source_bytes": 19496960,
+      "training": {
+        "bits_per_vector": 5,
+        "complete_frame_bytes": 8356928,
+        "iterations": 10,
+        "observed_patterns": 6561,
+        "reference_squared_energy": 8817.391134965175,
+        "relative_squared_error": 0.45720255418767486,
+        "vectors": 11141120,
+        "weighted_squared_error": 4031.3337481778394
+      }
+    },
+    {
+      "name": "blk.18.ssm_out.weight",
+      "source_bytes": 6881280,
+      "training": {
+        "bits_per_vector": 5,
+        "complete_frame_bytes": 2950208,
+        "iterations": 10,
+        "observed_patterns": 6561,
+        "reference_squared_energy": 6222.45769283663,
+        "relative_squared_error": 0.45901090719840965,
+        "vectors": 3932160,
+        "weighted_squared_error": 2856.1759505926643
+      }
+    },
+    {
+      "name": "blk.19.attn_k.weight",
+      "source_bytes": 1146880,
+      "training": {
+        "bits_per_vector": 5,
+        "complete_frame_bytes": 492608,
+        "iterations": 10,
+        "observed_patterns": 6561,
+        "reference_squared_energy": 1007.0985876771738,
+        "relative_squared_error": 0.45841330106620337,
+        "vectors": 655360,
+        "weighted_squared_error": 461.6673880762045
+      }
+    },
+    {
+      "name": "blk.19.attn_output.weight",
+      "source_bytes": 6881280,
+      "training": {
+        "bits_per_vector": 5,
+        "complete_frame_bytes": 2950208,
+        "iterations": 10,
+        "observed_patterns": 6561,
+        "reference_squared_energy": 6404.969779389663,
+        "relative_squared_error": 0.4573817384597576,
+        "vectors": 3932160,
+        "weighted_squared_error": 2929.516212479454
+      }
+    },
+    {
+      "name": "blk.19.attn_q.weight",
+      "source_bytes": 13762560,
+      "training": {
+        "bits_per_vector": 5,
+        "complete_frame_bytes": 5899328,
+        "iterations": 10,
+        "observed_patterns": 6561,
+        "reference_squared_energy": 12796.3329385994,
+        "relative_squared_error": 0.4573934148032026,
+        "vectors": 7864320,
+        "weighted_squared_error": 5852.95841974468
+      }
+    },
+    {
+      "name": "blk.19.attn_v.weight",
+      "source_bytes": 1146880,
+      "training": {
+        "bits_per_vector": 5,
+        "complete_frame_bytes": 492608,
+        "iterations": 10,
+        "observed_patterns": 6561,
+        "reference_squared_energy": 1150.2217373073217,
+        "relative_squared_error": 0.45961042685141845,
+        "vectors": 655360,
+        "weighted_squared_error": 528.6539036575982
+      }
+    },
+    {
+      "name": "blk.19.ffn_down.weight",
+      "source_bytes": 19496960,
+      "training": {
+        "bits_per_vector": 5,
+        "complete_frame_bytes": 8356928,
+        "iterations": 10,
+        "observed_patterns": 6561,
+        "reference_squared_energy": 8843.041563550476,
+        "relative_squared_error": 0.4552153352306738,
+        "vectors": 11141120,
+        "weighted_squared_error": 4025.488129810412
+      }
+    },
+    {
+      "name": "blk.19.ffn_gate.weight",
+      "source_bytes": 19496960,
+      "training": {
+        "bits_per_vector": 5,
+        "complete_frame_bytes": 8356928,
+        "iterations": 10,
+        "observed_patterns": 6561,
+        "reference_squared_energy": 9308.355684143258,
+        "relative_squared_error": 0.45818208408149425,
+        "vectors": 11141120,
+        "weighted_squared_error": 4264.921806732581
+      }
+    },
+    {
+      "name": "blk.19.ffn_up.weight",
+      "source_bytes": 19496960,
+      "training": {
+        "bits_per_vector": 5,
+        "complete_frame_bytes": 8356928,
+        "iterations": 10,
+        "observed_patterns": 6561,
+        "reference_squared_energy": 8886.709823619167,
+        "relative_squared_error": 0.45812378850661695,
+        "vectors": 11141120,
+        "weighted_squared_error": 4071.2131717553825
+      }
+    },
+    {
+      "name": "blk.20.attn_gate.weight",
+      "source_bytes": 6881280,
+      "training": {
+        "bits_per_vector": 5,
+        "complete_frame_bytes": 2950208,
+        "iterations": 10,
+        "observed_patterns": 6561,
+        "reference_squared_energy": 6368.745305493678,
+        "relative_squared_error": 0.4586958666459147,
+        "vectors": 3932160,
+        "weighted_squared_error": 2921.3171473505236
+      }
+    },
+    {
+      "name": "blk.20.attn_qkv.weight",
+      "source_bytes": 11468800,
+      "training": {
+        "bits_per_vector": 5,
+        "complete_frame_bytes": 4916288,
+        "iterations": 10,
+        "observed_patterns": 6561,
+        "reference_squared_energy": 11119.08888524567,
+        "relative_squared_error": 0.45959501168171085,
+        "vectors": 6553600,
+        "weighted_squared_error": 5110.277786104465
+      }
+    },
+    {
+      "name": "blk.20.ffn_down.weight",
+      "source_bytes": 19496960,
+      "training": {
+        "bits_per_vector": 5,
+        "complete_frame_bytes": 8356928,
+        "iterations": 10,
+        "observed_patterns": 6561,
+        "reference_squared_energy": 8834.483046933776,
+        "relative_squared_error": 0.4582225200852513,
+        "vectors": 11141120,
+        "weighted_squared_error": 4048.1590854164237
+      }
+    },
+    {
+      "name": "blk.20.ffn_gate.weight",
+      "source_bytes": 19496960,
+      "training": {
+        "bits_per_vector": 5,
+        "complete_frame_bytes": 8356928,
+        "iterations": 10,
+        "observed_patterns": 6561,
+        "reference_squared_energy": 9450.452169746859,
+        "relative_squared_error": 0.4574936439008047,
+        "vectors": 11141120,
+        "weighted_squared_error": 4323.521799647757
+      }
+    },
+    {
+      "name": "blk.20.ffn_up.weight",
+      "source_bytes": 19496960,
+      "training": {
+        "bits_per_vector": 5,
+        "complete_frame_bytes": 8356928,
+        "iterations": 10,
+        "observed_patterns": 6561,
+        "reference_squared_energy": 8829.554586998187,
+        "relative_squared_error": 0.458649338265193,
+        "vectors": 11141120,
+        "weighted_squared_error": 4049.6693685031178
+      }
+    },
+    {
+      "name": "blk.20.ssm_out.weight",
+      "source_bytes": 6881280,
+      "training": {
+        "bits_per_vector": 5,
+        "complete_frame_bytes": 2950208,
+        "iterations": 10,
+        "observed_patterns": 6561,
+        "reference_squared_energy": 6263.655251090982,
+        "relative_squared_error": 0.4596177265560526,
+        "vectors": 3932160,
+        "weighted_squared_error": 2878.8869864373182
+      }
+    },
+    {
+      "name": "blk.21.attn_gate.weight",
+      "source_bytes": 6881280,
+      "training": {
+        "bits_per_vector": 5,
+        "complete_frame_bytes": 2950208,
+        "iterations": 10,
+        "observed_patterns": 6561,
+        "reference_squared_energy": 6923.327381263021,
+        "relative_squared_error": 0.4585508036671605,
+        "vectors": 3932160,
+        "weighted_squared_error": 3174.6973347290163
+      }
+    },
+    {
+      "name": "blk.21.attn_qkv.weight",
+      "source_bytes": 11468800,
+      "training": {
+        "bits_per_vector": 5,
+        "complete_frame_bytes": 4916288,
+        "iterations": 10,
+        "observed_patterns": 6561,
+        "reference_squared_energy": 10627.593143757287,
+        "relative_squared_error": 0.4573507364385612,
+        "vectors": 6553600,
+        "weighted_squared_error": 4860.537550866799
+      }
+    },
+    {
+      "name": "blk.21.ffn_down.weight",
+      "source_bytes": 19496960,
+      "training": {
+        "bits_per_vector": 5,
+        "complete_frame_bytes": 8356928,
+        "iterations": 10,
+        "observed_patterns": 6561,
+        "reference_squared_energy": 8835.236735306666,
+        "relative_squared_error": 0.4576139971138828,
+        "vectors": 11141120,
+        "weighted_squared_error": 4043.1279978910957
+      }
+    },
+    {
+      "name": "blk.21.ffn_gate.weight",
+      "source_bytes": 19496960,
+      "training": {
+        "bits_per_vector": 5,
+        "complete_frame_bytes": 8356928,
+        "iterations": 10,
+        "observed_patterns": 6561,
+        "reference_squared_energy": 9446.397543937608,
+        "relative_squared_error": 0.45824795049063055,
+        "vectors": 11141120,
+        "weighted_squared_error": 4328.792314029135
+      }
+    },
+    {
+      "name": "blk.21.ffn_up.weight",
+      "source_bytes": 19496960,
+      "training": {
+        "bits_per_vector": 5,
+        "complete_frame_bytes": 8356928,
+        "iterations": 10,
+        "observed_patterns": 6561,
+        "reference_squared_energy": 8871.727870066883,
+        "relative_squared_error": 0.45993036995834624,
+        "vectors": 11141120,
+        "weighted_squared_error": 4080.3770814496324
+      }
+    },
+    {
+      "name": "blk.21.ssm_out.weight",
+      "source_bytes": 6881280,
+      "training": {
+        "bits_per_vector": 5,
+        "complete_frame_bytes": 2950208,
+        "iterations": 10,
+        "observed_patterns": 6561,
+        "reference_squared_energy": 6191.690033691848,
+        "relative_squared_error": 0.458432780409528,
+        "vectors": 3932160,
+        "weighted_squared_error": 2838.473677579318
+      }
+    },
+    {
+      "name": "blk.22.attn_gate.weight",
+      "source_bytes": 6881280,
+      "training": {
+        "bits_per_vector": 5,
+        "complete_frame_bytes": 2950208,
+        "iterations": 10,
+        "observed_patterns": 6561,
+        "reference_squared_energy": 6541.91017223493,
+        "relative_squared_error": 0.45816406723607467,
+        "vectors": 3932160,
+        "weighted_squared_error": 2997.268172004205
+      }
+    },
+    {
+      "name": "blk.22.attn_qkv.weight",
+      "source_bytes": 11468800,
+      "training": {
+        "bits_per_vector": 5,
+        "complete_frame_bytes": 4916288,
+        "iterations": 10,
+        "observed_patterns": 6561,
+        "reference_squared_energy": 10503.682265828887,
+        "relative_squared_error": 0.4585944977177078,
+        "vectors": 6553600,
+        "weighted_squared_error": 4816.930892884194
+      }
+    },
+    {
+      "name": "blk.22.ffn_down.weight",
+      "source_bytes": 19496960,
+      "training": {
+        "bits_per_vector": 5,
+        "complete_frame_bytes": 8356928,
+        "iterations": 10,
+        "observed_patterns": 6561,
+        "reference_squared_energy": 8716.892885088935,
+        "relative_squared_error": 0.4586126515862019,
+        "vectors": 11141120,
+        "weighted_squared_error": 3997.677359623534
+      }
+    },
+    {
+      "name": "blk.22.ffn_gate.weight",
+      "source_bytes": 19496960,
+      "training": {
+        "bits_per_vector": 5,
+        "complete_frame_bytes": 8356928,
+        "iterations": 10,
+        "observed_patterns": 6561,
+        "reference_squared_energy": 9890.545305660286,
+        "relative_squared_error": 0.45773479379164206,
+        "vectors": 11141120,
+        "weighted_squared_error": 4527.246715973304
+      }
+    },
+    {
+      "name": "blk.22.ffn_up.weight",
+      "source_bytes": 19496960,
+      "training": {
+        "bits_per_vector": 5,
+        "complete_frame_bytes": 8356928,
+        "iterations": 10,
+        "observed_patterns": 6561,
+        "reference_squared_energy": 8842.668529904404,
+        "relative_squared_error": 0.45863065591197266,
+        "vectors": 11141120,
+        "weighted_squared_error": 4055.518867882216
+      }
+    },
+    {
+      "name": "blk.22.ssm_out.weight",
+      "source_bytes": 6881280,
+      "training": {
+        "bits_per_vector": 5,
+        "complete_frame_bytes": 2950208,
+        "iterations": 10,
+        "observed_patterns": 6561,
+        "reference_squared_energy": 6186.9612152285845,
+        "relative_squared_error": 0.45902069378948956,
+        "vectors": 3932160,
+        "weighted_squared_error": 2839.943229462888
+      }
+    },
+    {
+      "name": "blk.23.attn_k.weight",
+      "source_bytes": 1146880,
+      "training": {
+        "bits_per_vector": 5,
+        "complete_frame_bytes": 492608,
+        "iterations": 10,
+        "observed_patterns": 6561,
+        "reference_squared_energy": 984.3927467364992,
+        "relative_squared_error": 0.45764689574210765,
+        "vectors": 655360,
+        "weighted_squared_error": 450.5042847350056
+      }
+    },
+    {
+      "name": "blk.23.attn_output.weight",
+      "source_bytes": 6881280,
+      "training": {
+        "bits_per_vector": 5,
+        "complete_frame_bytes": 2950208,
+        "iterations": 10,
+        "observed_patterns": 6561,
+        "reference_squared_energy": 6294.321089242527,
+        "relative_squared_error": 0.45663809808858274,
+        "vectors": 3932160,
+        "weighted_squared_error": 2874.226810950564
+      }
+    },
+    {
+      "name": "blk.23.attn_q.weight",
+      "source_bytes": 13762560,
+      "training": {
+        "bits_per_vector": 5,
+        "complete_frame_bytes": 5899328,
+        "iterations": 10,
+        "observed_patterns": 6561,
+        "reference_squared_energy": 11967.370882321295,
+        "relative_squared_error": 0.45837922425900024,
+        "vectors": 7864320,
+        "weighted_squared_error": 5485.594181458182
+      }
+    },
+    {
+      "name": "blk.23.attn_v.weight",
+      "source_bytes": 1146880,
+      "training": {
+        "bits_per_vector": 5,
+        "complete_frame_bytes": 492608,
+        "iterations": 10,
+        "observed_patterns": 6561,
+        "reference_squared_energy": 1213.111316907787,
+        "relative_squared_error": 0.45898587394993545,
+        "vectors": 655360,
+        "weighted_squared_error": 556.8009579894778
+      }
+    },
+    {
+      "name": "blk.23.ffn_down.weight",
+      "source_bytes": 19496960,
+      "training": {
+        "bits_per_vector": 5,
+        "complete_frame_bytes": 8356928,
+        "iterations": 10,
+        "observed_patterns": 6561,
+        "reference_squared_energy": 8892.443604432512,
+        "relative_squared_error": 0.4563157919576384,
+        "vectors": 11141120,
+        "weighted_squared_error": 4057.7624457952584
+      }
+    },
+    {
+      "name": "blk.23.ffn_gate.weight",
+      "source_bytes": 19496960,
+      "training": {
+        "bits_per_vector": 5,
+        "complete_frame_bytes": 8356928,
+        "iterations": 10,
+        "observed_patterns": 6561,
+        "reference_squared_energy": 9718.647478065628,
+        "relative_squared_error": 0.4581364620097791,
+        "vectors": 11141120,
+        "weighted_squared_error": 4452.466771121249
+      }
+    },
+    {
+      "name": "blk.23.ffn_up.weight",
+      "source_bytes": 19496960,
+      "training": {
+        "bits_per_vector": 5,
+        "complete_frame_bytes": 8356928,
+        "iterations": 10,
+        "observed_patterns": 6561,
+        "reference_squared_energy": 9014.606739615847,
+        "relative_squared_error": 0.4587604838378,
+        "vectors": 11141120,
+        "weighted_squared_error": 4135.5453494736585
+      }
+    },
+    {
+      "name": "blk.24.attn_gate.weight",
+      "source_bytes": 6881280,
+      "training": {
+        "bits_per_vector": 5,
+        "complete_frame_bytes": 2950208,
+        "iterations": 10,
+        "observed_patterns": 6561,
+        "reference_squared_energy": 6036.700831772352,
+        "relative_squared_error": 0.4599241354446229,
+        "vectors": 3932160,
+        "weighted_squared_error": 2776.424410990735
+      }
+    },
+    {
+      "name": "blk.24.attn_qkv.weight",
+      "source_bytes": 11468800,
+      "training": {
+        "bits_per_vector": 5,
+        "complete_frame_bytes": 4916288,
+        "iterations": 10,
+        "observed_patterns": 6561,
+        "reference_squared_energy": 10449.093792714251,
+        "relative_squared_error": 0.4580828184151107,
+        "vectors": 6553600,
+        "weighted_squared_error": 4786.550334450383
+      }
+    },
+    {
+      "name": "blk.24.ffn_down.weight",
+      "source_bytes": 19496960,
+      "training": {
+        "bits_per_vector": 5,
+        "complete_frame_bytes": 8356928,
+        "iterations": 10,
+        "observed_patterns": 6561,
+        "reference_squared_energy": 8980.771401980488,
+        "relative_squared_error": 0.45755271437857203,
+        "vectors": 11141120,
+        "weighted_squared_error": 4109.176332189626
+      }
+    },
+    {
+      "name": "blk.24.ffn_gate.weight",
+      "source_bytes": 19496960,
+      "training": {
+        "bits_per_vector": 5,
+        "complete_frame_bytes": 8356928,
+        "iterations": 10,
+        "observed_patterns": 6561,
+        "reference_squared_energy": 9883.714837285923,
+        "relative_squared_error": 0.45829290299737385,
+        "vectors": 11141120,
+        "weighted_squared_error": 4529.636365177982
+      }
+    },
+    {
+      "name": "blk.24.ffn_up.weight",
+      "source_bytes": 19496960,
+      "training": {
+        "bits_per_vector": 5,
+        "complete_frame_bytes": 8356928,
+        "iterations": 10,
+        "observed_patterns": 6561,
+        "reference_squared_energy": 9139.156035153603,
+        "relative_squared_error": 0.4597104124308617,
+        "vectors": 11141120,
+        "weighted_squared_error": 4201.365190190461
+      }
+    },
+    {
+      "name": "blk.24.ssm_out.weight",
+      "source_bytes": 6881280,
+      "training": {
+        "bits_per_vector": 5,
+        "complete_frame_bytes": 2950208,
+        "iterations": 10,
+        "observed_patterns": 6561,
+        "reference_squared_energy": 6123.169464723818,
+        "relative_squared_error": 0.4577632869300837,
+        "vectors": 3932160,
+        "weighted_squared_error": 2802.9621806018963
+      }
+    },
+    {
+      "name": "blk.25.attn_gate.weight",
+      "source_bytes": 6881280,
+      "training": {
+        "bits_per_vector": 5,
+        "complete_frame_bytes": 2950208,
+        "iterations": 10,
+        "observed_patterns": 6561,
+        "reference_squared_energy": 5822.39512882923,
+        "relative_squared_error": 0.4570762558833092,
+        "vectors": 3932160,
+        "weighted_squared_error": 2661.2785657584823
+      }
+    },
+    {
+      "name": "blk.25.attn_qkv.weight",
+      "source_bytes": 11468800,
+      "training": {
+        "bits_per_vector": 5,
+        "complete_frame_bytes": 4916288,
+        "iterations": 10,
+        "observed_patterns": 6561,
+        "reference_squared_energy": 10748.441976069313,
+        "relative_squared_error": 0.4568766703396958,
+        "vectors": 6553600,
+        "weighted_squared_error": 4910.712381365968
+      }
+    },
+    {
+      "name": "blk.25.ffn_down.weight",
+      "source_bytes": 19496960,
+      "training": {
+        "bits_per_vector": 5,
+        "complete_frame_bytes": 8356928,
+        "iterations": 10,
+        "observed_patterns": 6561,
+        "reference_squared_energy": 9113.376289685897,
+        "relative_squared_error": 0.4572858061416718,
+        "vectors": 11141120,
+        "weighted_squared_error": 4167.417623301413
+      }
+    },
+    {
+      "name": "blk.25.ffn_gate.weight",
+      "source_bytes": 19496960,
+      "training": {
+        "bits_per_vector": 5,
+        "complete_frame_bytes": 8356928,
+        "iterations": 10,
+        "observed_patterns": 6561,
+        "reference_squared_energy": 9647.545275558223,
+        "relative_squared_error": 0.45619462171871134,
+        "vectors": 11141120,
+        "weighted_squared_error": 4401.158267497424
+      }
+    },
+    {
+      "name": "blk.25.ffn_up.weight",
+      "source_bytes": 19496960,
+      "training": {
+        "bits_per_vector": 5,
+        "complete_frame_bytes": 8356928,
+        "iterations": 10,
+        "observed_patterns": 6561,
+        "reference_squared_energy": 9384.417751175468,
+        "relative_squared_error": 0.46106337339579406,
+        "vectors": 11141120,
+        "weighted_squared_error": 4326.811305712333
+      }
+    },
+    {
+      "name": "blk.25.ssm_out.weight",
+      "source_bytes": 6881280,
+      "training": {
+        "bits_per_vector": 5,
+        "complete_frame_bytes": 2950208,
+        "iterations": 10,
+        "observed_patterns": 6561,
+        "reference_squared_energy": 6270.089580878033,
+        "relative_squared_error": 0.4576410180859358,
+        "vectors": 3932160,
+        "weighted_squared_error": 2869.450179283042
+      }
+    },
+    {
+      "name": "blk.26.attn_gate.weight",
+      "source_bytes": 6881280,
+      "training": {
+        "bits_per_vector": 5,
+        "complete_frame_bytes": 2950208,
+        "iterations": 10,
+        "observed_patterns": 6561,
+        "reference_squared_energy": 5642.643811818358,
+        "relative_squared_error": 0.4588419112338138,
+        "vectors": 3932160,
+        "weighted_squared_error": 2589.0814710263876
+      }
+    },
+    {
+      "name": "blk.26.attn_qkv.weight",
+      "source_bytes": 11468800,
+      "training": {
+        "bits_per_vector": 5,
+        "complete_frame_bytes": 4916288,
+        "iterations": 10,
+        "observed_patterns": 6561,
+        "reference_squared_energy": 10778.001315299873,
+        "relative_squared_error": 0.459880637343183,
+        "vectors": 6553600,
+        "weighted_squared_error": 4956.59411416577
+      }
+    },
+    {
+      "name": "blk.26.ffn_down.weight",
+      "source_bytes": 19496960,
+      "training": {
+        "bits_per_vector": 5,
+        "complete_frame_bytes": 8356928,
+        "iterations": 10,
+        "observed_patterns": 6561,
+        "reference_squared_energy": 9164.5625453383,
+        "relative_squared_error": 0.4601228231118036,
+        "vectors": 11141120,
+        "weighted_squared_error": 4216.824390945755
+      }
+    },
+    {
+      "name": "blk.26.ffn_gate.weight",
+      "source_bytes": 19496960,
+      "training": {
+        "bits_per_vector": 5,
+        "complete_frame_bytes": 8356928,
+        "iterations": 10,
+        "observed_patterns": 6561,
+        "reference_squared_energy": 9294.872768730056,
+        "relative_squared_error": 0.45898364826211674,
+        "vectors": 11141120,
+        "weighted_squared_error": 4266.194613523923
+      }
+    },
+    {
+      "name": "blk.26.ffn_up.weight",
+      "source_bytes": 19496960,
+      "training": {
+        "bits_per_vector": 5,
+        "complete_frame_bytes": 8356928,
+        "iterations": 10,
+        "observed_patterns": 6561,
+        "reference_squared_energy": 9534.46919805117,
+        "relative_squared_error": 0.45844432798053353,
+        "vectors": 11141120,
+        "weighted_squared_error": 4371.023324151665
+      }
+    },
+    {
+      "name": "blk.26.ssm_out.weight",
+      "source_bytes": 6881280,
+      "training": {
+        "bits_per_vector": 5,
+        "complete_frame_bytes": 2950208,
+        "iterations": 10,
+        "observed_patterns": 6561,
+        "reference_squared_energy": 6185.389386500126,
+        "relative_squared_error": 0.45677519528519567,
+        "vectors": 3932160,
+        "weighted_squared_error": 2825.332444933572
+      }
+    },
+    {
+      "name": "blk.27.attn_k.weight",
+      "source_bytes": 1146880,
+      "training": {
+        "bits_per_vector": 5,
+        "complete_frame_bytes": 492608,
+        "iterations": 10,
+        "observed_patterns": 6561,
+        "reference_squared_energy": 1008.1541751139303,
+        "relative_squared_error": 0.45796883832567337,
+        "vectors": 655360,
+        "weighted_squared_error": 461.70319643010413
+      }
+    },
+    {
+      "name": "blk.27.attn_output.weight",
+      "source_bytes": 6881280,
+      "training": {
+        "bits_per_vector": 5,
+        "complete_frame_bytes": 2950208,
+        "iterations": 10,
+        "observed_patterns": 6561,
+        "reference_squared_energy": 6065.121956657931,
+        "relative_squared_error": 0.46014189657738874,
+        "vectors": 3932160,
+        "weighted_squared_error": 2790.8167201097435
+      }
+    },
+    {
+      "name": "blk.27.attn_q.weight",
+      "source_bytes": 13762560,
+      "training": {
+        "bits_per_vector": 5,
+        "complete_frame_bytes": 5899328,
+        "iterations": 10,
+        "observed_patterns": 6561,
+        "reference_squared_energy": 12277.664687845448,
+        "relative_squared_error": 0.45755389523280626,
+        "vectors": 7864320,
+        "weighted_squared_error": 5617.693302285961
+      }
+    },
+    {
+      "name": "blk.27.attn_v.weight",
+      "source_bytes": 1146880,
+      "training": {
+        "bits_per_vector": 5,
+        "complete_frame_bytes": 492608,
+        "iterations": 10,
+        "observed_patterns": 6561,
+        "reference_squared_energy": 1103.601584983815,
+        "relative_squared_error": 0.46104872499461863,
+        "vectors": 655360,
+        "weighted_squared_error": 508.8141036588282
+      }
+    },
+    {
+      "name": "blk.27.ffn_down.weight",
+      "source_bytes": 19496960,
+      "training": {
+        "bits_per_vector": 5,
+        "complete_frame_bytes": 8356928,
+        "iterations": 10,
+        "observed_patterns": 6561,
+        "reference_squared_energy": 9270.325345264679,
+        "relative_squared_error": 0.45715793375308933,
+        "vectors": 11141120,
+        "weighted_squared_error": 4238.002780060095
+      }
+    },
+    {
+      "name": "blk.27.ffn_gate.weight",
+      "source_bytes": 19496960,
+      "training": {
+        "bits_per_vector": 5,
+        "complete_frame_bytes": 8356928,
+        "iterations": 10,
+        "observed_patterns": 6561,
+        "reference_squared_energy": 9102.813516331691,
+        "relative_squared_error": 0.460283107786584,
+        "vectors": 11141120,
+        "weighted_squared_error": 4189.871294898873
+      }
+    },
+    {
+      "name": "blk.27.ffn_up.weight",
+      "source_bytes": 19496960,
+      "training": {
+        "bits_per_vector": 5,
+        "complete_frame_bytes": 8356928,
+        "iterations": 10,
+        "observed_patterns": 6561,
+        "reference_squared_energy": 9677.482896386471,
+        "relative_squared_error": 0.457949412779803,
+        "vectors": 11141120,
+        "weighted_squared_error": 4431.797609586772
+      }
+    },
+    {
+      "name": "blk.28.attn_gate.weight",
+      "source_bytes": 6881280,
+      "training": {
+        "bits_per_vector": 5,
+        "complete_frame_bytes": 2950208,
+        "iterations": 10,
+        "observed_patterns": 6561,
+        "reference_squared_energy": 5283.497973096746,
+        "relative_squared_error": 0.4579044115880468,
+        "vectors": 3932160,
+        "weighted_squared_error": 2419.3370304975033
+      }
+    },
+    {
+      "name": "blk.28.attn_qkv.weight",
+      "source_bytes": 11468800,
+      "training": {
+        "bits_per_vector": 5,
+        "complete_frame_bytes": 4916288,
+        "iterations": 10,
+        "observed_patterns": 6561,
+        "reference_squared_energy": 10962.384167080498,
+        "relative_squared_error": 0.4578522596753836,
+        "vectors": 6553600,
+        "weighted_squared_error": 5019.152362327454
+      }
+    },
+    {
+      "name": "blk.28.ffn_down.weight",
+      "source_bytes": 19496960,
+      "training": {
+        "bits_per_vector": 5,
+        "complete_frame_bytes": 8356928,
+        "iterations": 10,
+        "observed_patterns": 6561,
+        "reference_squared_energy": 9237.00342141985,
+        "relative_squared_error": 0.45833916874638514,
+        "vectors": 11141120,
+        "weighted_squared_error": 4233.680469881089
+      }
+    },
+    {
+      "name": "blk.28.ffn_gate.weight",
+      "source_bytes": 19496960,
+      "training": {
+        "bits_per_vector": 5,
+        "complete_frame_bytes": 8356928,
+        "iterations": 10,
+        "observed_patterns": 6561,
+        "reference_squared_energy": 8848.27423358566,
+        "relative_squared_error": 0.45885701990224975,
+        "vectors": 11141120,
+        "weighted_squared_error": 4060.0927461009787
+      }
+    },
+    {
+      "name": "blk.28.ffn_up.weight",
+      "source_bytes": 19496960,
+      "training": {
+        "bits_per_vector": 5,
+        "complete_frame_bytes": 8356928,
+        "iterations": 10,
+        "observed_patterns": 6561,
+        "reference_squared_energy": 9632.632904409955,
+        "relative_squared_error": 0.4594714161639953,
+        "vectors": 11141120,
+        "weighted_squared_error": 4425.919481977141
+      }
+    },
+    {
+      "name": "blk.28.ssm_out.weight",
+      "source_bytes": 6881280,
+      "training": {
+        "bits_per_vector": 5,
+        "complete_frame_bytes": 2950208,
+        "iterations": 10,
+        "observed_patterns": 6561,
+        "reference_squared_energy": 6138.360182497949,
+        "relative_squared_error": 0.45846836550797543,
+        "vectors": 3932160,
+        "weighted_squared_error": 2814.2439597690723
+      }
+    },
+    {
+      "name": "blk.29.attn_gate.weight",
+      "source_bytes": 6881280,
+      "training": {
+        "bits_per_vector": 5,
+        "complete_frame_bytes": 2950208,
+        "iterations": 10,
+        "observed_patterns": 6561,
+        "reference_squared_energy": 5122.506679228289,
+        "relative_squared_error": 0.4557385055580741,
+        "vectors": 3932160,
+        "weighted_squared_error": 2334.5235387027533
+      }
+    },
+    {
+      "name": "blk.29.attn_qkv.weight",
+      "source_bytes": 11468800,
+      "training": {
+        "bits_per_vector": 5,
+        "complete_frame_bytes": 4916288,
+        "iterations": 10,
+        "observed_patterns": 6561,
+        "reference_squared_energy": 11028.476889033322,
+        "relative_squared_error": 0.459510276402985,
+        "vectors": 6553600,
+        "weighted_squared_error": 5067.698463583633
+      }
+    },
+    {
+      "name": "blk.29.ffn_down.weight",
+      "source_bytes": 19496960,
+      "training": {
+        "bits_per_vector": 5,
+        "complete_frame_bytes": 8356928,
+        "iterations": 10,
+        "observed_patterns": 6561,
+        "reference_squared_energy": 9137.667212893135,
+        "relative_squared_error": 0.45901088488659686,
+        "vectors": 11141120,
+        "weighted_squared_error": 4194.288713189321
+      }
+    },
+    {
+      "name": "blk.29.ffn_gate.weight",
+      "source_bytes": 19496960,
+      "training": {
+        "bits_per_vector": 5,
+        "complete_frame_bytes": 8356928,
+        "iterations": 10,
+        "observed_patterns": 6561,
+        "reference_squared_energy": 8719.29672946129,
+        "relative_squared_error": 0.4576012745587271,
+        "vectors": 11141120,
+        "weighted_squared_error": 3989.961296657227
+      }
+    },
+    {
+      "name": "blk.29.ffn_up.weight",
+      "source_bytes": 19496960,
+      "training": {
+        "bits_per_vector": 5,
+        "complete_frame_bytes": 8356928,
+        "iterations": 10,
+        "observed_patterns": 6561,
+        "reference_squared_energy": 9567.07637776283,
+        "relative_squared_error": 0.4587319812075527,
+        "vectors": 11141120,
+        "weighted_squared_error": 4388.72390113512
+      }
+    },
+    {
+      "name": "blk.29.ssm_out.weight",
+      "source_bytes": 6881280,
+      "training": {
+        "bits_per_vector": 5,
+        "complete_frame_bytes": 2950208,
+        "iterations": 10,
+        "observed_patterns": 6561,
+        "reference_squared_energy": 6159.059470230044,
+        "relative_squared_error": 0.45713056395163804,
+        "vectors": 3932160,
+        "weighted_squared_error": 2815.494329037937
+      }
+    },
+    {
+      "name": "blk.30.attn_gate.weight",
+      "source_bytes": 6881280,
+      "training": {
+        "bits_per_vector": 5,
+        "complete_frame_bytes": 2950208,
+        "iterations": 10,
+        "observed_patterns": 6561,
+        "reference_squared_energy": 5222.073789021146,
+        "relative_squared_error": 0.45760152579864066,
+        "vectors": 3932160,
+        "weighted_squared_error": 2389.628933689165
+      }
+    },
+    {
+      "name": "blk.30.attn_qkv.weight",
+      "source_bytes": 11468800,
+      "training": {
+        "bits_per_vector": 5,
+        "complete_frame_bytes": 4916288,
+        "iterations": 10,
+        "observed_patterns": 6561,
+        "reference_squared_energy": 10956.176079760291,
+        "relative_squared_error": 0.4605631774193141,
+        "vectors": 6553600,
+        "weighted_squared_error": 5046.011267659884
+      }
+    },
+    {
+      "name": "blk.30.ffn_down.weight",
+      "source_bytes": 19496960,
+      "training": {
+        "bits_per_vector": 5,
+        "complete_frame_bytes": 8356928,
+        "iterations": 10,
+        "observed_patterns": 6561,
+        "reference_squared_energy": 9139.802655341256,
+        "relative_squared_error": 0.46011530520811056,
+        "vectors": 11141120,
+        "weighted_squared_error": 4205.3630883042415
+      }
+    },
+    {
+      "name": "blk.30.ffn_gate.weight",
+      "source_bytes": 19496960,
+      "training": {
+        "bits_per_vector": 5,
+        "complete_frame_bytes": 8356928,
+        "iterations": 10,
+        "observed_patterns": 6561,
+        "reference_squared_energy": 8496.714559340471,
+        "relative_squared_error": 0.45705717547934915,
+        "vectors": 11141120,
+        "weighted_squared_error": 3883.4843573464186
+      }
+    },
+    {
+      "name": "blk.30.ffn_up.weight",
+      "source_bytes": 19496960,
+      "training": {
+        "bits_per_vector": 5,
+        "complete_frame_bytes": 8356928,
+        "iterations": 10,
+        "observed_patterns": 6561,
+        "reference_squared_energy": 9571.707325854717,
+        "relative_squared_error": 0.45960085154978814,
+        "vectors": 11141120,
+        "weighted_squared_error": 4399.164837748173
+      }
+    },
+    {
+      "name": "blk.30.ssm_out.weight",
+      "source_bytes": 6881280,
+      "training": {
+        "bits_per_vector": 5,
+        "complete_frame_bytes": 2950208,
+        "iterations": 10,
+        "observed_patterns": 6561,
+        "reference_squared_energy": 6037.256824532786,
+        "relative_squared_error": 0.4567462957146791,
+        "vectors": 3932160,
+        "weighted_squared_error": 2757.4946908835163
+      }
+    },
+    {
+      "name": "blk.31.attn_k.weight",
+      "source_bytes": 1146880,
+      "training": {
+        "bits_per_vector": 5,
+        "complete_frame_bytes": 492608,
+        "iterations": 10,
+        "observed_patterns": 6561,
+        "reference_squared_energy": 1004.7162828999863,
+        "relative_squared_error": 0.45875381928656883,
+        "vectors": 655360,
+        "weighted_squared_error": 460.91743207977345
+      }
+    },
+    {
+      "name": "blk.31.attn_output.weight",
+      "source_bytes": 6881280,
+      "training": {
+        "bits_per_vector": 5,
+        "complete_frame_bytes": 2950208,
+        "iterations": 10,
+        "observed_patterns": 6561,
+        "reference_squared_energy": 6160.34953279937,
+        "relative_squared_error": 0.4577759800320102,
+        "vectors": 3932160,
+        "weighted_squared_error": 2820.0600447169677
+      }
+    },
+    {
+      "name": "blk.31.attn_q.weight",
+      "source_bytes": 13762560,
+      "training": {
+        "bits_per_vector": 5,
+        "complete_frame_bytes": 5899328,
+        "iterations": 10,
+        "observed_patterns": 6561,
+        "reference_squared_energy": 11192.519363410858,
+        "relative_squared_error": 0.45758344992538874,
+        "vectors": 7864320,
+        "weighted_squared_error": 5121.511623666256
+      }
+    },
+    {
+      "name": "blk.31.attn_v.weight",
+      "source_bytes": 1146880,
+      "training": {
+        "bits_per_vector": 5,
+        "complete_frame_bytes": 492608,
+        "iterations": 10,
+        "observed_patterns": 6561,
+        "reference_squared_energy": 1301.3928657055803,
+        "relative_squared_error": 0.4564391076193012,
+        "vectors": 655360,
+        "weighted_squared_error": 594.0065982847801
+      }
+    },
+    {
+      "name": "blk.31.ffn_down.weight",
+      "source_bytes": 19496960,
+      "training": {
+        "bits_per_vector": 5,
+        "complete_frame_bytes": 8356928,
+        "iterations": 10,
+        "observed_patterns": 6561,
+        "reference_squared_energy": 9179.045245057772,
+        "relative_squared_error": 0.45703636459339514,
+        "vectors": 11141120,
+        "weighted_squared_error": 4195.157469239494
+      }
+    },
+    {
+      "name": "blk.31.ffn_gate.weight",
+      "source_bytes": 19496960,
+      "training": {
+        "bits_per_vector": 5,
+        "complete_frame_bytes": 8356928,
+        "iterations": 10,
+        "observed_patterns": 6561,
+        "reference_squared_energy": 8284.734616606758,
+        "relative_squared_error": 0.4579944777088121,
+        "vectors": 11141120,
+        "weighted_squared_error": 3794.3627036889275
+      }
+    },
+    {
+      "name": "blk.31.ffn_up.weight",
+      "source_bytes": 19496960,
+      "training": {
+        "bits_per_vector": 5,
+        "complete_frame_bytes": 8356928,
+        "iterations": 10,
+        "observed_patterns": 6561,
+        "reference_squared_energy": 9622.623652177514,
+        "relative_squared_error": 0.45663227916665267,
+        "vectors": 11141120,
+        "weighted_squared_error": 4394.0005698567575
+      }
+    },
+    {
+      "name": "blk.32.attn_gate.weight",
+      "source_bytes": 6881280,
+      "training": {
+        "bits_per_vector": 5,
+        "complete_frame_bytes": 2950208,
+        "iterations": 10,
+        "observed_patterns": 6561,
+        "reference_squared_energy": 4898.552226222659,
+        "relative_squared_error": 0.4577475411171769,
+        "vectors": 3932160,
+        "weighted_squared_error": 2242.300236587495
+      }
+    },
+    {
+      "name": "blk.32.attn_qkv.weight",
+      "source_bytes": 11468800,
+      "training": {
+        "bits_per_vector": 5,
+        "complete_frame_bytes": 4916288,
+        "iterations": 10,
+        "observed_patterns": 6561,
+        "reference_squared_energy": 10922.99113752287,
+        "relative_squared_error": 0.4577238430404541,
+        "vectors": 6553600,
+        "weighted_squared_error": 4999.713480963789
+      }
+    },
+    {
+      "name": "blk.32.ffn_down.weight",
+      "source_bytes": 19496960,
+      "training": {
+        "bits_per_vector": 5,
+        "complete_frame_bytes": 8356928,
+        "iterations": 10,
+        "observed_patterns": 6561,
+        "reference_squared_energy": 9230.136080560776,
+        "relative_squared_error": 0.4570235548535536,
+        "vectors": 11141120,
+        "weighted_squared_error": 4218.389603319933
+      }
+    },
+    {
+      "name": "blk.32.ffn_gate.weight",
+      "source_bytes": 19496960,
+      "training": {
+        "bits_per_vector": 5,
+        "complete_frame_bytes": 8356928,
+        "iterations": 10,
+        "observed_patterns": 6561,
+        "reference_squared_energy": 8180.46104392405,
+        "relative_squared_error": 0.4572206789726529,
+        "vectors": 11141120,
+        "weighted_squared_error": 3740.275952812291
+      }
+    },
+    {
+      "name": "blk.32.ffn_up.weight",
+      "source_bytes": 19496960,
+      "training": {
+        "bits_per_vector": 5,
+        "complete_frame_bytes": 8356928,
+        "iterations": 10,
+        "observed_patterns": 6561,
+        "reference_squared_energy": 9639.85548616371,
+        "relative_squared_error": 0.4573263768226218,
+        "vectors": 11141120,
+        "weighted_squared_error": 4408.560182580923
+      }
+    },
+    {
+      "name": "blk.32.ssm_out.weight",
+      "source_bytes": 6881280,
+      "training": {
+        "bits_per_vector": 5,
+        "complete_frame_bytes": 2950208,
+        "iterations": 10,
+        "observed_patterns": 6561,
+        "reference_squared_energy": 5990.967219788781,
+        "relative_squared_error": 0.45778004473410633,
+        "vectors": 3932160,
+        "weighted_squared_error": 2742.545241875473
+      }
+    },
+    {
+      "name": "blk.33.attn_gate.weight",
+      "source_bytes": 6881280,
+      "training": {
+        "bits_per_vector": 5,
+        "complete_frame_bytes": 2950208,
+        "iterations": 10,
+        "observed_patterns": 6561,
+        "reference_squared_energy": 4686.7990442423325,
+        "relative_squared_error": 0.45860949539061385,
+        "vectors": 3932160,
+        "weighted_squared_error": 2149.4105446771873
+      }
+    },
+    {
+      "name": "blk.33.attn_qkv.weight",
+      "source_bytes": 11468800,
+      "training": {
+        "bits_per_vector": 5,
+        "complete_frame_bytes": 4916288,
+        "iterations": 10,
+        "observed_patterns": 6561,
+        "reference_squared_energy": 11199.639516703523,
+        "relative_squared_error": 0.45884190926246476,
+        "vectors": 6553600,
+        "weighted_squared_error": 5138.8639788955925
+      }
+    },
+    {
+      "name": "blk.33.ffn_down.weight",
+      "source_bytes": 19496960,
+      "training": {
+        "bits_per_vector": 5,
+        "complete_frame_bytes": 8356928,
+        "iterations": 10,
+        "observed_patterns": 6561,
+        "reference_squared_energy": 9283.66707641897,
+        "relative_squared_error": 0.4594486555015689,
+        "vectors": 11141120,
+        "weighted_squared_error": 4265.368356384876
+      }
+    },
+    {
+      "name": "blk.33.ffn_gate.weight",
+      "source_bytes": 19496960,
+      "training": {
+        "bits_per_vector": 5,
+        "complete_frame_bytes": 8356928,
+        "iterations": 10,
+        "observed_patterns": 6561,
+        "reference_squared_energy": 8061.008624203532,
+        "relative_squared_error": 0.4591312645873475,
+        "vectors": 11141120,
+        "weighted_squared_error": 3701.061083480082
+      }
+    },
+    {
+      "name": "blk.33.ffn_up.weight",
+      "source_bytes": 19496960,
+      "training": {
+        "bits_per_vector": 5,
+        "complete_frame_bytes": 8356928,
+        "iterations": 10,
+        "observed_patterns": 6561,
+        "reference_squared_energy": 9703.528375820519,
+        "relative_squared_error": 0.45648803895628126,
+        "vectors": 11141120,
+        "weighted_squared_error": 4429.544639234938
+      }
+    },
+    {
+      "name": "blk.33.ssm_out.weight",
+      "source_bytes": 6881280,
+      "training": {
+        "bits_per_vector": 5,
+        "complete_frame_bytes": 2950208,
+        "iterations": 10,
+        "observed_patterns": 6561,
+        "reference_squared_energy": 6045.633126148354,
+        "relative_squared_error": 0.45541699863640656,
+        "vectors": 3932160,
+        "weighted_squared_error": 2753.284093167319
+      }
+    },
+    {
+      "name": "blk.34.attn_gate.weight",
+      "source_bytes": 6881280,
+      "training": {
+        "bits_per_vector": 5,
+        "complete_frame_bytes": 2950208,
+        "iterations": 10,
+        "observed_patterns": 6561,
+        "reference_squared_energy": 4990.364254488042,
+        "relative_squared_error": 0.4583535148459565,
+        "vectors": 3932160,
+        "weighted_squared_error": 2287.3509964062155
+      }
+    },
+    {
+      "name": "blk.34.attn_qkv.weight",
+      "source_bytes": 11468800,
+      "training": {
+        "bits_per_vector": 5,
+        "complete_frame_bytes": 4916288,
+        "iterations": 10,
+        "observed_patterns": 6561,
+        "reference_squared_energy": 10979.430947922665,
+        "relative_squared_error": 0.458282046931047,
+        "vectors": 6553600,
+        "weighted_squared_error": 5031.676088952085
+      }
+    },
+    {
+      "name": "blk.34.ffn_down.weight",
+      "source_bytes": 19496960,
+      "training": {
+        "bits_per_vector": 5,
+        "complete_frame_bytes": 8356928,
+        "iterations": 10,
+        "observed_patterns": 6561,
+        "reference_squared_energy": 9367.731943560575,
+        "relative_squared_error": 0.4582370543940336,
+        "vectors": 11141120,
+        "weighted_squared_error": 4292.641892170093
+      }
+    },
+    {
+      "name": "blk.34.ffn_gate.weight",
+      "source_bytes": 19496960,
+      "training": {
+        "bits_per_vector": 5,
+        "complete_frame_bytes": 8356928,
+        "iterations": 10,
+        "observed_patterns": 6561,
+        "reference_squared_energy": 7923.792143731669,
+        "relative_squared_error": 0.4593724345422572,
+        "vectors": 11141120,
+        "weighted_squared_error": 3639.9716878728277
+      }
+    },
+    {
+      "name": "blk.34.ffn_up.weight",
+      "source_bytes": 19496960,
+      "training": {
+        "bits_per_vector": 5,
+        "complete_frame_bytes": 8356928,
+        "iterations": 10,
+        "observed_patterns": 6561,
+        "reference_squared_energy": 9837.29290985661,
+        "relative_squared_error": 0.4577682457655005,
+        "vectors": 11141120,
+        "weighted_squared_error": 4503.200318426456
+      }
+    },
+    {
+      "name": "blk.34.ssm_out.weight",
+      "source_bytes": 6881280,
+      "training": {
+        "bits_per_vector": 5,
+        "complete_frame_bytes": 2950208,
+        "iterations": 10,
+        "observed_patterns": 6561,
+        "reference_squared_energy": 5942.804192832267,
+        "relative_squared_error": 0.4582697913682775,
+        "vectors": 3932160,
+        "weighted_squared_error": 2723.407637591768
+      }
+    },
+    {
+      "name": "blk.35.attn_k.weight",
+      "source_bytes": 1146880,
+      "training": {
+        "bits_per_vector": 5,
+        "complete_frame_bytes": 492608,
+        "iterations": 10,
+        "observed_patterns": 6561,
+        "reference_squared_energy": 965.040305246308,
+        "relative_squared_error": 0.45822053663316126,
+        "vectors": 655360,
+        "weighted_squared_error": 442.201286542593
+      }
+    },
+    {
+      "name": "blk.35.attn_output.weight",
+      "source_bytes": 6881280,
+      "training": {
+        "bits_per_vector": 5,
+        "complete_frame_bytes": 2950208,
+        "iterations": 10,
+        "observed_patterns": 6561,
+        "reference_squared_energy": 6706.499495570137,
+        "relative_squared_error": 0.45801936845556573,
+        "vectors": 3932160,
+        "weighted_squared_error": 3071.7066635086044
+      }
+    },
+    {
+      "name": "blk.35.attn_q.weight",
+      "source_bytes": 13762560,
+      "training": {
+        "bits_per_vector": 5,
+        "complete_frame_bytes": 5899328,
+        "iterations": 10,
+        "observed_patterns": 6561,
+        "reference_squared_energy": 10579.701140826699,
+        "relative_squared_error": 0.4562430403221616,
+        "vectors": 7864320,
+        "weighted_squared_error": 4826.915014190615
+      }
+    },
+    {
+      "name": "blk.35.attn_v.weight",
+      "source_bytes": 1146880,
+      "training": {
+        "bits_per_vector": 5,
+        "complete_frame_bytes": 492608,
+        "iterations": 10,
+        "observed_patterns": 6561,
+        "reference_squared_energy": 1434.049836152175,
+        "relative_squared_error": 0.4594011117973537,
+        "vectors": 655360,
+        "weighted_squared_error": 658.8040891011221
+      }
+    },
+    {
+      "name": "blk.35.ffn_down.weight",
+      "source_bytes": 19496960,
+      "training": {
+        "bits_per_vector": 5,
+        "complete_frame_bytes": 8356928,
+        "iterations": 10,
+        "observed_patterns": 6561,
+        "reference_squared_energy": 9540.014658193879,
+        "relative_squared_error": 0.4580753326220364,
+        "vectors": 11141120,
+        "weighted_squared_error": 4370.045387771264
+      }
+    },
+    {
+      "name": "blk.35.ffn_gate.weight",
+      "source_bytes": 19496960,
+      "training": {
+        "bits_per_vector": 5,
+        "complete_frame_bytes": 8356928,
+        "iterations": 10,
+        "observed_patterns": 6561,
+        "reference_squared_energy": 8187.687311575108,
+        "relative_squared_error": 0.45811587788237645,
+        "vectors": 11141120,
+        "weighted_squared_error": 3750.9095605686252
+      }
+    },
+    {
+      "name": "blk.35.ffn_up.weight",
+      "source_bytes": 19496960,
+      "training": {
+        "bits_per_vector": 5,
+        "complete_frame_bytes": 8356928,
+        "iterations": 10,
+        "observed_patterns": 6561,
+        "reference_squared_energy": 9808.703643758141,
+        "relative_squared_error": 0.4595955901260836,
+        "vectors": 11141120,
+        "weighted_squared_error": 4508.036939524889
+      }
+    },
+    {
+      "name": "blk.36.attn_gate.weight",
+      "source_bytes": 6881280,
+      "training": {
+        "bits_per_vector": 5,
+        "complete_frame_bytes": 2950208,
+        "iterations": 10,
+        "observed_patterns": 6561,
+        "reference_squared_energy": 5669.974468683169,
+        "relative_squared_error": 0.4579119095595347,
+        "vectors": 3932160,
+        "weighted_squared_error": 2596.3488361085183
+      }
+    },
+    {
+      "name": "blk.36.attn_qkv.weight",
+      "source_bytes": 11468800,
+      "training": {
+        "bits_per_vector": 5,
+        "complete_frame_bytes": 4916288,
+        "iterations": 10,
+        "observed_patterns": 6561,
+        "reference_squared_energy": 11077.02710582412,
+        "relative_squared_error": 0.4578663279171622,
+        "vectors": 6553600,
+        "weighted_squared_error": 5071.7977251825605
+      }
+    },
+    {
+      "name": "blk.36.ffn_down.weight",
+      "source_bytes": 19496960,
+      "training": {
+        "bits_per_vector": 5,
+        "complete_frame_bytes": 8356928,
+        "iterations": 10,
+        "observed_patterns": 6561,
+        "reference_squared_energy": 9210.85437268544,
+        "relative_squared_error": 0.45824986777809523,
+        "vectors": 11141120,
+        "weighted_squared_error": 4220.8727984063935
+      }
+    },
+    {
+      "name": "blk.36.ffn_gate.weight",
+      "source_bytes": 19496960,
+      "training": {
+        "bits_per_vector": 5,
+        "complete_frame_bytes": 8356928,
+        "iterations": 10,
+        "observed_patterns": 6561,
+        "reference_squared_energy": 8876.303195480054,
+        "relative_squared_error": 0.4586242388382224,
+        "vectors": 11141120,
+        "weighted_squared_error": 4070.8877967243207
+      }
+    },
+    {
+      "name": "blk.36.ffn_up.weight",
+      "source_bytes": 19496960,
+      "training": {
+        "bits_per_vector": 5,
+        "complete_frame_bytes": 8356928,
+        "iterations": 10,
+        "observed_patterns": 6561,
+        "reference_squared_energy": 9309.024590722547,
+        "relative_squared_error": 0.4588298679148254,
+        "vectors": 11141120,
+        "weighted_squared_error": 4271.258523377088
+      }
+    },
+    {
+      "name": "blk.36.ssm_out.weight",
+      "source_bytes": 6881280,
+      "training": {
+        "bits_per_vector": 5,
+        "complete_frame_bytes": 2950208,
+        "iterations": 10,
+        "observed_patterns": 6561,
+        "reference_squared_energy": 6100.567663981754,
+        "relative_squared_error": 0.45879332493300384,
+        "vectors": 3932160,
+        "weighted_squared_error": 2798.899722536957
+      }
+    },
+    {
+      "name": "blk.37.attn_gate.weight",
+      "source_bytes": 6881280,
+      "training": {
+        "bits_per_vector": 5,
+        "complete_frame_bytes": 2950208,
+        "iterations": 10,
+        "observed_patterns": 6561,
+        "reference_squared_energy": 6204.823175775877,
+        "relative_squared_error": 0.4574282868883693,
+        "vectors": 3932160,
+        "weighted_squared_error": 2838.2616357404104
+      }
+    },
+    {
+      "name": "blk.37.attn_qkv.weight",
+      "source_bytes": 11468800,
+      "training": {
+        "bits_per_vector": 5,
+        "complete_frame_bytes": 4916288,
+        "iterations": 10,
+        "observed_patterns": 6561,
+        "reference_squared_energy": 10626.2170128453,
+        "relative_squared_error": 0.4565078602906791,
+        "vectors": 6553600,
+        "weighted_squared_error": 4850.951591518419
+      }
+    },
+    {
+      "name": "blk.37.ffn_down.weight",
+      "source_bytes": 19496960,
+      "training": {
+        "bits_per_vector": 5,
+        "complete_frame_bytes": 8356928,
+        "iterations": 10,
+        "observed_patterns": 6561,
+        "reference_squared_energy": 9043.430597712642,
+        "relative_squared_error": 0.4577716915048405,
+        "vectors": 11141120,
+        "weighted_squared_error": 4139.826521721547
+      }
+    },
+    {
+      "name": "blk.37.ffn_gate.weight",
+      "source_bytes": 19496960,
+      "training": {
+        "bits_per_vector": 5,
+        "complete_frame_bytes": 8356928,
+        "iterations": 10,
+        "observed_patterns": 6561,
+        "reference_squared_energy": 9055.109530555725,
+        "relative_squared_error": 0.45959119211187893,
+        "vectors": 11141120,
+        "weighted_squared_error": 4161.648583851742
+      }
+    },
+    {
+      "name": "blk.37.ffn_up.weight",
+      "source_bytes": 19496960,
+      "training": {
+        "bits_per_vector": 5,
+        "complete_frame_bytes": 8356928,
+        "iterations": 10,
+        "observed_patterns": 6561,
+        "reference_squared_energy": 9143.643803823797,
+        "relative_squared_error": 0.4585752993081814,
+        "vectors": 11141120,
+        "weighted_squared_error": 4193.049194105896
+      }
+    },
+    {
+      "name": "blk.37.ssm_out.weight",
+      "source_bytes": 6881280,
+      "training": {
+        "bits_per_vector": 5,
+        "complete_frame_bytes": 2950208,
+        "iterations": 10,
+        "observed_patterns": 6561,
+        "reference_squared_energy": 5975.195025686,
+        "relative_squared_error": 0.45782879498588647,
+        "vectors": 3932160,
+        "weighted_squared_error": 2735.6163384154843
+      }
+    },
+    {
+      "name": "blk.38.attn_gate.weight",
+      "source_bytes": 6881280,
+      "training": {
+        "bits_per_vector": 5,
+        "complete_frame_bytes": 2950208,
+        "iterations": 10,
+        "observed_patterns": 6561,
+        "reference_squared_energy": 6239.452677583642,
+        "relative_squared_error": 0.45908853955513923,
+        "vectors": 3932160,
+        "weighted_squared_error": 2864.461217375277
+      }
+    },
+    {
+      "name": "blk.38.attn_qkv.weight",
+      "source_bytes": 11468800,
+      "training": {
+        "bits_per_vector": 5,
+        "complete_frame_bytes": 4916288,
+        "iterations": 10,
+        "observed_patterns": 6561,
+        "reference_squared_energy": 10565.205162638682,
+        "relative_squared_error": 0.4578772497011665,
+        "vectors": 6553600,
+        "weighted_squared_error": 4837.567082397565
+      }
+    },
+    {
+      "name": "blk.38.ffn_down.weight",
+      "source_bytes": 19496960,
+      "training": {
+        "bits_per_vector": 5,
+        "complete_frame_bytes": 8356928,
+        "iterations": 10,
+        "observed_patterns": 6561,
+        "reference_squared_energy": 8680.964753618246,
+        "relative_squared_error": 0.45886898805384385,
+        "vectors": 11141120,
+        "weighted_squared_error": 3983.4255118238902
+      }
+    },
+    {
+      "name": "blk.38.ffn_gate.weight",
+      "source_bytes": 19496960,
+      "training": {
+        "bits_per_vector": 5,
+        "complete_frame_bytes": 8356928,
+        "iterations": 10,
+        "observed_patterns": 6561,
+        "reference_squared_energy": 10038.781531316272,
+        "relative_squared_error": 0.45683485524904427,
+        "vectors": 11141120,
+        "weighted_squared_error": 4586.065307735648
+      }
+    },
+    {
+      "name": "blk.38.ffn_up.weight",
+      "source_bytes": 19496960,
+      "training": {
+        "bits_per_vector": 5,
+        "complete_frame_bytes": 8356928,
+        "iterations": 10,
+        "observed_patterns": 6561,
+        "reference_squared_energy": 8887.075424801966,
+        "relative_squared_error": 0.45894458370146474,
+        "vectors": 11141120,
+        "weighted_squared_error": 4078.675131159256
+      }
+    },
+    {
+      "name": "blk.38.ssm_out.weight",
+      "source_bytes": 6881280,
+      "training": {
+        "bits_per_vector": 5,
+        "complete_frame_bytes": 2950208,
+        "iterations": 10,
+        "observed_patterns": 6561,
+        "reference_squared_energy": 6001.22183313244,
+        "relative_squared_error": 0.45921829075251186,
+        "vectors": 3932160,
+        "weighted_squared_error": 2755.870832637735
+      }
+    },
+    {
+      "name": "blk.39.attn_k.weight",
+      "source_bytes": 1146880,
+      "training": {
+        "bits_per_vector": 5,
+        "complete_frame_bytes": 492608,
+        "iterations": 10,
+        "observed_patterns": 6561,
+        "reference_squared_energy": 903.069702521243,
+        "relative_squared_error": 0.4578619127943475,
+        "vectors": 655360,
+        "weighted_squared_error": 413.48122138299874
+      }
+    },
+    {
+      "name": "blk.39.attn_output.weight",
+      "source_bytes": 6881280,
+      "training": {
+        "bits_per_vector": 5,
+        "complete_frame_bytes": 2950208,
+        "iterations": 10,
+        "observed_patterns": 6561,
+        "reference_squared_energy": 6359.412121095338,
+        "relative_squared_error": 0.4583418785015317,
+        "vectors": 3932160,
+        "weighted_squared_error": 2914.784897748247
+      }
+    },
+    {
+      "name": "blk.39.attn_q.weight",
+      "source_bytes": 13762560,
+      "training": {
+        "bits_per_vector": 5,
+        "complete_frame_bytes": 5899328,
+        "iterations": 10,
+        "observed_patterns": 6561,
+        "reference_squared_energy": 10699.172888749177,
+        "relative_squared_error": 0.45882416084160227,
+        "vectors": 7864320,
+        "weighted_squared_error": 4909.039022379563
+      }
+    },
+    {
+      "name": "blk.39.attn_v.weight",
+      "source_bytes": 1146880,
+      "training": {
+        "bits_per_vector": 5,
+        "complete_frame_bytes": 492608,
+        "iterations": 10,
+        "observed_patterns": 6561,
+        "reference_squared_energy": 1284.3059573310893,
+        "relative_squared_error": 0.45883969425274257,
+        "vectors": 655360,
+        "weighted_squared_error": 589.2905527887729
+      }
+    },
+    {
+      "name": "blk.39.ffn_down.weight",
+      "source_bytes": 19496960,
+      "training": {
+        "bits_per_vector": 5,
+        "complete_frame_bytes": 8356928,
+        "iterations": 10,
+        "observed_patterns": 6561,
+        "reference_squared_energy": 8841.344386549801,
+        "relative_squared_error": 0.4581922991824107,
+        "vectors": 11141120,
+        "weighted_squared_error": 4051.035912336754
+      }
+    },
+    {
+      "name": "blk.39.ffn_gate.weight",
+      "source_bytes": 19496960,
+      "training": {
+        "bits_per_vector": 5,
+        "complete_frame_bytes": 8356928,
+        "iterations": 10,
+        "observed_patterns": 6561,
+        "reference_squared_energy": 9698.240566013686,
+        "relative_squared_error": 0.45816875680659236,
+        "vectors": 11141120,
+        "weighted_squared_error": 4443.430823341753
+      }
+    },
+    {
+      "name": "blk.39.ffn_up.weight",
+      "source_bytes": 19496960,
+      "training": {
+        "bits_per_vector": 5,
+        "complete_frame_bytes": 8356928,
+        "iterations": 10,
+        "observed_patterns": 6561,
+        "reference_squared_energy": 9037.320929011621,
+        "relative_squared_error": 0.45881851019526604,
+        "vectors": 11141120,
+        "weighted_squared_error": 4146.490124805609
+      }
+    },
+    {
+      "name": "blk.40.attn_gate.weight",
+      "source_bytes": 6881280,
+      "training": {
+        "bits_per_vector": 5,
+        "complete_frame_bytes": 2950208,
+        "iterations": 10,
+        "observed_patterns": 6561,
+        "reference_squared_energy": 5769.852862243963,
+        "relative_squared_error": 0.4586341641508724,
+        "vectors": 3932160,
+        "weighted_squared_error": 2646.2516447487783
+      }
+    },
+    {
+      "name": "blk.40.attn_qkv.weight",
+      "source_bytes": 11468800,
+      "training": {
+        "bits_per_vector": 5,
+        "complete_frame_bytes": 4916288,
+        "iterations": 10,
+        "observed_patterns": 6561,
+        "reference_squared_energy": 10253.879836071283,
+        "relative_squared_error": 0.4599144277039975,
+        "vectors": 6553600,
+        "weighted_squared_error": 4715.907276552283
+      }
+    },
+    {
+      "name": "blk.40.ffn_down.weight",
+      "source_bytes": 19496960,
+      "training": {
+        "bits_per_vector": 5,
+        "complete_frame_bytes": 8356928,
+        "iterations": 10,
+        "observed_patterns": 6561,
+        "reference_squared_energy": 8849.165682839062,
+        "relative_squared_error": 0.45762828610339723,
+        "vectors": 11141120,
+        "weighted_squared_error": 4049.628524882639
+      }
+    },
+    {
+      "name": "blk.40.ffn_gate.weight",
+      "source_bytes": 19496960,
+      "training": {
+        "bits_per_vector": 5,
+        "complete_frame_bytes": 8356928,
+        "iterations": 10,
+        "observed_patterns": 6561,
+        "reference_squared_energy": 9933.781061639136,
+        "relative_squared_error": 0.4601608593084199,
+        "vectors": 11141120,
+        "weighted_squared_error": 4571.137229505573
+      }
+    },
+    {
+      "name": "blk.40.ffn_up.weight",
+      "source_bytes": 19496960,
+      "training": {
+        "bits_per_vector": 5,
+        "complete_frame_bytes": 8356928,
+        "iterations": 10,
+        "observed_patterns": 6561,
+        "reference_squared_energy": 9089.393122599897,
+        "relative_squared_error": 0.45646766600041094,
+        "vectors": 11141120,
+        "weighted_squared_error": 4149.014064033362
+      }
+    },
+    {
+      "name": "blk.40.ssm_out.weight",
+      "source_bytes": 6881280,
+      "training": {
+        "bits_per_vector": 5,
+        "complete_frame_bytes": 2950208,
+        "iterations": 10,
+        "observed_patterns": 6561,
+        "reference_squared_energy": 5873.162600106414,
+        "relative_squared_error": 0.45869081800606715,
+        "vectors": 3932160,
+        "weighted_squared_error": 2693.9657573254512
+      }
+    },
+    {
+      "name": "blk.41.attn_gate.weight",
+      "source_bytes": 6881280,
+      "training": {
+        "bits_per_vector": 5,
+        "complete_frame_bytes": 2950208,
+        "iterations": 10,
+        "observed_patterns": 6561,
+        "reference_squared_energy": 5699.633632806406,
+        "relative_squared_error": 0.4572523334570134,
+        "vectors": 3932160,
+        "weighted_squared_error": 2606.1707784508035
+      }
+    },
+    {
+      "name": "blk.41.attn_qkv.weight",
+      "source_bytes": 11468800,
+      "training": {
+        "bits_per_vector": 5,
+        "complete_frame_bytes": 4916288,
+        "iterations": 10,
+        "observed_patterns": 6561,
+        "reference_squared_energy": 10253.087201741408,
+        "relative_squared_error": 0.45828939881331743,
+        "vectors": 6553600,
+        "weighted_squared_error": 4698.881169666589
+      }
+    },
+    {
+      "name": "blk.41.ffn_down.weight",
+      "source_bytes": 19496960,
+      "training": {
+        "bits_per_vector": 5,
+        "complete_frame_bytes": 8356928,
+        "iterations": 10,
+        "observed_patterns": 6561,
+        "reference_squared_energy": 8998.044293440194,
+        "relative_squared_error": 0.45788667752971474,
+        "vectors": 11141120,
+        "weighted_squared_error": 4120.08460578854
+      }
+    },
+    {
+      "name": "blk.41.ffn_gate.weight",
+      "source_bytes": 19496960,
+      "training": {
+        "bits_per_vector": 5,
+        "complete_frame_bytes": 8356928,
+        "iterations": 10,
+        "observed_patterns": 6561,
+        "reference_squared_energy": 9292.275156101823,
+        "relative_squared_error": 0.4566719799806824,
+        "vectors": 11141120,
+        "weighted_squared_error": 4243.521694062324
+      }
+    },
+    {
+      "name": "blk.41.ffn_up.weight",
+      "source_bytes": 19496960,
+      "training": {
+        "bits_per_vector": 5,
+        "complete_frame_bytes": 8356928,
+        "iterations": 10,
+        "observed_patterns": 6561,
+        "reference_squared_energy": 9398.292574077117,
+        "relative_squared_error": 0.4560595507044663,
+        "vectors": 11141120,
+        "weighted_squared_error": 4286.181088722732
+      }
+    },
+    {
+      "name": "blk.41.ssm_out.weight",
+      "source_bytes": 6881280,
+      "training": {
+        "bits_per_vector": 5,
+        "complete_frame_bytes": 2950208,
+        "iterations": 10,
+        "observed_patterns": 6561,
+        "reference_squared_energy": 5978.444060286725,
+        "relative_squared_error": 0.4578343784407941,
+        "vectors": 3932160,
+        "weighted_squared_error": 2737.1372203844303
+      }
+    },
+    {
+      "name": "blk.42.attn_gate.weight",
+      "source_bytes": 6881280,
+      "training": {
+        "bits_per_vector": 5,
+        "complete_frame_bytes": 2950208,
+        "iterations": 10,
+        "observed_patterns": 6561,
+        "reference_squared_energy": 5533.767747949343,
+        "relative_squared_error": 0.456535572555974,
+        "vectors": 3932160,
+        "weighted_squared_error": 2526.361827201836
+      }
+    },
+    {
+      "name": "blk.42.attn_qkv.weight",
+      "source_bytes": 11468800,
+      "training": {
+        "bits_per_vector": 5,
+        "complete_frame_bytes": 4916288,
+        "iterations": 10,
+        "observed_patterns": 6561,
+        "reference_squared_energy": 10245.689981876814,
+        "relative_squared_error": 0.45684608423072404,
+        "vectors": 6553600,
+        "weighted_squared_error": 4680.703348462381
+      }
+    },
+    {
+      "name": "blk.42.ffn_down.weight",
+      "source_bytes": 19496960,
+      "training": {
+        "bits_per_vector": 5,
+        "complete_frame_bytes": 8356928,
+        "iterations": 10,
+        "observed_patterns": 6561,
+        "reference_squared_energy": 9056.775486681261,
+        "relative_squared_error": 0.46046697492156685,
+        "vectors": 11141120,
+        "weighted_squared_error": 4170.346010895922
+      }
+    },
+    {
+      "name": "blk.42.ffn_gate.weight",
+      "source_bytes": 19496960,
+      "training": {
+        "bits_per_vector": 5,
+        "complete_frame_bytes": 8356928,
+        "iterations": 10,
+        "observed_patterns": 6561,
+        "reference_squared_energy": 8820.540979265454,
+        "relative_squared_error": 0.45716318363997355,
+        "vectors": 11141120,
+        "weighted_squared_error": 4032.426595507845
+      }
+    },
+    {
+      "name": "blk.42.ffn_up.weight",
+      "source_bytes": 19496960,
+      "training": {
+        "bits_per_vector": 5,
+        "complete_frame_bytes": 8356928,
+        "iterations": 10,
+        "observed_patterns": 6561,
+        "reference_squared_energy": 9572.322540668552,
+        "relative_squared_error": 0.4605044964457248,
+        "vectors": 11141120,
+        "weighted_squared_error": 4408.097571406633
+      }
+    },
+    {
+      "name": "blk.42.ssm_out.weight",
+      "source_bytes": 6881280,
+      "training": {
+        "bits_per_vector": 5,
+        "complete_frame_bytes": 2950208,
+        "iterations": 10,
+        "observed_patterns": 6561,
+        "reference_squared_energy": 5917.846045490747,
+        "relative_squared_error": 0.4583063149299876,
+        "vectors": 3932160,
+        "weighted_squared_error": 2712.186213431864
+      }
+    },
+    {
+      "name": "blk.43.attn_k.weight",
+      "source_bytes": 1146880,
+      "training": {
+        "bits_per_vector": 5,
+        "complete_frame_bytes": 492608,
+        "iterations": 10,
+        "observed_patterns": 6561,
+        "reference_squared_energy": 868.5282569065312,
+        "relative_squared_error": 0.4609478636458465,
+        "vectors": 655360,
+        "weighted_squared_error": 400.3462445371165
+      }
+    },
+    {
+      "name": "blk.43.attn_output.weight",
+      "source_bytes": 6881280,
+      "training": {
+        "bits_per_vector": 5,
+        "complete_frame_bytes": 2950208,
+        "iterations": 10,
+        "observed_patterns": 6561,
+        "reference_squared_energy": 6159.8886648107,
+        "relative_squared_error": 0.4598359036146561,
+        "vectors": 3932160,
+        "weighted_squared_error": 2832.5379703489057
+      }
+    },
+    {
+      "name": "blk.43.attn_q.weight",
+      "source_bytes": 13762560,
+      "training": {
+        "bits_per_vector": 5,
+        "complete_frame_bytes": 5899328,
+        "iterations": 10,
+        "observed_patterns": 6561,
+        "reference_squared_energy": 10587.185506577356,
+        "relative_squared_error": 0.456688413043258,
+        "vectors": 7864320,
+        "weighted_squared_error": 4835.044947593395
+      }
+    },
+    {
+      "name": "blk.43.attn_v.weight",
+      "source_bytes": 1146880,
+      "training": {
+        "bits_per_vector": 5,
+        "complete_frame_bytes": 492608,
+        "iterations": 10,
+        "observed_patterns": 6561,
+        "reference_squared_energy": 1296.7412682852737,
+        "relative_squared_error": 0.4584571243228283,
+        "vectors": 655360,
+        "weighted_squared_error": 594.5002728488038
+      }
+    },
+    {
+      "name": "blk.43.ffn_down.weight",
+      "source_bytes": 19496960,
+      "training": {
+        "bits_per_vector": 5,
+        "complete_frame_bytes": 8356928,
+        "iterations": 10,
+        "observed_patterns": 6561,
+        "reference_squared_energy": 9344.618057275686,
+        "relative_squared_error": 0.45964401674162314,
+        "vectors": 11141120,
+        "weighted_squared_error": 4295.197778762499
+      }
+    },
+    {
+      "name": "blk.43.ffn_gate.weight",
+      "source_bytes": 19496960,
+      "training": {
+        "bits_per_vector": 5,
+        "complete_frame_bytes": 8356928,
+        "iterations": 10,
+        "observed_patterns": 6561,
+        "reference_squared_energy": 8660.30574237839,
+        "relative_squared_error": 0.4593671815700975,
+        "vectors": 11141120,
+        "weighted_squared_error": 3978.260240411692
+      }
+    },
+    {
+      "name": "blk.43.ffn_up.weight",
+      "source_bytes": 19496960,
+      "training": {
+        "bits_per_vector": 5,
+        "complete_frame_bytes": 8356928,
+        "iterations": 10,
+        "observed_patterns": 6561,
+        "reference_squared_energy": 9853.527527807251,
+        "relative_squared_error": 0.45711280864048087,
+        "vectors": 11141120,
+        "weighted_squared_error": 4504.173643252267
+      }
+    },
+    {
+      "name": "blk.44.attn_gate.weight",
+      "source_bytes": 6881280,
+      "training": {
+        "bits_per_vector": 5,
+        "complete_frame_bytes": 2950208,
+        "iterations": 10,
+        "observed_patterns": 6561,
+        "reference_squared_energy": 5186.187613032336,
+        "relative_squared_error": 0.4575355875502782,
+        "vectors": 3932160,
+        "weighted_squared_error": 2372.8653966747247
+      }
+    },
+    {
+      "name": "blk.44.attn_qkv.weight",
+      "source_bytes": 11468800,
+      "training": {
+        "bits_per_vector": 5,
+        "complete_frame_bytes": 4916288,
+        "iterations": 10,
+        "observed_patterns": 6561,
+        "reference_squared_energy": 10609.00597832218,
+        "relative_squared_error": 0.4585440620964901,
+        "vectors": 6553600,
+        "weighted_squared_error": 4864.696696105801
+      }
+    },
+    {
+      "name": "blk.44.ffn_down.weight",
+      "source_bytes": 19496960,
+      "training": {
+        "bits_per_vector": 5,
+        "complete_frame_bytes": 8356928,
+        "iterations": 10,
+        "observed_patterns": 6561,
+        "reference_squared_energy": 9370.10587237199,
+        "relative_squared_error": 0.45858137898854556,
+        "vectors": 11141120,
+        "weighted_squared_error": 4296.956072221016
+      }
+    },
+    {
+      "name": "blk.44.ffn_gate.weight",
+      "source_bytes": 19496960,
+      "training": {
+        "bits_per_vector": 5,
+        "complete_frame_bytes": 8356928,
+        "iterations": 10,
+        "observed_patterns": 6561,
+        "reference_squared_energy": 8546.813383442626,
+        "relative_squared_error": 0.45819159287367156,
+        "vectors": 11141120,
+        "weighted_squared_error": 3916.078038153591
+      }
+    },
+    {
+      "name": "blk.44.ffn_up.weight",
+      "source_bytes": 19496960,
+      "training": {
+        "bits_per_vector": 5,
+        "complete_frame_bytes": 8356928,
+        "iterations": 10,
+        "observed_patterns": 6561,
+        "reference_squared_energy": 9866.529540568765,
+        "relative_squared_error": 0.45859359612672734,
+        "vectors": 11141120,
+        "weighted_squared_error": 4524.727263300017
+      }
+    },
+    {
+      "name": "blk.44.ssm_out.weight",
+      "source_bytes": 6881280,
+      "training": {
+        "bits_per_vector": 5,
+        "complete_frame_bytes": 2950208,
+        "iterations": 10,
+        "observed_patterns": 6561,
+        "reference_squared_energy": 5877.010560824609,
+        "relative_squared_error": 0.45891477649614915,
+        "vectors": 3932160,
+        "weighted_squared_error": 2697.0469879863335
+      }
+    },
+    {
+      "name": "blk.45.attn_gate.weight",
+      "source_bytes": 6881280,
+      "training": {
+        "bits_per_vector": 5,
+        "complete_frame_bytes": 2950208,
+        "iterations": 10,
+        "observed_patterns": 6561,
+        "reference_squared_energy": 5167.498696307812,
+        "relative_squared_error": 0.45733549136245116,
+        "vectors": 3932160,
+        "weighted_squared_error": 2363.2805553907588
+      }
+    },
+    {
+      "name": "blk.45.attn_qkv.weight",
+      "source_bytes": 11468800,
+      "training": {
+        "bits_per_vector": 5,
+        "complete_frame_bytes": 4916288,
+        "iterations": 10,
+        "observed_patterns": 6561,
+        "reference_squared_energy": 10574.667191687273,
+        "relative_squared_error": 0.4571163317192322,
+        "vectors": 6553600,
+        "weighted_squared_error": 4833.853075815801
+      }
+    },
+    {
+      "name": "blk.45.ffn_down.weight",
+      "source_bytes": 19496960,
+      "training": {
+        "bits_per_vector": 5,
+        "complete_frame_bytes": 8356928,
+        "iterations": 10,
+        "observed_patterns": 6561,
+        "reference_squared_energy": 9329.025006391064,
+        "relative_squared_error": 0.45778419404191595,
+        "vectors": 11141120,
+        "weighted_squared_error": 4270.680193747613
+      }
+    },
+    {
+      "name": "blk.45.ffn_gate.weight",
+      "source_bytes": 19496960,
+      "training": {
+        "bits_per_vector": 5,
+        "complete_frame_bytes": 8356928,
+        "iterations": 10,
+        "observed_patterns": 6561,
+        "reference_squared_energy": 8511.099389398034,
+        "relative_squared_error": 0.4619235809044488,
+        "vectors": 11141120,
+        "weighted_squared_error": 3931.4775073844075
+      }
+    },
+    {
+      "name": "blk.45.ffn_up.weight",
+      "source_bytes": 19496960,
+      "training": {
+        "bits_per_vector": 5,
+        "complete_frame_bytes": 8356928,
+        "iterations": 10,
+        "observed_patterns": 6561,
+        "reference_squared_energy": 9835.93914692523,
+        "relative_squared_error": 0.45852843577564234,
+        "vectors": 11141120,
+        "weighted_squared_error": 4510.057791424031
+      }
+    },
+    {
+      "name": "blk.45.ssm_out.weight",
+      "source_bytes": 6881280,
+      "training": {
+        "bits_per_vector": 5,
+        "complete_frame_bytes": 2950208,
+        "iterations": 10,
+        "observed_patterns": 6561,
+        "reference_squared_energy": 6015.099821400276,
+        "relative_squared_error": 0.4581327384966094,
+        "vectors": 3932160,
+        "weighted_squared_error": 2755.7141535085743
+      }
+    },
+    {
+      "name": "blk.46.attn_gate.weight",
+      "source_bytes": 6881280,
+      "training": {
+        "bits_per_vector": 5,
+        "complete_frame_bytes": 2950208,
+        "iterations": 10,
+        "observed_patterns": 6561,
+        "reference_squared_energy": 5226.3083554177865,
+        "relative_squared_error": 0.4582064976079528,
+        "vectors": 3932160,
+        "weighted_squared_error": 2394.7284469551637
+      }
+    },
+    {
+      "name": "blk.46.attn_qkv.weight",
+      "source_bytes": 11468800,
+      "training": {
+        "bits_per_vector": 5,
+        "complete_frame_bytes": 4916288,
+        "iterations": 10,
+        "observed_patterns": 6561,
+        "reference_squared_energy": 10667.584256497095,
+        "relative_squared_error": 0.45572550322498334,
+        "vectors": 6553600,
+        "weighted_squared_error": 4861.490203487048
+      }
+    },
+    {
+      "name": "blk.46.ffn_down.weight",
+      "source_bytes": 19496960,
+      "training": {
+        "bits_per_vector": 5,
+        "complete_frame_bytes": 8356928,
+        "iterations": 10,
+        "observed_patterns": 6561,
+        "reference_squared_energy": 9312.107738948704,
+        "relative_squared_error": 0.45775018388515903,
+        "vectors": 11141120,
+        "weighted_squared_error": 4262.619029862181
+      }
+    },
+    {
+      "name": "blk.46.ffn_gate.weight",
+      "source_bytes": 19496960,
+      "training": {
+        "bits_per_vector": 5,
+        "complete_frame_bytes": 8356928,
+        "iterations": 10,
+        "observed_patterns": 6561,
+        "reference_squared_energy": 8321.154133616452,
+        "relative_squared_error": 0.4588069885625486,
+        "vectors": 11141120,
+        "weighted_squared_error": 3817.8036694093676
+      }
+    },
+    {
+      "name": "blk.46.ffn_up.weight",
+      "source_bytes": 19496960,
+      "training": {
+        "bits_per_vector": 5,
+        "complete_frame_bytes": 8356928,
+        "iterations": 10,
+        "observed_patterns": 6561,
+        "reference_squared_energy": 9814.8790331239,
+        "relative_squared_error": 0.45964500607773573,
+        "vectors": 11141120,
+        "weighted_squared_error": 4511.360132832476
+      }
+    },
+    {
+      "name": "blk.46.ssm_out.weight",
+      "source_bytes": 6881280,
+      "training": {
+        "bits_per_vector": 5,
+        "complete_frame_bytes": 2950208,
+        "iterations": 10,
+        "observed_patterns": 6561,
+        "reference_squared_energy": 5829.692533236317,
+        "relative_squared_error": 0.4574321552858979,
+        "vectors": 3932160,
+        "weighted_squared_error": 2666.6888201323945
+      }
+    },
+    {
+      "name": "blk.47.attn_k.weight",
+      "source_bytes": 1146880,
+      "training": {
+        "bits_per_vector": 5,
+        "complete_frame_bytes": 492608,
+        "iterations": 10,
+        "observed_patterns": 6561,
+        "reference_squared_energy": 939.3786999652366,
+        "relative_squared_error": 0.4588283938755957,
+        "vectors": 655360,
+        "weighted_squared_error": 431.0136201459946
+      }
+    },
+    {
+      "name": "blk.47.attn_output.weight",
+      "source_bytes": 6881280,
+      "training": {
+        "bits_per_vector": 5,
+        "complete_frame_bytes": 2950208,
+        "iterations": 10,
+        "observed_patterns": 6561,
+        "reference_squared_energy": 6700.493780749333,
+        "relative_squared_error": 0.4590857791908728,
+        "vectors": 3932160,
+        "weighted_squared_error": 3076.101408298905
+      }
+    },
+    {
+      "name": "blk.47.attn_q.weight",
+      "source_bytes": 13762560,
+      "training": {
+        "bits_per_vector": 5,
+        "complete_frame_bytes": 5899328,
+        "iterations": 10,
+        "observed_patterns": 6561,
+        "reference_squared_energy": 10190.249909632388,
+        "relative_squared_error": 0.4575938393655091,
+        "vectors": 7864320,
+        "weighted_squared_error": 4662.995580242717
+      }
+    },
+    {
+      "name": "blk.47.attn_v.weight",
+      "source_bytes": 1146880,
+      "training": {
+        "bits_per_vector": 5,
+        "complete_frame_bytes": 492608,
+        "iterations": 10,
+        "observed_patterns": 6561,
+        "reference_squared_energy": 1682.302443449138,
+        "relative_squared_error": 0.4573078528728492,
+        "vectors": 655360,
+        "weighted_squared_error": 769.3301182964732
+      }
+    },
+    {
+      "name": "blk.47.ffn_down.weight",
+      "source_bytes": 19496960,
+      "training": {
+        "bits_per_vector": 5,
+        "complete_frame_bytes": 8356928,
+        "iterations": 10,
+        "observed_patterns": 6561,
+        "reference_squared_energy": 9421.489869008095,
+        "relative_squared_error": 0.4596647636473615,
+        "vectors": 11141120,
+        "weighted_squared_error": 4330.726913843617
+      }
+    },
+    {
+      "name": "blk.47.ffn_gate.weight",
+      "source_bytes": 19496960,
+      "training": {
+        "bits_per_vector": 5,
+        "complete_frame_bytes": 8356928,
+        "iterations": 10,
+        "observed_patterns": 6561,
+        "reference_squared_energy": 8390.568481636175,
+        "relative_squared_error": 0.4590093708878346,
+        "vectors": 11141120,
+        "weighted_squared_error": 3851.3495601471145
+      }
+    },
+    {
+      "name": "blk.47.ffn_up.weight",
+      "source_bytes": 19496960,
+      "training": {
+        "bits_per_vector": 5,
+        "complete_frame_bytes": 8356928,
+        "iterations": 10,
+        "observed_patterns": 6561,
+        "reference_squared_energy": 9961.896636661404,
+        "relative_squared_error": 0.4585890828473996,
+        "vectors": 11141120,
+        "weighted_squared_error": 4568.4170420271475
+      }
+    },
+    {
+      "name": "blk.48.attn_gate.weight",
+      "source_bytes": 6881280,
+      "training": {
+        "bits_per_vector": 5,
+        "complete_frame_bytes": 2950208,
+        "iterations": 10,
+        "observed_patterns": 6561,
+        "reference_squared_energy": 5163.413945556385,
+        "relative_squared_error": 0.45789774478437467,
+        "vectors": 3932160,
+        "weighted_squared_error": 2364.315601058459
+      }
+    },
+    {
+      "name": "blk.48.attn_qkv.weight",
+      "source_bytes": 11468800,
+      "training": {
+        "bits_per_vector": 5,
+        "complete_frame_bytes": 4916288,
+        "iterations": 10,
+        "observed_patterns": 6561,
+        "reference_squared_energy": 10733.600681896816,
+        "relative_squared_error": 0.45604876021702034,
+        "vectors": 6553600,
+        "weighted_squared_error": 4895.045283643607
+      }
+    },
+    {
+      "name": "blk.48.ffn_down.weight",
+      "source_bytes": 19496960,
+      "training": {
+        "bits_per_vector": 5,
+        "complete_frame_bytes": 8356928,
+        "iterations": 10,
+        "observed_patterns": 6561,
+        "reference_squared_energy": 9516.39756567224,
+        "relative_squared_error": 0.45967753832590375,
+        "vectors": 11141120,
+        "weighted_squared_error": 4374.474206718838
+      }
+    },
+    {
+      "name": "blk.48.ffn_gate.weight",
+      "source_bytes": 19496960,
+      "training": {
+        "bits_per_vector": 5,
+        "complete_frame_bytes": 8356928,
+        "iterations": 10,
+        "observed_patterns": 6561,
+        "reference_squared_energy": 8368.376505197593,
+        "relative_squared_error": 0.4590008874038422,
+        "vectors": 11141120,
+        "weighted_squared_error": 3841.092242015159
+      }
+    },
+    {
+      "name": "blk.48.ffn_up.weight",
+      "source_bytes": 19496960,
+      "training": {
+        "bits_per_vector": 5,
+        "complete_frame_bytes": 8356928,
+        "iterations": 10,
+        "observed_patterns": 6561,
+        "reference_squared_energy": 10032.92647645461,
+        "relative_squared_error": 0.4591562108831729,
+        "vectors": 11141120,
+        "weighted_squared_error": 4606.680504998361
+      }
+    },
+    {
+      "name": "blk.48.ssm_out.weight",
+      "source_bytes": 6881280,
+      "training": {
+        "bits_per_vector": 5,
+        "complete_frame_bytes": 2950208,
+        "iterations": 10,
+        "observed_patterns": 6561,
+        "reference_squared_energy": 5773.352914272233,
+        "relative_squared_error": 0.45949428735459796,
+        "vectors": 3932160,
+        "weighted_squared_error": 2652.822682990111
+      }
+    },
+    {
+      "name": "blk.49.attn_gate.weight",
+      "source_bytes": 6881280,
+      "training": {
+        "bits_per_vector": 5,
+        "complete_frame_bytes": 2950208,
+        "iterations": 10,
+        "observed_patterns": 6561,
+        "reference_squared_energy": 4914.524085761746,
+        "relative_squared_error": 0.4571875935212295,
+        "vectors": 3932160,
+        "weighted_squared_error": 2246.8594400715333
+      }
+    },
+    {
+      "name": "blk.49.attn_qkv.weight",
+      "source_bytes": 11468800,
+      "training": {
+        "bits_per_vector": 5,
+        "complete_frame_bytes": 4916288,
+        "iterations": 10,
+        "observed_patterns": 6561,
+        "reference_squared_energy": 11354.8638475458,
+        "relative_squared_error": 0.4586911617944302,
+        "vectors": 6553600,
+        "weighted_squared_error": 5208.3756902483565
+      }
+    },
+    {
+      "name": "blk.49.ffn_down.weight",
+      "source_bytes": 19496960,
+      "training": {
+        "bits_per_vector": 5,
+        "complete_frame_bytes": 8356928,
+        "iterations": 10,
+        "observed_patterns": 6561,
+        "reference_squared_energy": 9620.522895027723,
+        "relative_squared_error": 0.45942309922742236,
+        "vectors": 11141120,
+        "weighted_squared_error": 4419.89044462201
+      }
+    },
+    {
+      "name": "blk.49.ffn_gate.weight",
+      "source_bytes": 19496960,
+      "training": {
+        "bits_per_vector": 5,
+        "complete_frame_bytes": 8356928,
+        "iterations": 10,
+        "observed_patterns": 6561,
+        "reference_squared_energy": 8334.366453789858,
+        "relative_squared_error": 0.4559538441693473,
+        "vectors": 11141120,
+        "weighted_squared_error": 3800.086423321537
+      }
+    },
+    {
+      "name": "blk.49.ffn_up.weight",
+      "source_bytes": 19496960,
+      "training": {
+        "bits_per_vector": 5,
+        "complete_frame_bytes": 8356928,
+        "iterations": 10,
+        "observed_patterns": 6561,
+        "reference_squared_energy": 10148.831937215393,
+        "relative_squared_error": 0.4578686543902276,
+        "vectors": 11141120,
+        "weighted_squared_error": 4646.832022725379
+      }
+    },
+    {
+      "name": "blk.49.ssm_out.weight",
+      "source_bytes": 6881280,
+      "training": {
+        "bits_per_vector": 5,
+        "complete_frame_bytes": 2950208,
+        "iterations": 10,
+        "observed_patterns": 6561,
+        "reference_squared_energy": 6002.279236269227,
+        "relative_squared_error": 0.45830960011227945,
+        "vectors": 3932160,
+        "weighted_squared_error": 2750.9021965367874
+      }
+    },
+    {
+      "name": "blk.50.attn_gate.weight",
+      "source_bytes": 6881280,
+      "training": {
+        "bits_per_vector": 5,
+        "complete_frame_bytes": 2950208,
+        "iterations": 10,
+        "observed_patterns": 6561,
+        "reference_squared_energy": 5227.770845438688,
+        "relative_squared_error": 0.4572044540907632,
+        "vectors": 3932160,
+        "weighted_squared_error": 2390.160115500403
+      }
+    },
+    {
+      "name": "blk.50.attn_qkv.weight",
+      "source_bytes": 11468800,
+      "training": {
+        "bits_per_vector": 5,
+        "complete_frame_bytes": 4916288,
+        "iterations": 10,
+        "observed_patterns": 6561,
+        "reference_squared_energy": 11082.163991334266,
+        "relative_squared_error": 0.46005010517059575,
+        "vectors": 6553600,
+        "weighted_squared_error": 5098.3507097311185
+      }
+    },
+    {
+      "name": "blk.50.ffn_down.weight",
+      "source_bytes": 19496960,
+      "training": {
+        "bits_per_vector": 5,
+        "complete_frame_bytes": 8356928,
+        "iterations": 10,
+        "observed_patterns": 6561,
+        "reference_squared_energy": 9636.065403349348,
+        "relative_squared_error": 0.4548390591365035,
+        "vectors": 11141120,
+        "weighted_squared_error": 4382.85892183723
+      }
+    },
+    {
+      "name": "blk.50.ffn_gate.weight",
+      "source_bytes": 19496960,
+      "training": {
+        "bits_per_vector": 5,
+        "complete_frame_bytes": 8356928,
+        "iterations": 10,
+        "observed_patterns": 6561,
+        "reference_squared_energy": 8618.051048866517,
+        "relative_squared_error": 0.45781057150332977,
+        "vectors": 11141120,
+        "weighted_squared_error": 3945.434875926451
+      }
+    },
+    {
+      "name": "blk.50.ffn_up.weight",
+      "source_bytes": 19496960,
+      "training": {
+        "bits_per_vector": 5,
+        "complete_frame_bytes": 8356928,
+        "iterations": 10,
+        "observed_patterns": 6561,
+        "reference_squared_energy": 10280.474628878263,
+        "relative_squared_error": 0.46020696196128685,
+        "vectors": 11141120,
+        "weighted_squared_error": 4731.145996476153
+      }
+    },
+    {
+      "name": "blk.50.ssm_out.weight",
+      "source_bytes": 6881280,
+      "training": {
+        "bits_per_vector": 5,
+        "complete_frame_bytes": 2950208,
+        "iterations": 10,
+        "observed_patterns": 6561,
+        "reference_squared_energy": 5732.618367807008,
+        "relative_squared_error": 0.4575219225769269,
+        "vectors": 3932160,
+        "weighted_squared_error": 2622.7985770388673
+      }
+    },
+    {
+      "name": "blk.51.attn_k.weight",
+      "source_bytes": 1146880,
+      "training": {
+        "bits_per_vector": 5,
+        "complete_frame_bytes": 492608,
+        "iterations": 10,
+        "observed_patterns": 6561,
+        "reference_squared_energy": 872.5211658739718,
+        "relative_squared_error": 0.45699840929251956,
+        "vectors": 655360,
+        "weighted_squared_error": 398.7407848784597
+      }
+    },
+    {
+      "name": "blk.51.attn_output.weight",
+      "source_bytes": 6881280,
+      "training": {
+        "bits_per_vector": 5,
+        "complete_frame_bytes": 2950208,
+        "iterations": 10,
+        "observed_patterns": 6561,
+        "reference_squared_energy": 7780.156376971601,
+        "relative_squared_error": 0.4586986747268473,
+        "vectors": 3932160,
+        "weighted_squared_error": 3568.747419284503
+      }
+    },
+    {
+      "name": "blk.51.attn_q.weight",
+      "source_bytes": 13762560,
+      "training": {
+        "bits_per_vector": 5,
+        "complete_frame_bytes": 5899328,
+        "iterations": 10,
+        "observed_patterns": 6561,
+        "reference_squared_energy": 9922.866919603402,
+        "relative_squared_error": 0.4582037032891607,
+        "vectors": 7864320,
+        "weighted_squared_error": 4546.694369807786
+      }
+    },
+    {
+      "name": "blk.51.attn_v.weight",
+      "source_bytes": 1146880,
+      "training": {
+        "bits_per_vector": 5,
+        "complete_frame_bytes": 492608,
+        "iterations": 10,
+        "observed_patterns": 6561,
+        "reference_squared_energy": 1899.6442329465353,
+        "relative_squared_error": 0.4599285859857586,
+        "vectors": 655360,
+        "weighted_squared_error": 873.700685935101
+      }
+    },
+    {
+      "name": "blk.51.ffn_down.weight",
+      "source_bytes": 19496960,
+      "training": {
+        "bits_per_vector": 5,
+        "complete_frame_bytes": 8356928,
+        "iterations": 10,
+        "observed_patterns": 6561,
+        "reference_squared_energy": 10161.321180828716,
+        "relative_squared_error": 0.4596586303079845,
+        "vectors": 11141120,
+        "weighted_squared_error": 4670.738976099239
+      }
+    },
+    {
+      "name": "blk.51.ffn_gate.weight",
+      "source_bytes": 19496960,
+      "training": {
+        "bits_per_vector": 5,
+        "complete_frame_bytes": 8356928,
+        "iterations": 10,
+        "observed_patterns": 6561,
+        "reference_squared_energy": 8865.759355343456,
+        "relative_squared_error": 0.45745791892894944,
+        "vectors": 11141120,
+        "weighted_squared_error": 4055.711824420282
+      }
+    },
+    {
+      "name": "blk.51.ffn_up.weight",
+      "source_bytes": 19496960,
+      "training": {
+        "bits_per_vector": 5,
+        "complete_frame_bytes": 8356928,
+        "iterations": 10,
+        "observed_patterns": 6561,
+        "reference_squared_energy": 10708.608886212358,
+        "relative_squared_error": 0.4590991279828935,
+        "vectors": 11141120,
+        "weighted_squared_error": 4916.313001569958
+      }
+    },
+    {
+      "name": "blk.52.attn_gate.weight",
+      "source_bytes": 6881280,
+      "training": {
+        "bits_per_vector": 5,
+        "complete_frame_bytes": 2950208,
+        "iterations": 10,
+        "observed_patterns": 6561,
+        "reference_squared_energy": 5726.200665189768,
+        "relative_squared_error": 0.45767941891674385,
+        "vectors": 3932160,
+        "weighted_squared_error": 2620.7641930447253
+      }
+    },
+    {
+      "name": "blk.52.attn_qkv.weight",
+      "source_bytes": 11468800,
+      "training": {
+        "bits_per_vector": 5,
+        "complete_frame_bytes": 4916288,
+        "iterations": 10,
+        "observed_patterns": 6561,
+        "reference_squared_energy": 11978.030479777473,
+        "relative_squared_error": 0.4575655072729448,
+        "vectors": 6553600,
+        "weighted_squared_error": 5480.733592610174
+      }
+    },
+    {
+      "name": "blk.52.ffn_down.weight",
+      "source_bytes": 19496960,
+      "training": {
+        "bits_per_vector": 5,
+        "complete_frame_bytes": 8356928,
+        "iterations": 10,
+        "observed_patterns": 6561,
+        "reference_squared_energy": 10029.877808030913,
+        "relative_squared_error": 0.4593124547198857,
+        "vectors": 11141120,
+        "weighted_squared_error": 4606.847796547185
+      }
+    },
+    {
+      "name": "blk.52.ffn_gate.weight",
+      "source_bytes": 19496960,
+      "training": {
+        "bits_per_vector": 5,
+        "complete_frame_bytes": 8356928,
+        "iterations": 10,
+        "observed_patterns": 6561,
+        "reference_squared_energy": 9919.263355920033,
+        "relative_squared_error": 0.45983331670000416,
+        "vectors": 11141120,
+        "weighted_squared_error": 4561.207768173523
+      }
+    },
+    {
+      "name": "blk.52.ffn_up.weight",
+      "source_bytes": 19496960,
+      "training": {
+        "bits_per_vector": 5,
+        "complete_frame_bytes": 8356928,
+        "iterations": 10,
+        "observed_patterns": 6561,
+        "reference_squared_energy": 10378.793709121906,
+        "relative_squared_error": 0.45844841148094917,
+        "vectors": 11141120,
+        "weighted_squared_error": 4758.141489035406
+      }
+    },
+    {
+      "name": "blk.52.ssm_out.weight",
+      "source_bytes": 6881280,
+      "training": {
+        "bits_per_vector": 5,
+        "complete_frame_bytes": 2950208,
+        "iterations": 10,
+        "observed_patterns": 6561,
+        "reference_squared_energy": 5862.252695966046,
+        "relative_squared_error": 0.45820912759291677,
+        "vectors": 3932160,
+        "weighted_squared_error": 2686.1376935478265
+      }
+    },
+    {
+      "name": "blk.53.attn_gate.weight",
+      "source_bytes": 6881280,
+      "training": {
+        "bits_per_vector": 5,
+        "complete_frame_bytes": 2950208,
+        "iterations": 10,
+        "observed_patterns": 6561,
+        "reference_squared_energy": 5917.904450004018,
+        "relative_squared_error": 0.46170013290601825,
+        "vectors": 3932160,
+        "weighted_squared_error": 2732.297271091972
+      }
+    },
+    {
+      "name": "blk.53.attn_qkv.weight",
+      "source_bytes": 11468800,
+      "training": {
+        "bits_per_vector": 5,
+        "complete_frame_bytes": 4916288,
+        "iterations": 10,
+        "observed_patterns": 6561,
+        "reference_squared_energy": 11921.26946111652,
+        "relative_squared_error": 0.45971847161009055,
+        "vectors": 6553600,
+        "weighted_squared_error": 5480.427776316535
+      }
+    },
+    {
+      "name": "blk.53.ffn_down.weight",
+      "source_bytes": 19496960,
+      "training": {
+        "bits_per_vector": 5,
+        "complete_frame_bytes": 8356928,
+        "iterations": 10,
+        "observed_patterns": 6561,
+        "reference_squared_energy": 9931.966101952348,
+        "relative_squared_error": 0.4577169890537402,
+        "vectors": 11141120,
+        "weighted_squared_error": 4546.029619569442
+      }
+    },
+    {
+      "name": "blk.53.ffn_gate.weight",
+      "source_bytes": 19496960,
+      "training": {
+        "bits_per_vector": 5,
+        "complete_frame_bytes": 8356928,
+        "iterations": 10,
+        "observed_patterns": 6561,
+        "reference_squared_energy": 10458.374414023434,
+        "relative_squared_error": 0.458315458574306,
+        "vectors": 11141120,
+        "weighted_squared_error": 4793.234665504939
+      }
+    },
+    {
+      "name": "blk.53.ffn_up.weight",
+      "source_bytes": 19496960,
+      "training": {
+        "bits_per_vector": 5,
+        "complete_frame_bytes": 8356928,
+        "iterations": 10,
+        "observed_patterns": 6561,
+        "reference_squared_energy": 10220.784418253126,
+        "relative_squared_error": 0.45847220509063724,
+        "vectors": 11141120,
+        "weighted_squared_error": 4685.945569992537
+      }
+    },
+    {
+      "name": "blk.53.ssm_out.weight",
+      "source_bytes": 6881280,
+      "training": {
+        "bits_per_vector": 5,
+        "complete_frame_bytes": 2950208,
+        "iterations": 10,
+        "observed_patterns": 6561,
+        "reference_squared_energy": 6015.740959465475,
+        "relative_squared_error": 0.4592576636376386,
+        "vectors": 3932160,
+        "weighted_squared_error": 2762.77513809336
+      }
+    },
+    {
+      "name": "blk.54.attn_gate.weight",
+      "source_bytes": 6881280,
+      "training": {
+        "bits_per_vector": 5,
+        "complete_frame_bytes": 2950208,
+        "iterations": 10,
+        "observed_patterns": 6561,
+        "reference_squared_energy": 6254.262979073508,
+        "relative_squared_error": 0.4577201345662892,
+        "vectors": 3932160,
+        "weighted_squared_error": 2862.702092394487
+      }
+    },
+    {
+      "name": "blk.54.attn_qkv.weight",
+      "source_bytes": 11468800,
+      "training": {
+        "bits_per_vector": 5,
+        "complete_frame_bytes": 4916288,
+        "iterations": 10,
+        "observed_patterns": 6561,
+        "reference_squared_energy": 11410.819431774667,
+        "relative_squared_error": 0.45884160978273125,
+        "vectors": 6553600,
+        "weighted_squared_error": 5235.758757015559
+      }
+    },
+    {
+      "name": "blk.54.ffn_down.weight",
+      "source_bytes": 19496960,
+      "training": {
+        "bits_per_vector": 5,
+        "complete_frame_bytes": 8356928,
+        "iterations": 10,
+        "observed_patterns": 6561,
+        "reference_squared_energy": 10056.360081408784,
+        "relative_squared_error": 0.45683766646153134,
+        "vectors": 11141120,
+        "weighted_squared_error": 4594.124072687684
+      }
+    },
+    {
+      "name": "blk.54.ffn_gate.weight",
+      "source_bytes": 19496960,
+      "training": {
+        "bits_per_vector": 5,
+        "complete_frame_bytes": 8356928,
+        "iterations": 10,
+        "observed_patterns": 6561,
+        "reference_squared_energy": 11364.245321945811,
+        "relative_squared_error": 0.457801544047182,
+        "vectors": 11141120,
+        "weighted_squared_error": 5202.569055317757
+      }
+    },
+    {
+      "name": "blk.54.ffn_up.weight",
+      "source_bytes": 19496960,
+      "training": {
+        "bits_per_vector": 5,
+        "complete_frame_bytes": 8356928,
+        "iterations": 10,
+        "observed_patterns": 6561,
+        "reference_squared_energy": 10421.57585607961,
+        "relative_squared_error": 0.4590564943277044,
+        "vectors": 11141120,
+        "weighted_squared_error": 4784.09207786215
+      }
+    },
+    {
+      "name": "blk.54.ssm_out.weight",
+      "source_bytes": 6881280,
+      "training": {
+        "bits_per_vector": 5,
+        "complete_frame_bytes": 2950208,
+        "iterations": 10,
+        "observed_patterns": 6561,
+        "reference_squared_energy": 6083.604949411441,
+        "relative_squared_error": 0.45933446167734443,
+        "vectors": 3932160,
+        "weighted_squared_error": 2794.4094044955327
+      }
+    },
+    {
+      "name": "blk.55.attn_k.weight",
+      "source_bytes": 1146880,
+      "training": {
+        "bits_per_vector": 5,
+        "complete_frame_bytes": 492608,
+        "iterations": 10,
+        "observed_patterns": 6561,
+        "reference_squared_energy": 821.4878128333366,
+        "relative_squared_error": 0.45925627762709414,
+        "vectors": 655360,
+        "weighted_squared_error": 377.2734350378612
+      }
+    },
+    {
+      "name": "blk.55.attn_output.weight",
+      "source_bytes": 6881280,
+      "training": {
+        "bits_per_vector": 5,
+        "complete_frame_bytes": 2950208,
+        "iterations": 10,
+        "observed_patterns": 6561,
+        "reference_squared_energy": 8117.8172313141295,
+        "relative_squared_error": 0.4562481988325823,
+        "vectors": 3932160,
+        "weighted_squared_error": 3703.7394902391716
+      }
+    },
+    {
+      "name": "blk.55.attn_q.weight",
+      "source_bytes": 13762560,
+      "training": {
+        "bits_per_vector": 5,
+        "complete_frame_bytes": 5899328,
+        "iterations": 10,
+        "observed_patterns": 6561,
+        "reference_squared_energy": 10635.92461412547,
+        "relative_squared_error": 0.4602213119763437,
+        "vectors": 7864320,
+        "weighted_squared_error": 4894.879179994311
+      }
+    },
+    {
+      "name": "blk.55.attn_v.weight",
+      "source_bytes": 1146880,
+      "training": {
+        "bits_per_vector": 5,
+        "complete_frame_bytes": 492608,
+        "iterations": 10,
+        "observed_patterns": 6561,
+        "reference_squared_energy": 2133.37938893518,
+        "relative_squared_error": 0.4584778008062739,
+        "vectors": 655360,
+        "weighted_squared_error": 978.1070905244338
+      }
+    },
+    {
+      "name": "blk.55.ffn_down.weight",
+      "source_bytes": 19496960,
+      "training": {
+        "bits_per_vector": 5,
+        "complete_frame_bytes": 8356928,
+        "iterations": 10,
+        "observed_patterns": 6561,
+        "reference_squared_energy": 10221.942184493571,
+        "relative_squared_error": 0.4586544611586585,
+        "vectors": 11141120,
+        "weighted_squared_error": 4688.33938462386
+      }
+    },
+    {
+      "name": "blk.55.ffn_gate.weight",
+      "source_bytes": 19496960,
+      "training": {
+        "bits_per_vector": 5,
+        "complete_frame_bytes": 8356928,
+        "iterations": 10,
+        "observed_patterns": 6561,
+        "reference_squared_energy": 11054.791515432458,
+        "relative_squared_error": 0.45742782645287594,
+        "vectors": 11141120,
+        "weighted_squared_error": 5056.769254793964
+      }
+    },
+    {
+      "name": "blk.55.ffn_up.weight",
+      "source_bytes": 19496960,
+      "training": {
+        "bits_per_vector": 5,
+        "complete_frame_bytes": 8356928,
+        "iterations": 10,
+        "observed_patterns": 6561,
+        "reference_squared_energy": 10495.86566177955,
+        "relative_squared_error": 0.45948413978113384,
+        "vectors": 11141120,
+        "weighted_squared_error": 4822.683804861117
+      }
+    },
+    {
+      "name": "blk.56.attn_gate.weight",
+      "source_bytes": 6881280,
+      "training": {
+        "bits_per_vector": 5,
+        "complete_frame_bytes": 2950208,
+        "iterations": 10,
+        "observed_patterns": 6561,
+        "reference_squared_energy": 6177.455441416183,
+        "relative_squared_error": 0.4613855161295978,
+        "vectors": 3932160,
+        "weighted_squared_error": 2850.188467205398
+      }
+    },
+    {
+      "name": "blk.56.attn_qkv.weight",
+      "source_bytes": 11468800,
+      "training": {
+        "bits_per_vector": 5,
+        "complete_frame_bytes": 4916288,
+        "iterations": 10,
+        "observed_patterns": 6561,
+        "reference_squared_energy": 12149.469230556046,
+        "relative_squared_error": 0.45729296329134667,
+        "vectors": 6553600,
+        "weighted_squared_error": 5555.866786858011
+      }
+    },
+    {
+      "name": "blk.56.ffn_down.weight",
+      "source_bytes": 19496960,
+      "training": {
+        "bits_per_vector": 5,
+        "complete_frame_bytes": 8356928,
+        "iterations": 10,
+        "observed_patterns": 6561,
+        "reference_squared_energy": 10304.687340703666,
+        "relative_squared_error": 0.45693133176724937,
+        "vectors": 11141120,
+        "weighted_squared_error": 4708.534510032841
+      }
+    },
+    {
+      "name": "blk.56.ffn_gate.weight",
+      "source_bytes": 19496960,
+      "training": {
+        "bits_per_vector": 5,
+        "complete_frame_bytes": 8356928,
+        "iterations": 10,
+        "observed_patterns": 6561,
+        "reference_squared_energy": 11554.811851073231,
+        "relative_squared_error": 0.46096889979101363,
+        "vectors": 11141120,
+        "weighted_squared_error": 5326.408906281393
+      }
+    },
+    {
+      "name": "blk.56.ffn_up.weight",
+      "source_bytes": 19496960,
+      "training": {
+        "bits_per_vector": 5,
+        "complete_frame_bytes": 8356928,
+        "iterations": 10,
+        "observed_patterns": 6561,
+        "reference_squared_energy": 10555.641347495737,
+        "relative_squared_error": 0.45843440009039993,
+        "vectors": 11141120,
+        "weighted_squared_error": 4839.069108708629
+      }
+    },
+    {
+      "name": "blk.56.ssm_out.weight",
+      "source_bytes": 6881280,
+      "training": {
+        "bits_per_vector": 5,
+        "complete_frame_bytes": 2950208,
+        "iterations": 10,
+        "observed_patterns": 6561,
+        "reference_squared_energy": 6092.096984999414,
+        "relative_squared_error": 0.4591824915028687,
+        "vectors": 3932160,
+        "weighted_squared_error": 2797.3842720491457
+      }
+    },
+    {
+      "name": "blk.57.attn_gate.weight",
+      "source_bytes": 6881280,
+      "training": {
+        "bits_per_vector": 5,
+        "complete_frame_bytes": 2950208,
+        "iterations": 10,
+        "observed_patterns": 6561,
+        "reference_squared_energy": 6359.340226952569,
+        "relative_squared_error": 0.45651044887521763,
+        "vectors": 3932160,
+        "weighted_squared_error": 2903.1052615563453
+      }
+    },
+    {
+      "name": "blk.57.attn_qkv.weight",
+      "source_bytes": 11468800,
+      "training": {
+        "bits_per_vector": 5,
+        "complete_frame_bytes": 4916288,
+        "iterations": 10,
+        "observed_patterns": 6561,
+        "reference_squared_energy": 12266.057325442787,
+        "relative_squared_error": 0.45793948434140275,
+        "vectors": 6553600,
+        "weighted_squared_error": 5617.111966515356
+      }
+    },
+    {
+      "name": "blk.57.ffn_down.weight",
+      "source_bytes": 19496960,
+      "training": {
+        "bits_per_vector": 5,
+        "complete_frame_bytes": 8356928,
+        "iterations": 10,
+        "observed_patterns": 6561,
+        "reference_squared_energy": 10571.382423619605,
+        "relative_squared_error": 0.45886353417152626,
+        "vectors": 11141120,
+        "weighted_squared_error": 4850.821899980847
+      }
+    },
+    {
+      "name": "blk.57.ffn_gate.weight",
+      "source_bytes": 19496960,
+      "training": {
+        "bits_per_vector": 5,
+        "complete_frame_bytes": 8356928,
+        "iterations": 10,
+        "observed_patterns": 6561,
+        "reference_squared_energy": 12121.449947257512,
+        "relative_squared_error": 0.45961837608751377,
+        "vectors": 11141120,
+        "weighted_squared_error": 5571.241140584577
+      }
+    },
+    {
+      "name": "blk.57.ffn_up.weight",
+      "source_bytes": 19496960,
+      "training": {
+        "bits_per_vector": 5,
+        "complete_frame_bytes": 8356928,
+        "iterations": 10,
+        "observed_patterns": 6561,
+        "reference_squared_energy": 10828.39100291708,
+        "relative_squared_error": 0.4575405868085441,
+        "vectors": 11141120,
+        "weighted_squared_error": 4954.42837366704
+      }
+    },
+    {
+      "name": "blk.57.ssm_out.weight",
+      "source_bytes": 6881280,
+      "training": {
+        "bits_per_vector": 5,
+        "complete_frame_bytes": 2950208,
+        "iterations": 10,
+        "observed_patterns": 6561,
+        "reference_squared_energy": 6278.8107530538255,
+        "relative_squared_error": 0.45692124943641876,
+        "vectors": 3932160,
+        "weighted_squared_error": 2868.922054260175
+      }
+    },
+    {
+      "name": "blk.58.attn_gate.weight",
+      "source_bytes": 6881280,
+      "training": {
+        "bits_per_vector": 5,
+        "complete_frame_bytes": 2950208,
+        "iterations": 10,
+        "observed_patterns": 6561,
+        "reference_squared_energy": 6636.779157477722,
+        "relative_squared_error": 0.4596961616614162,
+        "vectors": 3932160,
+        "weighted_squared_error": 3050.9019044869965
+      }
+    },
+    {
+      "name": "blk.58.attn_qkv.weight",
+      "source_bytes": 11468800,
+      "training": {
+        "bits_per_vector": 5,
+        "complete_frame_bytes": 4916288,
+        "iterations": 10,
+        "observed_patterns": 6561,
+        "reference_squared_energy": 11939.007220247615,
+        "relative_squared_error": 0.4579354525412141,
+        "vectors": 6553600,
+        "weighted_squared_error": 5467.294674296914
+      }
+    },
+    {
+      "name": "blk.58.ffn_down.weight",
+      "source_bytes": 19496960,
+      "training": {
+        "bits_per_vector": 5,
+        "complete_frame_bytes": 8356928,
+        "iterations": 10,
+        "observed_patterns": 6561,
+        "reference_squared_energy": 10964.05759089084,
+        "relative_squared_error": 0.4596095005008175,
+        "vectors": 11141120,
+        "weighted_squared_error": 5039.185032811535
+      }
+    },
+    {
+      "name": "blk.58.ffn_gate.weight",
+      "source_bytes": 19496960,
+      "training": {
+        "bits_per_vector": 5,
+        "complete_frame_bytes": 8356928,
+        "iterations": 10,
+        "observed_patterns": 6561,
+        "reference_squared_energy": 12573.04923747864,
+        "relative_squared_error": 0.4571334626060809,
+        "vectors": 11141120,
+        "weighted_squared_error": 5747.561533445356
+      }
+    },
+    {
+      "name": "blk.58.ffn_up.weight",
+      "source_bytes": 19496960,
+      "training": {
+        "bits_per_vector": 5,
+        "complete_frame_bytes": 8356928,
+        "iterations": 10,
+        "observed_patterns": 6561,
+        "reference_squared_energy": 11189.211720115665,
+        "relative_squared_error": 0.45763293149184336,
+        "vectors": 11141120,
+        "weighted_squared_error": 5120.551760559423
+      }
+    },
+    {
+      "name": "blk.58.ssm_out.weight",
+      "source_bytes": 6881280,
+      "training": {
+        "bits_per_vector": 5,
+        "complete_frame_bytes": 2950208,
+        "iterations": 10,
+        "observed_patterns": 6561,
+        "reference_squared_energy": 6270.2799664754275,
+        "relative_squared_error": 0.45987575826748395,
+        "vectors": 3932160,
+        "weighted_squared_error": 2883.549754132301
+      }
+    },
+    {
+      "name": "blk.59.attn_k.weight",
+      "source_bytes": 1146880,
+      "training": {
+        "bits_per_vector": 5,
+        "complete_frame_bytes": 492608,
+        "iterations": 10,
+        "observed_patterns": 6561,
+        "reference_squared_energy": 761.3064052530244,
+        "relative_squared_error": 0.45868153752807433,
+        "vectors": 655360,
+        "weighted_squared_error": 349.1971924914285
+      }
+    },
+    {
+      "name": "blk.59.attn_output.weight",
+      "source_bytes": 6881280,
+      "training": {
+        "bits_per_vector": 5,
+        "complete_frame_bytes": 2950208,
+        "iterations": 10,
+        "observed_patterns": 6561,
+        "reference_squared_energy": 9649.49577940358,
+        "relative_squared_error": 0.45966282178334805,
+        "vectors": 3932160,
+        "weighted_squared_error": 4435.514458747157
+      }
+    },
+    {
+      "name": "blk.59.attn_q.weight",
+      "source_bytes": 13762560,
+      "training": {
+        "bits_per_vector": 5,
+        "complete_frame_bytes": 5899328,
+        "iterations": 10,
+        "observed_patterns": 6561,
+        "reference_squared_energy": 10094.844545642081,
+        "relative_squared_error": 0.4590133527638078,
+        "vectors": 7864320,
+        "weighted_squared_error": 4633.66844052461
+      }
+    },
+    {
+      "name": "blk.59.attn_v.weight",
+      "source_bytes": 1146880,
+      "training": {
+        "bits_per_vector": 5,
+        "complete_frame_bytes": 492608,
+        "iterations": 10,
+        "observed_patterns": 6561,
+        "reference_squared_energy": 3268.7100465875556,
+        "relative_squared_error": 0.45917873854685876,
+        "vectors": 655360,
+        "weighted_squared_error": 1500.9221558675176
+      }
+    },
+    {
+      "name": "blk.59.ffn_down.weight",
+      "source_bytes": 19496960,
+      "training": {
+        "bits_per_vector": 5,
+        "complete_frame_bytes": 8356928,
+        "iterations": 10,
+        "observed_patterns": 6561,
+        "reference_squared_energy": 11002.408299847677,
+        "relative_squared_error": 0.4612026456429764,
+        "vectors": 11141120,
+        "weighted_squared_error": 5074.339816333991
+      }
+    },
+    {
+      "name": "blk.59.ffn_gate.weight",
+      "source_bytes": 19496960,
+      "training": {
+        "bits_per_vector": 5,
+        "complete_frame_bytes": 8356928,
+        "iterations": 10,
+        "observed_patterns": 6561,
+        "reference_squared_energy": 12322.576585419825,
+        "relative_squared_error": 0.4562850172867979,
+        "vectors": 11141120,
+        "weighted_squared_error": 5622.607070296176
+      }
+    },
+    {
+      "name": "blk.59.ffn_up.weight",
+      "source_bytes": 19496960,
+      "training": {
+        "bits_per_vector": 5,
+        "complete_frame_bytes": 8356928,
+        "iterations": 10,
+        "observed_patterns": 6561,
+        "reference_squared_energy": 11266.865700461873,
+        "relative_squared_error": 0.4587781649656251,
+        "vectors": 11141120,
+        "weighted_squared_error": 5168.991970972041
+      }
+    },
+    {
+      "name": "blk.60.attn_gate.weight",
+      "source_bytes": 6881280,
+      "training": {
+        "bits_per_vector": 5,
+        "complete_frame_bytes": 2950208,
+        "iterations": 10,
+        "observed_patterns": 6561,
+        "reference_squared_energy": 6237.717791571646,
+        "relative_squared_error": 0.4603159695728131,
+        "vectors": 3932160,
+        "weighted_squared_error": 2871.321113148889
+      }
+    },
+    {
+      "name": "blk.60.attn_qkv.weight",
+      "source_bytes": 11468800,
+      "training": {
+        "bits_per_vector": 5,
+        "complete_frame_bytes": 4916288,
+        "iterations": 10,
+        "observed_patterns": 6561,
+        "reference_squared_energy": 12754.656435291763,
+        "relative_squared_error": 0.45743966411245535,
+        "vectors": 6553600,
+        "weighted_squared_error": 5834.485755629631
+      }
+    },
+    {
+      "name": "blk.60.ffn_down.weight",
+      "source_bytes": 19496960,
+      "training": {
+        "bits_per_vector": 5,
+        "complete_frame_bytes": 8356928,
+        "iterations": 10,
+        "observed_patterns": 6561,
+        "reference_squared_energy": 11068.634308859873,
+        "relative_squared_error": 0.45941901938168933,
+        "vectors": 11141120,
+        "weighted_squared_error": 5085.141120070925
+      }
+    },
+    {
+      "name": "blk.60.ffn_gate.weight",
+      "source_bytes": 19496960,
+      "training": {
+        "bits_per_vector": 5,
+        "complete_frame_bytes": 8356928,
+        "iterations": 10,
+        "observed_patterns": 6561,
+        "reference_squared_energy": 12161.528500299886,
+        "relative_squared_error": 0.45830393355987376,
+        "vectors": 11141120,
+        "weighted_squared_error": 5573.67634978795
+      }
+    },
+    {
+      "name": "blk.60.ffn_up.weight",
+      "source_bytes": 19496960,
+      "training": {
+        "bits_per_vector": 5,
+        "complete_frame_bytes": 8356928,
+        "iterations": 10,
+        "observed_patterns": 6561,
+        "reference_squared_energy": 11422.782671652749,
+        "relative_squared_error": 0.4589127379389131,
+        "vectors": 11141120,
+        "weighted_squared_error": 5242.060470729335
+      }
+    },
+    {
+      "name": "blk.60.ssm_out.weight",
+      "source_bytes": 6881280,
+      "training": {
+        "bits_per_vector": 5,
+        "complete_frame_bytes": 2950208,
+        "iterations": 10,
+        "observed_patterns": 6561,
+        "reference_squared_energy": 6296.677627107245,
+        "relative_squared_error": 0.4591126729424616,
+        "vectors": 3932160,
+        "weighted_squared_error": 2890.884496038204
+      }
+    },
+    {
+      "name": "blk.61.attn_gate.weight",
+      "source_bytes": 6881280,
+      "training": {
+        "bits_per_vector": 5,
+        "complete_frame_bytes": 2950208,
+        "iterations": 10,
+        "observed_patterns": 6561,
+        "reference_squared_energy": 6600.010924942559,
+        "relative_squared_error": 0.4581201525613158,
+        "vectors": 3932160,
+        "weighted_squared_error": 3023.5980118410357
+      }
+    },
+    {
+      "name": "blk.61.attn_qkv.weight",
+      "source_bytes": 11468800,
+      "training": {
+        "bits_per_vector": 5,
+        "complete_frame_bytes": 4916288,
+        "iterations": 10,
+        "observed_patterns": 6561,
+        "reference_squared_energy": 11339.472125698288,
+        "relative_squared_error": 0.45930581416503424,
+        "vectors": 6553600,
+        "weighted_squared_error": 5208.285476895564
+      }
+    },
+    {
+      "name": "blk.61.ffn_down.weight",
+      "source_bytes": 19496960,
+      "training": {
+        "bits_per_vector": 5,
+        "complete_frame_bytes": 8356928,
+        "iterations": 10,
+        "observed_patterns": 6561,
+        "reference_squared_energy": 11333.16936733091,
+        "relative_squared_error": 0.46024453072120985,
+        "vectors": 11141120,
+        "weighted_squared_error": 5216.029217051205
+      }
+    },
+    {
+      "name": "blk.61.ffn_gate.weight",
+      "source_bytes": 19496960,
+      "training": {
+        "bits_per_vector": 5,
+        "complete_frame_bytes": 8356928,
+        "iterations": 10,
+        "observed_patterns": 6561,
+        "reference_squared_energy": 12344.19173243575,
+        "relative_squared_error": 0.45668109128409595,
+        "vectors": 11141120,
+        "weighted_squared_error": 5637.358951388873
+      }
+    },
+    {
+      "name": "blk.61.ffn_up.weight",
+      "source_bytes": 19496960,
+      "training": {
+        "bits_per_vector": 5,
+        "complete_frame_bytes": 8356928,
+        "iterations": 10,
+        "observed_patterns": 6561,
+        "reference_squared_energy": 11758.52371704427,
+        "relative_squared_error": 0.45752654301408435,
+        "vectors": 11141120,
+        "weighted_squared_error": 5379.8367072083865
+      }
+    },
+    {
+      "name": "blk.61.ssm_out.weight",
+      "source_bytes": 6881280,
+      "training": {
+        "bits_per_vector": 5,
+        "complete_frame_bytes": 2950208,
+        "iterations": 10,
+        "observed_patterns": 6561,
+        "reference_squared_energy": 6508.555002834968,
+        "relative_squared_error": 0.45656282567309914,
+        "vectors": 3932160,
+        "weighted_squared_error": 2971.5642631431188
+      }
+    },
+    {
+      "name": "blk.62.attn_gate.weight",
+      "source_bytes": 6881280,
+      "training": {
+        "bits_per_vector": 5,
+        "complete_frame_bytes": 2950208,
+        "iterations": 10,
+        "observed_patterns": 6561,
+        "reference_squared_energy": 6280.900631698954,
+        "relative_squared_error": 0.4597567977261851,
+        "vectors": 3932160,
+        "weighted_squared_error": 2887.6867612662845
+      }
+    },
+    {
+      "name": "blk.62.attn_qkv.weight",
+      "source_bytes": 11468800,
+      "training": {
+        "bits_per_vector": 5,
+        "complete_frame_bytes": 4916288,
+        "iterations": 10,
+        "observed_patterns": 6561,
+        "reference_squared_energy": 11729.759460763627,
+        "relative_squared_error": 0.4594522297751297,
+        "vectors": 6553600,
+        "weighted_squared_error": 5389.264138973771
+      }
+    },
+    {
+      "name": "blk.62.ffn_down.weight",
+      "source_bytes": 19496960,
+      "training": {
+        "bits_per_vector": 5,
+        "complete_frame_bytes": 8356928,
+        "iterations": 10,
+        "observed_patterns": 6561,
+        "reference_squared_energy": 11123.28104438477,
+        "relative_squared_error": 0.4593599139800463,
+        "vectors": 11141120,
+        "weighted_squared_error": 5109.589423724467
+      }
+    },
+    {
+      "name": "blk.62.ffn_gate.weight",
+      "source_bytes": 19496960,
+      "training": {
+        "bits_per_vector": 5,
+        "complete_frame_bytes": 8356928,
+        "iterations": 10,
+        "observed_patterns": 6561,
+        "reference_squared_energy": 12432.268769822258,
+        "relative_squared_error": 0.4573304838145522,
+        "vectors": 11141120,
+        "weighted_squared_error": 5685.655491415361
+      }
+    },
+    {
+      "name": "blk.62.ffn_up.weight",
+      "source_bytes": 19496960,
+      "training": {
+        "bits_per_vector": 5,
+        "complete_frame_bytes": 8356928,
+        "iterations": 10,
+        "observed_patterns": 6561,
+        "reference_squared_energy": 11884.63554323258,
+        "relative_squared_error": 0.45943388617838343,
+        "vectors": 11141120,
+        "weighted_squared_error": 5460.204293441087
+      }
+    },
+    {
+      "name": "blk.62.ssm_out.weight",
+      "source_bytes": 6881280,
+      "training": {
+        "bits_per_vector": 5,
+        "complete_frame_bytes": 2950208,
+        "iterations": 10,
+        "observed_patterns": 6561,
+        "reference_squared_energy": 6706.35358256576,
+        "relative_squared_error": 0.45742183988771706,
+        "vectors": 3932160,
+        "weighted_squared_error": 3067.632594674813
+      }
+    },
+    {
+      "name": "blk.63.attn_k.weight",
+      "source_bytes": 1146880,
+      "training": {
+        "bits_per_vector": 5,
+        "complete_frame_bytes": 492608,
+        "iterations": 10,
+        "observed_patterns": 6561,
+        "reference_squared_energy": 780.8510900568508,
+        "relative_squared_error": 0.45738205187815867,
+        "vectors": 655360,
+        "weighted_squared_error": 357.1472737814993
+      }
+    },
+    {
+      "name": "blk.63.attn_output.weight",
+      "source_bytes": 6881280,
+      "training": {
+        "bits_per_vector": 5,
+        "complete_frame_bytes": 2950208,
+        "iterations": 10,
+        "observed_patterns": 6561,
+        "reference_squared_energy": 8074.554838623619,
+        "relative_squared_error": 0.4579477284345449,
+        "vectors": 3932160,
+        "weighted_squared_error": 3697.7240464678493
+      }
+    },
+    {
+      "name": "blk.63.attn_q.weight",
+      "source_bytes": 13762560,
+      "training": {
+        "bits_per_vector": 5,
+        "complete_frame_bytes": 5899328,
+        "iterations": 10,
+        "observed_patterns": 6561,
+        "reference_squared_energy": 10185.999184039785,
+        "relative_squared_error": 0.45945980593880215,
+        "vectors": 7864320,
+        "weighted_squared_error": 4680.057208391717
+      }
+    },
+    {
+      "name": "blk.63.attn_v.weight",
+      "source_bytes": 1146880,
+      "training": {
+        "bits_per_vector": 5,
+        "complete_frame_bytes": 492608,
+        "iterations": 10,
+        "observed_patterns": 6561,
+        "reference_squared_energy": 2957.940276023175,
+        "relative_squared_error": 0.4574136344527887,
+        "vectors": 655360,
+        "weighted_squared_error": 1353.0022121500456
+      }
+    },
+    {
+      "name": "blk.63.ffn_down.weight",
+      "source_bytes": 19496960,
+      "training": {
+        "bits_per_vector": 5,
+        "complete_frame_bytes": 8356928,
+        "iterations": 10,
+        "observed_patterns": 6561,
+        "reference_squared_energy": 9764.451209101535,
+        "relative_squared_error": 0.45790754907381753,
+        "vectors": 11141120,
+        "weighted_squared_error": 4471.215921210558
+      }
+    },
+    {
+      "name": "blk.63.ffn_gate.weight",
+      "source_bytes": 19496960,
+      "training": {
+        "bits_per_vector": 5,
+        "complete_frame_bytes": 8356928,
+        "iterations": 10,
+        "observed_patterns": 6561,
+        "reference_squared_energy": 13526.922390966254,
+        "relative_squared_error": 0.45904024916945324,
+        "vectors": 11141120,
+        "weighted_squared_error": 6209.401824845006
+      }
+    },
+    {
+      "name": "blk.63.ffn_up.weight",
+      "source_bytes": 19496960,
+      "training": {
+        "bits_per_vector": 5,
+        "complete_frame_bytes": 8356928,
+        "iterations": 10,
+        "observed_patterns": 6561,
+        "reference_squared_energy": 12559.829116419656,
+        "relative_squared_error": 0.45643366101070365,
+        "vectors": 11141120,
+        "weighted_squared_error": 5732.728785276255
+      }
+    }
+  ]
+}

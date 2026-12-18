@@ -1,8 +1,10 @@
 # Spark low-bit research tools
 
-This is the first implementation milestone for Bonsai 2.5 research. Full Bonsai
-2.5 inference, a useful model below 3,000,000,000 bytes, a hierarchical production
-cache and native MTP verification are **not yet implemented or demonstrated**.
+Original Bonsai 2.5 now executes end to end using native Rust and PTX. Learned
+vector archives fit below 3,000,000,000 bytes, but every measured lossy candidate
+still fails the quality bar. A useful sub-3 GB model, 40–45 accepted tok/s,
+hierarchical 262K context and native MTP remain unachieved. See
+[NATIVE.md](NATIVE.md) for implementation details, commands and measured results.
 Existing inference commands remain available; `cargo run` defaults to `spark`.
 
 Build the independent native research binary:
@@ -25,9 +27,10 @@ target/release/spark-research audit MODEL.gguf --scan > distributions.json
 The scan reports signed trit counts, adjacent correlations, empirical marginal
 and first-order conditional entropy, scale-bit statistics, and complete SQ0_8
 container cost. Entropy is a source statistic, **not a proof** of the best possible
-lossless compressor. Conditional modeling, longer correlations and tensor/layer
-structure may offer other reductions. Scales, header, directory and padding all
-count against the byte budget.
+lossless compressor. The completed lossless experiment failed the size target
+and is retained only as a validated reference; further simple lossless repacking
+is not planned. Scales, header, directory and padding all count against the byte
+budget.
 
 Convert all PTQ1 matrices losslessly while preserving raw FP32 tensors and the
 complete original tokenizer/architecture metadata:
@@ -57,8 +60,10 @@ this experimental container.
 byte budget using a Pareto frontier. Candidates carry distortion, sensitivity
 and a lossless flag; protected tensors require lossless choices. Fixed model
 metadata overhead is explicit. The state cap fails rather than silently changing
-an exact search into a heuristic. Calibration, candidate training and layer
-reconstruction are not implemented.
+an exact search into a heuristic. Native codebook training, activation capture,
+per-projection affine reconstruction and measured sensitivity allocation now
+exist. Full nonlinear
+layer reconstruction remains to be implemented.
 
 `quant::validation::LogitComparison` accumulates baseline/candidate perplexity,
 KL divergence and top-token agreement without retaining all positions. To
@@ -70,7 +75,8 @@ target/release/spark-research compare-logits reference.jsonl candidate.jsonl
 
 Each line is `{"position":0,"target":42,"logits":[0.1,0.2,...]}` with the complete
 vocabulary. Both files must have identical, increasing position IDs and targets.
-No real Bonsai logit baseline has been produced yet. These metrics do not replace
+Real matched CPU/hybrid Bonsai traces and lossy comparisons are in
+`results/bonsai25-native/`. These metrics do not replace
 coding, reasoning, instruction-following or long-context retrieval evaluations.
 
 Run validation:

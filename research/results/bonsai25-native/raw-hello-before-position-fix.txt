@@ -1,0 +1,5 @@
+threads: 4
+Helloxml
+#
+# Copyright (c
+[90m[prefill: 1 tokens, 0.08 tok/s | generation: 8 tokens, 0.18 tok/s][0m

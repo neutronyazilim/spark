@@ -1,0 +1,9 @@
+   Compiling spark v0.1.0 (/mnt/data/spark)
+    Finished `release` profile [optimized] target(s) in 0.99s
+     Running tests/cuda_ternary.rs (target/release/build/spark/0d38e997199cf4e4/out/cuda_ternary-0d38e997199cf4e4)
+
+running 1 test
+test cuda_q1_q2_and_ptq1_match_scalar_multiblock_reference ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.26s
+

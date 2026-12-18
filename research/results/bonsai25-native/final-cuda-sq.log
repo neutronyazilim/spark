@@ -1,0 +1,14 @@
+   Compiling spark v0.1.0 (/mnt/data/spark)
+    Finished `release` profile [optimized] target(s) in 0.43s
+     Running tests/cuda_sq0_8.rs (target/release/build/spark/ab0f7c08c0cc7f6b/out/cuda_sq0_8-ab0f7c08c0cc7f6b)
+
+running 1 test
+validated codec 0, 5x1408, 416 stored bytes
+validated codec 1, 5x1408, 1312 stored bytes
+validated codec 2, 5x1408, 1856 stored bytes
+validated codec 3, 5x1408, 1312 stored bytes
+validated codec 4, 4x4096, 3968 stored bytes
+test resident_sq0_8_all_codecs_and_real_weights_match_cpu ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.18s
+

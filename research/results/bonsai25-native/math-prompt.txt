@@ -1,0 +1,6 @@
+<|im_start|>user
+What is 2 + 2? Reply with one number.<|im_end|>
+<|im_start|>assistant
+<think>
+</think>
+

@@ -1,0 +1,22 @@
+[spark] native projection offload: 32 layers and output head resident, 2938880000 weight bytes; remaining tensors execute on CPU
+accepted 1 tokens
+accepted 2 tokens
+accepted 3 tokens
+accepted 4 tokens
+accepted 5 tokens
+accepted 6 tokens
+accepted 7 tokens
+accepted 8 tokens
+accepted 9 tokens
+accepted 10 tokens
+accepted 11 tokens
+accepted 12 tokens
+accepted 13 tokens
+accepted 14 tokens
+accepted 15 tokens
+accepted 16 tokens
+accepted 17 tokens
+```python
+def add(a, b):
+    return a + b
+```

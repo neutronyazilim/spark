@@ -1,0 +1,44 @@
+{
+  "backend": "hybrid",
+  "latencies_seconds": [
+    2.679416779,
+    0.576079243,
+    0.511579753,
+    0.518828395,
+    0.530524556,
+    0.521582159,
+    0.532366765,
+    0.517017411,
+    0.516071904,
+    0.536989761,
+    0.517874427,
+    0.514772802
+  ],
+  "quality": {
+    "candidate_mean_nll": 10.274774362866586,
+    "candidate_perplexity": 28991.975473470695,
+    "mean_kl_reference_to_candidate": 0.0,
+    "positions": 12,
+    "reference_mean_nll": 10.274774362866586,
+    "reference_perplexity": 28991.975473470695,
+    "top_token_agreement": 1.0
+  },
+  "scope": "teacher-forced native-model trace, not accepted generation throughput; self-comparison KL is zero by construction",
+  "teacher_forced_seconds": 8.473103955000001,
+  "teacher_forced_tokens_per_second": 1.4162460491138869,
+  "tokens": [
+    248045,
+    846,
+    198,
+    44240,
+    23066,
+    13,
+    248046,
+    198,
+    248045,
+    74455,
+    198,
+    248068,
+    198
+  ]
+}

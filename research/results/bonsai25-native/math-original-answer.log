@@ -1,0 +1,3 @@
+[spark] native projection offload: 30 layers and output head resident, 2773729280 weight bytes; remaining tensors execute on CPU
+accepted 1 tokens
+4

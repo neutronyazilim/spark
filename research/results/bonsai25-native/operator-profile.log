@@ -1,0 +1,31 @@
+[spark] native projection offload: 64 layers and output head resident, 2604998656 weight bytes; remaining tensors execute on CPU
+position 0: 2.544s
+position 1: 0.286s
+position 2: 0.257s
+position 3: 0.265s
+position 4: 0.254s
+position 5: 0.251s
+position 6: 0.240s
+position 7: 0.250s
+
+==============================================================================
+ Spark Micro-Profiler (8 tokens, 4316.84 ms total, 539.61 ms/tok)
+------------------------------------------------------------------------------
+ Metric / Operation             Total Time        Per Token     Percentage
+------------------------------------------------------------------------------
+ RMSNorm                        357.877 ms         44.73 ms           8.3 %
+ QKV Projections (GEMV)        1970.065 ms        246.26 ms          45.6 %
+ RoPE & Attention               647.887 ms         80.99 ms          15.0 %
+ Attn Output Proj (GEMV)        173.978 ms         21.75 ms           4.0 %
+ FFN Gate/Up (GEMV)             710.717 ms         88.84 ms          16.5 %
+ SwiGLU Activation                0.000 ms           0.0 µs           0.0 %
+ FFN Down (GEMV)                351.415 ms         43.93 ms           8.1 %
+ Output Proj (GEMV)             104.905 ms         13.11 ms           2.4 %
+ Thread Barrier / Sync            0.000 ms           0.0 µs           0.0 %
+ Sampling / Argmax                0.000 ms           0.0 µs           0.0 %
+ Detokenize & I/O                 0.000 ms           0.0 µs           0.0 %
+ Resident CUDA Forward            0.000 ms           0.0 µs           0.0 %
+------------------------------------------------------------------------------
+ Total Measured                4316.845 ms        539.61 ms         100.0 %
+==============================================================================
+

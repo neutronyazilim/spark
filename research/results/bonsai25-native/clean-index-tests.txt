@@ -1,0 +1,154 @@
+   Compiling spark v0.1.0 (/tmp/spark-index-vq)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 8.82s
+     Running unittests src/lib.rs (target/debug/build/spark/8a668fa4f9284002/out/spark-8a668fa4f9284002)
+
+running 68 tests
+test cli::chat::tests::repetition_guard_detects_constant_and_cycle_loops ... ok
+test cli::serve::tests::compacts_and_prioritizes_tool_schemas ... ok
+test cli::serve::tests::parses_qwen_tool_calls ... ok
+test backend::cuda::reference::budget_tests::requested_vram_headroom_stays_in_authorized_range ... ok
+test kernel::q1_0::tests::avx2_matches_scalar ... ok
+test cli::serve::tests::renders_chatml_and_tools ... ok
+test kernel::q1_0::tests::decodes_bipolar_bits ... ok
+test kernel::q4_0::tests::unpacks_low_and_high_nibbles_in_ggml_order ... ok
+test kernel::q8_0::tests::parses_standard_34_byte_block_without_alignment_assumptions ... ok
+test kernel::ternary::tests::ptq1_0_block_unpack_matches_specification ... ok
+test kernel::ternary::tests::ternary_encoding_matches_expected_values ... ok
+test kernel::tests::q4_dispatch_matches_scalar_reference ... ok
+test kernel::tests::q8_dispatch_matches_scalar_reference ... ok
+test kernel::tests::q4_explicit_simd_kernels_match_scalar_reference ... ok
+test cli::serve::tests::disabled_thinking_closes_block_before_generation ... ok
+test cli::serve::tests::constant_time_key_comparison_checks_length_and_content ... ok
+test kernel::tests::q8_explicit_simd_kernels_match_scalar_reference ... ok
+test kernel::f16::tests::converts_normals_subnormals_and_special_values ... ok
+test kernel::tests::rejects_invalid_shapes_without_writing_output ... ok
+test loader::gguf::tests::rejects_overlap_duplicate_names_and_out_of_bounds_payloads ... ok
+test loader::gguf::tests::tensor_sizes_are_checked_and_unknown_encodings_are_not_guessed ... ok
+test memory::budget::tests::full_fp32_context_is_rejected_instead_of_overcommitting_16_gib ... ok
+test memory::arena::tests::allocations_are_aligned_and_resettable ... ok
+test kernel::f16::tests::f32_encoder_round_trips_representable_values ... ok
+test memory::arena::tests::capacity_is_enforced ... ok
+test model::hadamard::tests::recurrent_grouping_preserves_each_value ... ok
+test cli::serve::tests::separates_reasoning_from_answer ... ok
+test model::kv_cache::tests::qwen35_maps_attention_and_recurrent_layers_separately ... ok
+test model::kv_cache::tests::stores_and_reads_only_the_requested_position ... ok
+test model::online_attention::tests::empty_masked_and_extreme_partitions ... ok
+test loader::gguf::tests::hostile_counts_rank_and_nested_metadata_fail_without_large_allocations ... ok
+test model::ops::tests::rmsnorm_scales_by_root_mean_square ... ok
+test model::ops::tests::rope_uses_neox_half_rotation ... ok
+test model::ops::tests::swiglu_handles_large_magnitudes ... ok
+test model::ops::tests::swiglu_is_elementwise ... ok
+test model::ops::tests::hadamard_1024_is_unitary_and_invertible ... ok
+test model::ops::tests::softmax_sums_to_one ... ok
+test model::weights::native_tests::fp32_projection_matches_dense_math_and_checks_shapes ... ok
+test profile::tests::disabled_profiler_does_not_start_timers ... ok
+test profile::tests::total_duration_sums_all_fields ... ok
+test quant::analysis::tests::known_entropy_and_malformed_scales ... ok
+test quant::budget::tests::protects_sensitive_tensors_and_accounts_for_metadata ... ok
+test model::kv_cache::tests::positions_and_layers_do_not_overwrite_each_other ... ok
+test loader::gguf::tests::parses_v3_header_metadata_and_tensor ... ok
+test profile::tests::enabled_profiler_accumulates_elapsed_time ... ok
+test quant::sq0_8::tests::rejects_every_truncation_and_corrupted_header_or_tile ... ok
+test quant::validation::tests::directional_kl_and_invalid_inputs ... ok
+test quant::budget::tests::matches_exhaustive_enumeration ... ok
+test quant::reconstruction::tests::affine_fit_recovers_measured_operator_on_unseen_samples ... ok
+test sampler::tests::greedy_selects_largest_logit ... ok
+test sampler::tests::repetition_penalty_handles_positive_and_negative_logits ... ok
+test kernel::pool::tests::static_workers_match_scalar_gemv ... ok
+test sampler::tests::top_k_keeps_highest_candidates ... ok
+test kernel::pool::tests::fused_qkv_matches_separate_gemv ... ok
+test tokenizer::bpe::tests::byte_level_mapping_round_trips_utf8_bytes ... ok
+test model::weights::native_tests::fp32_simd_projection_agrees_with_independent_scalar_reference ... ok
+test quant::validation::tests::shifted_logits_and_known_uniform_distribution ... ok
+test tokenizer::bpe::tests::merge_rank_prefers_earlier_rule ... ok
+test tokenizer::bpe::tests::qwen_im_end_id_is_always_a_stop_token ... ok
+test tokenizer::bpe::tests::special_chat_tokens_are_kept_as_single_tokens ... ok
+test quant::sq0_8::tests::real_weights_match_direct_compressed_reference ... ok
+test kernel::pool::tests::fused_ffn_matches_separate_gemv_and_swiglu ... ok
+test quant::sq0_8::tests::every_codec_and_cross_row_tile_matches_ptq_reference ... ok
+test tokenizer::bpe::tests::old_qwen_stop_id_does_not_override_a_different_model_vocabulary ... ok
+test kernel::pool::recurrent_dispatch_tests::recurrent_dispatch_matches_scalar_for_short_and_release_head_widths ... ok
+test model::hadamard::tests::signed_transform_matches_dense_orthogonal_matrix ... ok
+test model::online_attention::tests::full_262k_context_survives_partition_and_merge ... ok
+test quant::vector::tests::trained_real_weights_match_reported_distortion_and_serialized_size ... ok
+
+test result: ok. 68 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.52s
+
+     Running unittests src/main.rs (target/debug/build/spark/130bbb207dacebf4/out/spark-130bbb207dacebf4)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/bin/spark-eval.rs (target/debug/build/spark/bb6ec15d9cc11475/out/spark_eval-bb6ec15d9cc11475)
+
+running 1 test
+test tests::eos_and_cached_single_sample_cannot_be_reported_as_generation_throughput ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/bin/spark-research.rs (target/debug/build/spark/9c409e276f2356a8/out/spark_research-9c409e276f2356a8)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/bin/spark-vq.rs (target/debug/build/spark/555da78afdecbdc9/out/spark_vq-555da78afdecbdc9)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/bonsai_tokenizer.rs (target/debug/build/spark/0a219ab80fb4447d/out/bonsai_tokenizer-0a219ab80fb4447d)
+
+running 1 test
+test native_qwen35_matches_independent_official_tokenizer_golden ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/cuda_sq0_8.rs (target/debug/build/spark/ca4a99a8aee7f8c5/out/cuda_sq0_8-ca4a99a8aee7f8c5)
+
+running 1 test
+test resident_sq0_8_all_codecs_and_real_weights_match_cpu ... ignored, requires an accessible NVIDIA SM 8.6+ GPU; run with --ignored --nocapture
+
+test result: ok. 0 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/cuda_ternary.rs (target/debug/build/spark/fde301a895fdc5dc/out/cuda_ternary-fde301a895fdc5dc)
+
+running 1 test
+test cuda_q1_q2_and_ptq1_match_scalar_multiblock_reference ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+     Running tests/cuda_vector.rs (target/debug/build/spark/bf5bc41a75cc3a0f/out/cuda_vector-bf5bc41a75cc3a0f)
+
+running 1 test
+test learned_vector_fused_gpu_matches_scalar_for_all_index_widths ... ignored, requires an accessible SM 8.6 CUDA GPU
+
+test result: ok. 0 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/prism_format.rs (target/debug/build/spark/4e5b2f4795542728/out/prism_format-4e5b2f4795542728)
+
+running 1 test
+test released_ptq1_matches_released_pq2_for_every_column ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/research_cli.rs (target/debug/build/spark/14f8896668048de9/out/research_cli-14f8896668048de9)
+
+running 2 tests
+test complete_container_budget_and_roundtrip_with_corruption ... ok
+test vector_model_archive_rewrite_and_malformed_files_are_checked ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.14s
+
+     Running tests/session_positions.rs (target/debug/build/spark/44ef631d15c4b035/out/session_positions-44ef631d15c4b035)
+
+running 1 test
+test decode_and_next_turn_match_teacher_forced_cache_at_every_position ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running benches/gemv.rs (target/debug/build/spark/d5053eae77527d00/out/gemv-d5053eae77527d00)
+q8_0: 615.859726ms total, 6.158598ms/iteration
+q4_0: 505.321931ms total, 5.05322ms/iteration

@@ -1,0 +1,48 @@
+{
+  "accepted_tokens_per_second": null,
+  "backend": "hybrid",
+  "generation_seconds": 2.370430624,
+  "note": "historical raw timings and token IDs retained; derived throughput corrected to exclude EOS. Rate is null with fewer than two emitted tokens. First sample uses prefill logits; these are short smoke tests, not sustained performance benchmarks.",
+  "output_tokens": [
+    19,
+    248046
+  ],
+  "prefill_seconds": 73.599076569,
+  "prompt": "<|im_start|>user\nWhat is 2 + 2? Reply with one number.<|im_end|>\n<|im_start|>assistant\n<think>\n</think>\n\n",
+  "prompt_tokens": [
+    248045,
+    846,
+    198,
+    3710,
+    369,
+    220,
+    17,
+    478,
+    220,
+    17,
+    30,
+    17308,
+    440,
+    799,
+    1324,
+    13,
+    248046,
+    198,
+    248045,
+    74455,
+    198,
+    248068,
+    198,
+    248069,
+    271
+  ],
+  "sample_latencies_seconds": [
+    0.000522242,
+    2.367645689
+  ],
+  "stopped_on_eos": true,
+  "text": "4",
+  "sampled_token_count": 2,
+  "emitted_token_count": 1,
+  "overall_output_tokens_per_second_including_prefill": 0.013163176081417864
+}

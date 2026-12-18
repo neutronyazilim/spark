@@ -1,5 +1,11 @@
 # Repository and release audit — 2026-12-18
 
+This audit records the initial checkpoint. Subsequent implementation resolved
+FP32 recurrent projection, release-specific transforms, tokenizer parity fixtures
+and original-model end-to-end inference. Current lossy results and remaining
+limitations are documented in [NATIVE.md](NATIVE.md). The historical findings
+below are retained for provenance.
+
 ## Existing Spark paths
 
 The checkout began with substantial uncommitted work: Qwen35 resident CUDA,

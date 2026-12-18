@@ -1,0 +1,4 @@
+[spark] original PTQ baseline: 32 layers and output head resident, 2938880000 weight bytes; remaining tensors execute on CPU
+threads: 4
+Say hello.The user is asking me to say hello. This is a
+[90m[prefill: 13 tokens, 0.19 tok/s | generation: 12 tokens, 0.26 tok/s][0m
