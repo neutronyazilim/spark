@@ -30,12 +30,13 @@ impl BlockQ2_0 {
     }
 }
 
-/// Official Prism ML / BitNet PTQ1_0 format: 128 weights per 28-byte block (1.75 bpw)
+/// PrismML PTQ1_0 (GGUF type 143): 128 weights per 28-byte block.
+/// Bytes encode rescaled base-3 fractions, in 16-, 8-, and 2-lane planes.
 #[repr(C, packed)]
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct BlockPTQ1_0 {
-    pub qs: [u8; 24], // 120 trits packed into 24 bytes (5 trits per byte in base-3)
-    pub qh: [u8; 2],  // 8 trits packed into 2 bytes (4 trits per byte, 2 bits each)
+    pub qs: [u8; 24], // 16 x 5 trits, then 8 x 5 trits
+    pub qh: [u8; 2],  // 2 x 4 trits, also rescaled base-3
     pub d: u16,       // FP16 group scale
 }
 
@@ -46,9 +47,9 @@ const fn make_trit_lut() -> [[f32; 5]; 256] {
         let mut v = i as u8;
         let mut j = 0;
         while j < 5 {
-            let d = (v % 3) as i32 - 1;
+            let d = (u16::from_le_bytes([v, 0]) * 3 / 256) as i32 - 1;
             lut[i][j] = d as f32;
-            v /= 3;
+            v = v.wrapping_mul(3);
             j += 1;
         }
         i += 1;
@@ -68,23 +69,22 @@ impl BlockPTQ1_0 {
 
     #[inline(always)]
     pub fn weight(self, index: usize) -> f32 {
-        let s = self.scale();
-        if index < 120 {
-            let byte_idx = index / 5;
-            let trit_idx = index % 5;
-            let byte_val = self.qs[byte_idx];
-            TRIT_LUT[byte_val as usize][trit_idx] * s
+        self.trit(index) as f32 * self.scale()
+    }
+
+    /// Unscaled signed value in logical column order.
+    pub fn trit(&self, index: usize) -> i8 {
+        assert!(index < 128);
+        let (byte, digit) = if index < 80 {
+            (self.qs[index % 16], index / 16)
+        } else if index < 120 {
+            let local = index - 80;
+            (self.qs[16 + local % 8], local / 8)
         } else {
-            let sub = index - 120;
-            let qh_byte = self.qh[sub / 4];
-            let code = (qh_byte >> ((sub % 4) * 2)) & 3;
-            let val = match code {
-                1 => 1.0,
-                2 => -1.0,
-                _ => 0.0,
-            };
-            val * s
-        }
+            let local = index - 120;
+            (self.qh[local % 2], local / 2)
+        };
+        TRIT_LUT[byte as usize][digit] as i8
     }
 }
 
@@ -104,28 +104,19 @@ pub fn gemv_ptq1_0(
                 let s = block.scale();
                 let mut sum = 0.0f32;
 
-                // 24 bytes x 5 trits = 120 trits via precomputed LUT (zero division!)
+                // Decode directly into the dot product; never expand a matrix.
                 for byte_idx in 0..24 {
                     let trits = &TRIT_LUT[block.qs[byte_idx] as usize];
-                    let base_act = byte_idx * 5;
-                    sum += trits[0] * act[base_act]
-                        + trits[1] * act[base_act + 1]
-                        + trits[2] * act[base_act + 2]
-                        + trits[3] * act[base_act + 3]
-                        + trits[4] * act[base_act + 4];
+                    let (base, stride) = if byte_idx < 16 { (byte_idx, 16) }
+                        else { (80 + byte_idx - 16, 8) };
+                    for digit in 0..5 {
+                        sum += trits[digit] * act[base + digit * stride];
+                    }
                 }
 
-                // Last 8 trits (2 bytes x 4 trits)
                 for (qh_idx, &qh_byte) in block.qh.iter().enumerate() {
-                    let base_act = 120 + qh_idx * 4;
                     for t in 0..4 {
-                        let code = (qh_byte >> (t * 2)) & 3;
-                        let sign = match code {
-                            1 => 1.0,
-                            2 => -1.0,
-                            _ => 0.0,
-                        };
-                        sum += sign * act[base_act + t];
+                        sum += TRIT_LUT[qh_byte as usize][t] * act[120 + qh_idx + t * 2];
                     }
                 }
 
@@ -303,13 +294,13 @@ mod tests {
     #[test]
     fn ptq1_0_block_unpack_matches_specification() {
         let blk = BlockPTQ1_0 {
-            qs: [23; 24], // 23 in base 3: 2 + 1*3 + 2*9 -> [-1, 0, 1, -1, -1]
-            qh: [0b1001_1001; 2],
+            qs: [23; 24],
+            qh: [0; 2],
             d: 0x3c00, // 1.0f
         };
         assert!((blk.scale() - 1.0).abs() < 1e-4);
-        assert_eq!(blk.weight(0), 1.0);
-        assert_eq!(blk.weight(1), 0.0);
-        assert_eq!(blk.weight(2), 1.0);
+        assert_eq!(blk.weight(0), -1.0);
+        assert_eq!(blk.weight(32), 1.0);
+        assert_eq!(blk.weight(120), -1.0);
     }
 }

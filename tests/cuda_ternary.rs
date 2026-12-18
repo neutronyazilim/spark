@@ -119,8 +119,8 @@ fn cuda_q1_q2_and_ptq1_match_scalar_multiblock_reference() {
         for block in 0..ptq_blocks {
             let base = (row * ptq_blocks + block) * 28;
             for byte in 0..24 {
-                // Valid packed base-3 values are 0..242.
-                ptq_weights[base + byte] = ((row * 47 + block * 29 + byte * 11) % 243) as u8;
+                // Rescaled base-3 bytes use the full u8 range.
+                ptq_weights[base + byte] = ((row * 47 + block * 29 + byte * 11) % 256) as u8;
             }
             for byte in 0..2 {
                 let mut packed = 0u8;
@@ -146,24 +146,21 @@ fn cuda_q1_q2_and_ptq1_match_scalar_multiblock_reference() {
                 ptq_weights[base + 27],
             ]));
             let mut block_sum = 0.0f32;
-            for byte in 0..24 {
-                let mut packed = ptq_weights[base + byte];
-                for trit in 0..5 {
-                    let sign = (packed % 3) as i32 - 1;
-                    packed /= 3;
-                    block_sum += sign as f32 * ptq_input[block * 128 + byte * 5 + trit];
+            // Reference uses fraction-to-base-3 conversion and logical planes.
+            for byte in 0..26 {
+                let digits = if byte < 24 { 5 } else { 4 };
+                let denominator = 3u32.pow(digits);
+                let mut integer = ptq_weights[base + byte] as u32 * denominator / 256;
+                let mut decoded = vec![0.0f32; digits as usize];
+                for value in decoded.iter_mut().rev() {
+                    *value = (integer % 3) as f32 - 1.0;
+                    integer /= 3;
                 }
-            }
-            for byte in 0..2 {
-                let packed = ptq_weights[base + 24 + byte];
-                for trit in 0..4 {
-                    let code = (packed >> (trit * 2)) & 3;
-                    let sign = match code {
-                        1 => 1.0,
-                        2 => -1.0,
-                        _ => 0.0,
-                    };
-                    block_sum += sign * ptq_input[block * 128 + 120 + byte * 4 + trit];
+                let (first, stride) = if byte < 16 { (byte, 16) }
+                    else if byte < 24 { (80 + byte - 16, 8) }
+                    else { (120 + byte - 24, 2) };
+                for (digit, sign) in decoded.into_iter().enumerate() {
+                    block_sum += sign * ptq_input[block * 128 + first + digit * stride];
                 }
             }
             ptq_expected[row] += block_sum * scale;

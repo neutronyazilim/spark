@@ -2018,65 +2018,46 @@ $L_loop_ternary:
     ld.global.u16 %h_scale, [%addr];
     cvt.f32.f16 %scale, %h_scale;
 
-    // Lanes 0..23 each decode one base-3 byte (five trits = 120).
-    // Lanes 24..25 each decode one packed 2-bit tail byte (four trits = 8).
+    // PTQ1_0: rescaled base-3 fractions, with 16/8/2-lane planes.
+    // Lanes 0..15 cover columns [0,80), 16..23 [80,120), 24..25 [120,128).
     mov.f32 %block_sum, 0.0;
-    setp.lt.u32 %p_base3, %lane, 24;
-    @%p_base3 bra $L_ptq_base3;
-    setp.lt.u32 %p_qh, %lane, 26;
-    @%p_qh bra $L_ptq_qh;
-    bra $L_ptq_accumulate;
-
-$L_ptq_base3:
+    setp.lt.u32 %p_base3, %lane, 26;
+    @!%p_base3 bra $L_ptq_accumulate;
     cvt.u64.u32 %addr, %lane;
     add.u64 %addr, %block_offset, %addr;
     ld.global.u8 %raw_byte, [%addr];
-    mul.lo.u32 %act_idx, %lane, 5;
+    mov.u32 %t0, 16; // activation stride
+    mov.u32 %t1, 5;  // digit count
+    mov.u32 %act_idx, %lane;
+    setp.lt.u32 %p_base3, %lane, 16;
+    @%p_base3 bra $L_ptq_setup;
+    mov.u32 %t0, 8;
+    add.u32 %act_idx, %lane, 64;
+    setp.lt.u32 %p_base3, %lane, 24;
+    @%p_base3 bra $L_ptq_setup;
+    mov.u32 %t0, 2;
+    mov.u32 %t1, 4;
+    add.u32 %act_idx, %lane, 96;
+$L_ptq_setup:
     mul.wide.u32 %act_addr, %b, 512;
     add.u64 %act_addr, %in_ptr, %act_addr;
     mul.wide.u32 %addr, %act_idx, 4;
     add.u64 %act_addr, %act_addr, %addr;
+    shl.b32 %t0, %t0, 2;
+    cvt.u64.u32 %out_offset, %t0;
     mov.u32 %j, 0;
 $L_ptq_base3_loop:
-    rem.u32 %code, %raw_byte, 3;
-    div.u32 %raw_byte, %raw_byte, 3;
+    mul.lo.u32 %raw_byte, %raw_byte, 3;
+    shr.u32 %code, %raw_byte, 8;
+    and.b32 %raw_byte, %raw_byte, 255;
     sub.s32 %sign_i, %code, 1;
     cvt.rn.f32.s32 %sign_f, %sign_i;
     ld.global.f32 %act, [%act_addr];
     fma.rn.f32 %block_sum, %sign_f, %act, %block_sum;
-    add.u64 %act_addr, %act_addr, 4;
+    add.u64 %act_addr, %act_addr, %out_offset;
     add.u32 %j, %j, 1;
-    setp.lt.u32 %p_loop, %j, 5;
+    setp.lt.u32 %p_loop, %j, %t1;
     @%p_loop bra $L_ptq_base3_loop;
-    bra $L_ptq_accumulate;
-
-$L_ptq_qh:
-    sub.u32 %qh_lane, %lane, 24;
-    cvt.u64.u32 %addr, %qh_lane;
-    add.u64 %addr, %block_offset, %addr;
-    add.u64 %addr, %addr, 24;
-    ld.global.u8 %raw_byte, [%addr];
-    shl.b32 %act_idx, %qh_lane, 2;
-    add.u32 %act_idx, %act_idx, 120;
-    mul.wide.u32 %act_addr, %b, 512;
-    add.u64 %act_addr, %in_ptr, %act_addr;
-    mul.wide.u32 %addr, %act_idx, 4;
-    add.u64 %act_addr, %act_addr, %addr;
-    mov.u32 %j, 0;
-$L_ptq_qh_loop:
-    and.b32 %code, %raw_byte, 3;
-    shr.u32 %raw_byte, %raw_byte, 2;
-    and.b32 %is_pos, %code, 1;
-    shr.u32 %is_neg, %code, 1;
-    and.b32 %is_neg, %is_neg, 1;
-    sub.s32 %sign_i, %is_pos, %is_neg;
-    cvt.rn.f32.s32 %sign_f, %sign_i;
-    ld.global.f32 %act, [%act_addr];
-    fma.rn.f32 %block_sum, %sign_f, %act, %block_sum;
-    add.u64 %act_addr, %act_addr, 4;
-    add.u32 %j, %j, 1;
-    setp.lt.u32 %p_loop, %j, 4;
-    @%p_loop bra $L_ptq_qh_loop;
 
 $L_ptq_accumulate:
     fma.rn.f32 %sum, %block_sum, %scale, %sum;
