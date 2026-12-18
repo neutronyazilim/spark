@@ -125,7 +125,7 @@ impl<'a> InferenceSession<'a> {
             if gpu_layers != Some(0) {
                 if let Some(device)=CudaDevice::init(){
                     match crate::backend::cuda::reference::ReferenceEngine::upload(Arc::new(device),&weights,gpu_layers,vector_quant.as_ref()){
-                        Ok(engine)=>{eprintln!("[spark] native projection offload: {} layers and output head resident, {} weight bytes; remaining tensors execute on CPU",engine.resident_layers,engine.resident_bytes);reference_cuda=Some(engine);},
+                        Ok(engine)=>{eprintln!("[spark] native projection offload: {}/{} layers, output head {}, {} weight bytes, {} free VRAM bytes; remaining tensors execute on CPU",engine.resident_layers,weights.qwen35_layers.len(),engine.resident_head,engine.resident_bytes,engine.post_upload_free_bytes);reference_cuda=Some(engine);},
                         Err(error)=>eprintln!("[spark] PTQ reference GPU initialization failed ({error}); using CPU"),
                     }
                 }

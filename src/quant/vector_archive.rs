@@ -5,7 +5,7 @@ use crate::loader::gguf::GgufModel;
 use memmap2::Mmap;
 use serde::{Deserialize, Serialize};
 use std::{
-    collections::HashMap,
+    collections::{HashMap, HashSet},
     fs::{self, File, OpenOptions},
     io::{Seek, Write},
     path::Path,
@@ -263,7 +263,9 @@ impl Archive {
         }
         Ok(Self { mmap, frames })
     }
-    pub(crate) fn tensor_payload(&self, index: usize) -> (&[u8], bool) {
+    /// Borrow the serialized tensor payload; the flag identifies learned frames.
+    /// Raw payloads retain the source tensor's original storage type.
+    pub fn tensor_payload(&self, index: usize) -> (&[u8], bool) {
         let directory = word(&self.mmap, 24).unwrap();
         let base = directory + index * 32;
         let at = word(&self.mmap, base + 8).unwrap();
@@ -291,9 +293,59 @@ pub fn rewrite<B: AsRef<[u8]>>(
     output: &Path,
     budget: u64,
 ) -> Result<u64, Box<dyn std::error::Error>> {
+    rewrite_selected(
+        source,
+        header,
+        archive,
+        replacements,
+        &HashSet::new(),
+        output,
+        budget,
+    )
+}
+
+/// Restore selected projections byte-for-byte from the original model. This
+/// architecture ablation spends the complete-file budget on exact tensors.
+pub fn restore_original(
+    source: &GgufModel<'_>,
+    header: &[u8],
+    archive: &Archive,
+    restored: &HashSet<String>,
+    output: &Path,
+    budget: u64,
+) -> Result<u64, Box<dyn std::error::Error>> {
+    rewrite_selected::<Vec<u8>>(
+        source,
+        header,
+        archive,
+        &HashMap::new(),
+        restored,
+        output,
+        budget,
+    )
+}
+
+fn rewrite_selected<B: AsRef<[u8]>>(
+    source: &GgufModel<'_>,
+    header: &[u8],
+    archive: &Archive,
+    replacements: &HashMap<String, B>,
+    restored: &HashSet<String>,
+    output: &Path,
+    budget: u64,
+) -> Result<u64, Box<dyn std::error::Error>> {
     super::validate_model_budget(budget)?;
     if output.exists() {
         return Err("output already exists".into());
+    }
+    let mut originals = HashMap::new();
+    for name in restored {
+        if archive.frame_bytes(name).is_none() || replacements.contains_key(name) {
+            return Err("restore requires an encoded tensor without another replacement".into());
+        }
+        let tensor = source.tensor(name).ok_or("restore source tensor missing")?;
+        let bytes = source.tensor_bytes(tensor, usize::try_from(tensor.storage_bytes()?)?)?;
+        originals.insert(name.as_str(), bytes);
     }
     for (name, bytes) in replacements {
         if archive.frame_bytes(name).is_none() {
@@ -308,13 +360,24 @@ pub fn rewrite<B: AsRef<[u8]>>(
     if header.len() != source.tensor_data_offset() {
         return Err("metadata header size mismatch".into());
     }
+    let payload = |i: usize| {
+        let t = &source.tensors()[i];
+        let (old, encoded) = archive.tensor_payload(i);
+        if let Some(bytes) = originals.get(t.name) {
+            (*bytes, false)
+        } else {
+            (
+                replacements.get(t.name).map(AsRef::as_ref).unwrap_or(old),
+                encoded,
+            )
+        }
+    };
     let directory = 64 + header.len() as u64;
     let start = align(directory + source.tensors().len() as u64 * 32, 256)?;
     let mut total = start;
     let mut entries = Vec::new();
-    for (i, t) in source.tensors().iter().enumerate() {
-        let (old, encoded) = archive.tensor_payload(i);
-        let bytes = replacements.get(t.name).map(AsRef::as_ref).unwrap_or(old);
+    for i in 0..source.tensors().len() {
+        let (bytes, encoded) = payload(i);
         total = align(total, 256)?;
         entries.push((total, bytes.len() as u64, encoded));
         total = total
@@ -343,10 +406,9 @@ pub fn rewrite<B: AsRef<[u8]>>(
             }
         }
         let mut cursor = directory + entries.len() as u64 * 32;
-        for (i, (t, &(at, n, _))) in source.tensors().iter().zip(&entries).enumerate() {
+        for (i, &(at, n, _)) in entries.iter().enumerate() {
             zeros(&mut out, at - cursor)?;
-            let (old, _) = archive.tensor_payload(i);
-            out.write_all(replacements.get(t.name).map(AsRef::as_ref).unwrap_or(old))?;
+            out.write_all(payload(i).0)?;
             cursor = at + n;
         }
         out.sync_all()?;

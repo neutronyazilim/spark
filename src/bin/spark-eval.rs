@@ -65,8 +65,13 @@ fn run() -> Result<(), Box<dyn std::error::Error>> {
         if backend == "cpu" { Some(0) } else { None },
         Some(eval_context),
     )?;
-    let residency=session.transformer.reference_cuda.as_ref().map(|e|json!({"resident_layers":e.resident_layers,"resident_projection_weight_bytes":e.resident_bytes,"total_layers":session.transformer.config.layers,"reserved_vram_headroom_bytes":e.reserved_headroom_bytes,"available_projection_weight_budget_bytes":e.available_weight_budget_bytes}));
-    let execution = if session.transformer.reference_cuda.is_some() {
+    let residency=session.transformer.reference_cuda.as_ref().map(|e|json!({"resident_layers":e.resident_layers,"resident_projection_weight_bytes":e.resident_bytes,"resident_weight_arena_bytes":e.arena_bytes,"total_layers":session.transformer.config.layers,"reserved_vram_headroom_bytes":e.reserved_headroom_bytes,"available_projection_weight_budget_bytes":e.available_weight_budget_bytes,"output_head_resident":e.resident_head,"memory_limited":e.memory_limited,"post_upload_free_vram_bytes":e.post_upload_free_bytes}));
+    let execution = if session
+        .transformer
+        .reference_cuda
+        .as_ref()
+        .is_some_and(|e| e.resident_bytes > 0)
+    {
         "native_cuda_with_cpu_auxiliary_ops"
     } else if session.transformer.cuda.is_some() || session.transformer.qwen35_cuda.is_some() {
         "native_cuda"

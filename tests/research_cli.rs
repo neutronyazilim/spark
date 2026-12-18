@@ -227,6 +227,49 @@ fn vector_model_archive_rewrite_and_malformed_files_are_checked() {
     for (i, &expected) in a.iter().enumerate() {
         assert!((b[i] - expected.mul_add(1.25, 0.1)).abs() < 1e-6);
     }
+    let restored = dir.join("restored.svq");
+    let names = std::collections::HashSet::from(["sample.weight".to_owned()]);
+    assert!(vector_archive::restore_original(
+        &model,
+        &bytes[..model.tensor_data_offset()],
+        &archive,
+        &names,
+        &restored,
+        1
+    )
+    .is_err());
+    assert!(!restored.exists());
+    let len = vector_archive::restore_original(
+        &model,
+        &bytes[..model.tensor_data_offset()],
+        &archive,
+        &names,
+        &restored,
+        3_300_000_000,
+    )
+    .unwrap();
+    assert_eq!(len, fs::metadata(&restored).unwrap().len());
+    let exact = Archive::load(&restored, &model).unwrap();
+    assert!(exact.frame_bytes("sample.weight").is_none());
+    for (i, t) in model.tensors().iter().enumerate() {
+        let (payload, encoded) = exact.tensor_payload(i);
+        assert!(!encoded);
+        assert_eq!(
+            payload,
+            model
+                .tensor_bytes(t, t.storage_bytes().unwrap() as usize)
+                .unwrap()
+        );
+    }
+    assert!(vector_archive::restore_original(
+        &model,
+        &bytes[..model.tensor_data_offset()],
+        &archive,
+        &names,
+        &restored,
+        3_300_000_000
+    )
+    .is_err());
     let good = fs::read(&revised).unwrap();
     let bad = dir.join("bad.svq");
     for at in [0, 8, 12, 16, 24, 32, 40, 48] {

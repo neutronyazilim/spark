@@ -4,16 +4,40 @@
 use super::CudaDevice;
 use crate::model::weights::{ModelWeights, QuantizedMatrix, Qwen35AttentionWeights};
 use std::{collections::HashMap, sync::Arc};
+enum UploadError {
+    Capacity,
+    Driver(String),
+}
+impl UploadError {
+    fn message(self) -> String {
+        match self {
+            Self::Capacity => "GPU allocation capacity exhausted".into(),
+            Self::Driver(s) => s,
+        }
+    }
+}
 struct Buffer {
     device: Arc<CudaDevice>,
     ptr: usize,
 }
 impl Buffer {
     fn new(device: &Arc<CudaDevice>, size: usize) -> Result<Self, String> {
-        Ok(Self {
-            ptr: device.alloc(size)?,
-            device: Arc::clone(device),
-        })
+        Self::try_new(device, size).map_err(UploadError::message)
+    }
+    fn try_new(device: &Arc<CudaDevice>, size: usize) -> Result<Self, UploadError> {
+        let mut ptr = 0;
+        // SAFETY: the driver writes a live device pointer in the current context.
+        let status = unsafe { (device.driver.cu_mem_alloc)(&mut ptr, size) };
+        match status {
+            0 => Ok(Self {
+                ptr,
+                device: Arc::clone(device),
+            }),
+            2 => Err(UploadError::Capacity),
+            _ => Err(UploadError::Driver(format!(
+                "cuMemAlloc failed with error code {status}"
+            ))),
+        }
     }
 }
 impl Drop for Buffer {
@@ -24,6 +48,14 @@ impl Drop for Buffer {
 }
 // This research backend keeps a separate bounded execution reserve. The
 // serialized model allowance (up to 3.3 GB) is independent of this headroom.
+fn reserve_slot(cursor: usize, bytes: usize) -> Result<(usize, usize), String> {
+    let at = cursor
+        .checked_add(255)
+        .ok_or("weight arena alignment overflow")?
+        & !255;
+    let end = at.checked_add(bytes).ok_or("weight arena size overflow")?;
+    Ok((at, end))
+}
 fn reserve_bytes(value: Option<&str>) -> usize {
     value
         .and_then(|v| v.parse::<usize>().ok())
@@ -34,14 +66,19 @@ fn reserve_bytes(value: Option<&str>) -> usize {
 pub struct ReferenceEngine {
     _single_thread: std::marker::PhantomData<std::rc::Rc<()>>,
     device: Arc<CudaDevice>,
-    matrices: HashMap<usize, (Buffer, bool)>,
+    matrices: HashMap<usize, (usize, bool)>,
+    weight_arena: Option<Buffer>,
     vector_kernel: Option<super::vector::VectorKernel>,
     input: Buffer,
     output: Buffer,
     pub resident_bytes: usize,
+    pub arena_bytes: usize,
     pub resident_layers: usize,
     pub reserved_headroom_bytes: usize,
     pub available_weight_budget_bytes: usize,
+    pub resident_head: bool,
+    pub memory_limited: bool,
+    pub post_upload_free_bytes: usize,
 }
 impl ReferenceEngine {
     pub fn upload(
@@ -93,18 +130,32 @@ impl ReferenceEngine {
             _single_thread: std::marker::PhantomData,
             device,
             matrices,
+            weight_arena: None,
             vector_kernel,
             input,
             output,
             resident_bytes: 0,
+            arena_bytes: 0,
             resident_layers: 0,
             reserved_headroom_bytes: reserve,
             available_weight_budget_bytes: budget,
+            resident_head: false,
+            memory_limited: false,
+            post_upload_free_bytes: free,
         };
         if requested == Some(0) {
             return Ok(engine);
         }
-        engine.add(&weights.output, budget, archive)?;
+        // One aligned allocation avoids per-matrix allocation granularity and
+        // fragmentation consuming the reserve despite a fitting payload sum.
+        let mut plan = Vec::new();
+        let (at, mut end) = reserve_slot(0, Self::payload(&weights.output, archive).0.len())?;
+        if end > budget {
+            engine.memory_limited = true;
+            return Ok(engine);
+        }
+        plan.push((&weights.output, at));
+        let mut boundaries = vec![(plan.len(), end)];
         for layer in weights
             .qwen35_layers
             .iter()
@@ -119,19 +170,72 @@ impl ReferenceEngine {
                     set.extend([qkv, z, output])
                 }
             }
-            let cost = set
-                .iter()
-                .map(|m| Self::payload(m, archive).0.len())
-                .sum::<usize>();
-            if cost > budget.saturating_sub(engine.resident_bytes) {
+            let old_len = plan.len();
+            let old_end = end;
+            for matrix in set {
+                let (at, next) = reserve_slot(end, Self::payload(matrix, archive).0.len())?;
+                plan.push((matrix, at));
+                end = next;
+            }
+            if end > budget {
+                plan.truncate(old_len);
+                end = old_end;
+                engine.memory_limited = true;
                 break;
             }
-            for matrix in set {
-                engine.add(matrix, budget, archive)?;
-            }
-            engine.resident_layers += 1;
+            boundaries.push((plan.len(), end));
         }
-        Ok(engine)
+        loop {
+            let allocated = if end <= engine.free_bytes()?.saturating_sub(reserve) {
+                match Buffer::try_new(&engine.device, end) {
+                    Ok(buffer) => Some(buffer),
+                    Err(UploadError::Capacity) => None,
+                    Err(error) => return Err(error.message()),
+                }
+            } else {
+                None
+            };
+            if let Some(buffer) = allocated {
+                if engine.free_bytes()? >= reserve {
+                    for &(matrix, offset) in &plan {
+                        let (raw, is_vector) = Self::payload(matrix, archive);
+                        let ptr = buffer.ptr + offset;
+                        engine.device.copy_to_device(ptr, raw)?;
+                        engine
+                            .matrices
+                            .insert(matrix.raw_bytes().as_ptr() as usize, (ptr, is_vector));
+                        engine.resident_bytes += raw.len();
+                    }
+                    engine.resident_head = true;
+                    engine.resident_layers = boundaries.len() - 1;
+                    engine.arena_bytes = end;
+                    engine.weight_arena = Some(buffer);
+                    engine.post_upload_free_bytes = engine.free_bytes()?;
+                    return Ok(engine);
+                }
+                drop(buffer);
+            }
+            // A changed memory budget or allocation failure backs off a whole
+            // layer and retries; no partially uploaded layer can escape.
+            engine.memory_limited = true;
+            boundaries.pop();
+            let Some(&(count, bytes)) = boundaries.last() else {
+                engine.post_upload_free_bytes = engine.free_bytes()?;
+                return Ok(engine);
+            };
+            plan.truncate(count);
+            end = bytes;
+        }
+    }
+    fn free_bytes(&self) -> Result<usize, String> {
+        let mut free = 0;
+        let mut total = 0;
+        // SAFETY: both output values are live and the CUDA context is current.
+        let status = unsafe { (self.device.driver.cu_mem_get_info)(&mut free, &mut total) };
+        if status != 0 {
+            return Err(format!("cuMemGetInfo: {status}"));
+        }
+        Ok(free)
     }
     fn payload<'a>(
         matrix: &'a QuantizedMatrix<'_>,
@@ -143,26 +247,6 @@ impl ReferenceEngine {
             }
         }
         (matrix.raw_bytes(), false)
-    }
-    fn add(
-        &mut self,
-        matrix: &QuantizedMatrix<'_>,
-        budget: usize,
-        archive: Option<&crate::quant::vector_archive::Archive>,
-    ) -> Result<(), String> {
-        if !matches!(matrix, QuantizedMatrix::PTQ1(_)) {
-            return Err("baseline offload requires PTQ1 matrices".into());
-        }
-        let (raw, is_vector) = Self::payload(matrix, archive);
-        if raw.len() > budget.saturating_sub(self.resident_bytes) {
-            return Ok(());
-        }
-        let buffer = Buffer::new(&self.device, raw.len())?;
-        self.device.copy_to_device(buffer.ptr, raw)?;
-        self.matrices
-            .insert(matrix.raw_bytes().as_ptr() as usize, (buffer, is_vector));
-        self.resident_bytes += raw.len();
-        Ok(())
     }
     pub fn gemv(
         &self,
@@ -201,7 +285,7 @@ impl ReferenceEngine {
                     .as_ref()
                     .ok_or("missing vector kernel")?
                     .launch(
-                        buffer.ptr,
+                        *buffer,
                         self.input.ptr,
                         self.output.ptr,
                         matrix.cols(),
@@ -209,7 +293,7 @@ impl ReferenceEngine {
                     )?;
             } else {
                 self.device.launch_gemv_ternary(
-                    buffer.ptr,
+                    *buffer,
                     self.input.ptr,
                     self.output.ptr,
                     matrix.cols(),
@@ -229,7 +313,18 @@ impl ReferenceEngine {
 
 #[cfg(test)]
 mod budget_tests {
-    use super::reserve_bytes;
+    use super::{reserve_bytes, reserve_slot};
+    #[test]
+    fn arena_accounts_for_alignment_between_mixed_payloads_and_overflow() {
+        let (a, end) = reserve_slot(0, 28).unwrap();
+        assert_eq!((a, end), (0, 28));
+        let (b, end) = reserve_slot(end, 1088).unwrap();
+        assert_eq!((b, end), (256, 1344));
+        let (c, end) = reserve_slot(end, 4096).unwrap();
+        assert_eq!((c, end), (1536, 5632));
+        assert!(reserve_slot(usize::MAX, 1).is_err());
+        assert!(reserve_slot(256, usize::MAX).is_err());
+    }
     #[test]
     fn research_vram_headroom_remains_separate_from_model_budget() {
         assert_eq!(reserve_bytes(None), 268_435_456);
