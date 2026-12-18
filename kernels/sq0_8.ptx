@@ -1,0 +1,149 @@
+.version 7.1
+.target sm_86
+.address_size 64
+
+// Correctness-first direct SQ0_8 GEMV. A warp owns a row. Tile descriptors,
+// FP16 scales and encoded trits are read in place; no expanded matrix exists.
+// Sparse rank currently scans preceding mask bytes and needs optimization.
+.visible .entry sq0_8_gemv(
+    .param .u64 frame_ptr,
+    .param .u64 input_ptr,
+    .param .u64 output_ptr,
+    .param .u32 rows,
+    .param .u32 cols
+)
+{
+    .reg .pred %bad, %done, %test;
+    .reg .b16 %half;
+    .reg .b32 %r<32>;
+    .reg .b64 %p<16>;
+    .reg .f32 %f<8>;
+    ld.param.u64 %p0, [frame_ptr];
+    ld.param.u64 %p1, [input_ptr];
+    ld.param.u64 %p2, [output_ptr];
+    ld.param.u32 %r0, [rows];
+    ld.param.u32 %r1, [cols];
+    mov.u32 %r2, %tid.x;
+    and.b32 %r3, %r2, 31;
+    shr.u32 %r4, %r2, 5;
+    mov.u32 %r5, %ctaid.x;
+    mad.lo.u32 %r4, %r5, 4, %r4;
+    setp.ge.u32 %bad, %r4, %r0;
+    @%bad ret;
+    mov.f32 %f0, 0f00000000;
+    mov.u32 %r6, %r3;
+$column:
+    setp.ge.u32 %done, %r6, %r1;
+    @%done bra $reduce;
+    mul.wide.u32 %p3, %r4, %r1;
+    cvt.u64.u32 %p4, %r6;
+    add.u64 %p3, %p3, %p4;
+    shr.u64 %p4, %p3, 12;
+    shl.b64 %p4, %p4, 3;
+    add.u64 %p4, %p0, %p4;
+    ld.global.u64 %p5, [%p4+64];
+    add.u64 %p5, %p0, %p5;
+    cvt.u32.u64 %r7, %p3;
+    and.b32 %r7, %r7, 4095;
+    ld.global.u8 %r8, [%p5];
+    setp.eq.u32 %test, %r8, 0;
+    @%test bra $next;
+    ld.global.u16 %r9, [%p5+2];
+    shl.b32 %r9, %r9, 1;
+    cvt.u64.u32 %p6, %r9;
+    add.u64 %p6, %p5, %p6;
+    add.u64 %p6, %p6, 16;
+    setp.eq.u32 %test, %r8, 2;
+    @%test bra $dense;
+    shr.u32 %r10, %r7, 3;
+    and.b32 %r11, %r7, 7;
+    cvt.u64.u32 %p7, %r10;
+    add.u64 %p7, %p6, %p7;
+    ld.global.u8 %r12, [%p7];
+    setp.eq.u32 %test, %r8, 1;
+    @%test bra $bit;
+    // Sparse occupancy bit and prefix popcount select one sign bit.
+    shr.u32 %r13, %r12, %r11;
+    and.b32 %r13, %r13, 1;
+    setp.eq.u32 %test, %r13, 0;
+    @%test bra $next;
+    mov.u32 %r14, 1;
+    shl.b32 %r14, %r14, %r11;
+    sub.u32 %r14, %r14, 1;
+    and.b32 %r14, %r14, %r12;
+    popc.b32 %r15, %r14;
+    mov.u32 %r16, 0;
+$rank:
+    setp.ge.u32 %test, %r16, %r10;
+    @%test bra $sign;
+    cvt.u64.u32 %p7, %r16;
+    add.u64 %p7, %p6, %p7;
+    ld.global.u8 %r17, [%p7];
+    popc.b32 %r17, %r17;
+    add.u32 %r15, %r15, %r17;
+    add.u32 %r16, %r16, 1;
+    bra $rank;
+$sign:
+    ld.global.u32 %r18, [%p5+4];
+    shr.u32 %r18, %r18, 3;
+    cvt.u64.u32 %p7, %r18;
+    add.u64 %p6, %p6, %p7;
+    shr.u32 %r10, %r15, 3;
+    and.b32 %r11, %r15, 7;
+    cvt.u64.u32 %p7, %r10;
+    add.u64 %p7, %p6, %p7;
+    ld.global.u8 %r12, [%p7];
+$bit:
+    shr.u32 %r12, %r12, %r11;
+    and.b32 %r12, %r12, 1;
+    shl.b32 %r12, %r12, 1;
+    sub.s32 %r12, %r12, 1;
+    bra $accumulate;
+$dense:
+    div.u32 %r10, %r7, 5;
+    rem.u32 %r11, %r7, 5;
+    cvt.u64.u32 %p7, %r10;
+    add.u64 %p7, %p6, %p7;
+    ld.global.u8 %r12, [%p7];
+$digit:
+    setp.eq.u32 %test, %r11, 0;
+    @%test bra $trit;
+    div.u32 %r12, %r12, 3;
+    sub.u32 %r11, %r11, 1;
+    bra $digit;
+$trit:
+    rem.u32 %r12, %r12, 3;
+    sub.s32 %r12, %r12, 1;
+$accumulate:
+    shr.u32 %r19, %r7, 7;
+    mul.wide.u32 %p8, %r19, 2;
+    add.u64 %p8, %p5, %p8;
+    ld.global.u16 %half, [%p8+16];
+    cvt.f32.f16 %f1, %half;
+    cvt.rn.f32.s32 %f2, %r12;
+    mul.f32 %f1, %f1, %f2;
+    mul.wide.u32 %p9, %r6, 4;
+    add.u64 %p9, %p1, %p9;
+    ld.global.f32 %f3, [%p9];
+    fma.rn.f32 %f0, %f1, %f3, %f0;
+$next:
+    add.u32 %r6, %r6, 32;
+    bra $column;
+$reduce:
+    shfl.sync.down.b32 %f4, %f0, 16, 31, 0xffffffff;
+    add.f32 %f0, %f0, %f4;
+    shfl.sync.down.b32 %f4, %f0, 8, 31, 0xffffffff;
+    add.f32 %f0, %f0, %f4;
+    shfl.sync.down.b32 %f4, %f0, 4, 31, 0xffffffff;
+    add.f32 %f0, %f0, %f4;
+    shfl.sync.down.b32 %f4, %f0, 2, 31, 0xffffffff;
+    add.f32 %f0, %f0, %f4;
+    shfl.sync.down.b32 %f4, %f0, 1, 31, 0xffffffff;
+    add.f32 %f0, %f0, %f4;
+    setp.ne.u32 %test, %r3, 0;
+    @%test ret;
+    mul.wide.u32 %p10, %r4, 4;
+    add.u64 %p10, %p2, %p10;
+    st.global.f32 [%p10], %f0;
+    ret;
+}

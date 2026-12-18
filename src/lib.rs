@@ -5,5 +5,6 @@ pub mod loader;
 pub mod memory;
 pub mod model;
 pub mod profile;
+pub mod quant;
 pub mod sampler;
 pub mod tokenizer;

@@ -103,7 +103,7 @@ impl<'a> MetadataValue<'a> {
             return None;
         }
         let length = usize::try_from(u64::from_le_bytes(raw[..8].try_into().ok()?)).ok()?;
-        std::str::from_utf8(raw.get(8..8 + length)?).ok()
+        std::str::from_utf8(raw.get(8..8usize.checked_add(length)?)?).ok()
     }
 
     pub fn array_strings(&self) -> Option<Vec<&'a str>> {
@@ -170,6 +170,33 @@ pub struct TensorInfo<'a> {
     pub offset: u64,
 }
 
+impl TensorInfo<'_> {
+    pub fn elements(&self) -> Result<u64, GgufError> {
+        if self.dimensions.is_empty() || self.dimensions.contains(&0) {
+            return Err(GgufError::InvalidFormat(format!("tensor {} has empty dimensions", self.name)));
+        }
+        self.dimensions.iter().try_fold(1u64, |n, &d| n.checked_mul(d)
+            .ok_or_else(|| GgufError::InvalidFormat(format!("tensor {} size overflow", self.name))))
+    }
+
+    /// Serialized payload, excluding inter-tensor padding. Unknown formats
+    /// fail explicitly: similarly numbered GGML types are not interchangeable.
+    pub fn storage_bytes(&self) -> Result<u64, GgufError> {
+        let (block, bytes) = match self.ggml_type {
+            0 => (1, 4), 1 | 30 => (1, 2),
+            2 => (32, 18), 8 => (32, 34),
+            41 => (128, 18), 142 => (128, 34), 143 => (128, 28),
+            other => return Err(GgufError::InvalidFormat(format!(
+                "tensor {}: storage size for ggml_type {other} is not implemented", self.name))),
+        };
+        let n = self.elements()?;
+        if !self.dimensions[0].is_multiple_of(block) {
+            return Err(GgufError::InvalidFormat(format!("tensor {} has a partial quantization block", self.name)));
+        }
+        (n / block).checked_mul(bytes).ok_or_else(|| GgufError::InvalidFormat("tensor size overflow".into()))
+    }
+}
+
 #[derive(Debug)]
 pub struct GgufModel<'a> {
     bytes: &'a [u8],
@@ -197,6 +224,12 @@ impl<'a> GgufModel<'a> {
         let tensor_count = checked_count(reader.u64()?, "tensor count")?;
         let metadata_count = checked_count(reader.u64()?, "metadata count")?;
 
+        // Even empty entries need bytes. Reject hostile counts before reserving
+        // memory, including on metadata-only range downloads.
+        if metadata_count > bytes.len() / 12 || tensor_count > bytes.len() / 24 {
+            return Err(GgufError::InvalidFormat("entry counts exceed file size".into()));
+        }
+
         let mut metadata = Vec::with_capacity(metadata_count);
         let mut alignment = DEFAULT_ALIGNMENT;
         for _ in 0..metadata_count {
@@ -221,6 +254,9 @@ impl<'a> GgufModel<'a> {
         for _ in 0..tensor_count {
             let name = reader.string()?;
             let dimensions_count = checked_count(reader.u32()? as u64, "dimension count")?;
+            if !(1..=4).contains(&dimensions_count) {
+                return Err(GgufError::InvalidFormat("tensor rank must be between 1 and 4".into()));
+            }
             let mut dimensions = Vec::with_capacity(dimensions_count);
             for _ in 0..dimensions_count {
                 dimensions.push(reader.u64()?);
@@ -267,6 +303,40 @@ impl<'a> GgufModel<'a> {
 
     pub fn tensor_data_offset(&self) -> usize {
         self.tensor_data_offset
+    }
+
+    /// Validate against the complete object's length, which may differ from
+    /// the mapped header length for a bounded remote metadata audit.
+    pub fn validate_tensor_layout(&self, file_size: u64) -> Result<u64, GgufError> {
+        let alignment = self.metadata_value("general.alignment")
+            .and_then(|v| v.as_u64()).unwrap_or(DEFAULT_ALIGNMENT);
+        if !alignment.is_power_of_two() {
+            return Err(GgufError::InvalidFormat("invalid tensor alignment".into()));
+        }
+        let mut ranges = Vec::new();
+        let mut names = std::collections::HashSet::new();
+        let mut payload = 0u64;
+        for tensor in &self.tensors {
+            if !names.insert(tensor.name) || !tensor.offset.is_multiple_of(alignment) {
+                return Err(GgufError::InvalidFormat(format!("duplicate or unaligned tensor {}", tensor.name)));
+            }
+            let size = tensor.storage_bytes()?;
+            let start = (self.tensor_data_offset as u64).checked_add(tensor.offset)
+                .ok_or_else(|| GgufError::InvalidFormat("tensor offset overflow".into()))?;
+            let end = start.checked_add(size)
+                .ok_or_else(|| GgufError::InvalidFormat("tensor range overflow".into()))?;
+            if end > file_size {
+                return Err(GgufError::InvalidFormat(format!("tensor {} extends past object size", tensor.name)));
+            }
+            payload = payload.checked_add(size)
+                .ok_or_else(|| GgufError::InvalidFormat("total payload overflow".into()))?;
+            ranges.push((start, end));
+        }
+        ranges.sort_unstable();
+        if ranges.windows(2).any(|pair| pair[0].1 > pair[1].0) {
+            return Err(GgufError::InvalidFormat("overlapping tensor ranges".into()));
+        }
+        Ok(payload)
     }
 
     /// Returns a borrowed tensor byte range from the original mmap.
@@ -349,6 +419,13 @@ impl<'a> Reader<'a> {
     }
 
     fn skip_value(&mut self, type_code: u32) -> Result<(), GgufError> {
+        self.skip_value_at_depth(type_code, 0)
+    }
+
+    fn skip_value_at_depth(&mut self, type_code: u32, depth: usize) -> Result<(), GgufError> {
+        if depth > 16 {
+            return Err(GgufError::InvalidFormat("metadata array nesting too deep".into()));
+        }
         match type_code {
             0 | 1 | 7 => self.take(1).map(|_| ()),
             2 | 3 => self.take(2).map(|_| ()),
@@ -357,8 +434,11 @@ impl<'a> Reader<'a> {
             9 => {
                 let element_type = self.u32()?;
                 let count = checked_count(self.u64()?, "array length")?;
+                if count > self.bytes.len().saturating_sub(self.position) {
+                    return Err(GgufError::InvalidFormat("array count exceeds remaining bytes".into()));
+                }
                 for _ in 0..count {
-                    self.skip_value(element_type)?;
+                    self.skip_value_at_depth(element_type, depth + 1)?;
                 }
                 Ok(())
             }
@@ -385,7 +465,7 @@ fn align_up(value: u64, alignment: u64) -> Option<u64> {
 
 #[cfg(test)]
 mod tests {
-    use super::GgufModel;
+    use super::{GgufModel, TensorInfo};
 
     fn push_u32(bytes: &mut Vec<u8>, value: u32) {
         bytes.extend_from_slice(&value.to_le_bytes());
@@ -424,5 +504,54 @@ mod tests {
         assert_eq!(model.tensors()[0].name, "token_embd.weight");
         assert_eq!(model.tensors()[0].dimensions, [2, 3]);
         assert_eq!(model.tensor_data_offset(), 128);
+    }
+
+    #[test]
+    fn hostile_counts_rank_and_nested_metadata_fail_without_large_allocations() {
+        let mut header = Vec::new();
+        push_u32(&mut header, 0x4655_4747); push_u32(&mut header, 3);
+        push_u64(&mut header, u64::MAX); push_u64(&mut header, 0);
+        assert!(GgufModel::parse(&header).is_err());
+        header[8..16].copy_from_slice(&1u64.to_le_bytes());
+        push_string(&mut header, "x"); push_u32(&mut header, u32::MAX);
+        header.resize(128, 0);
+        assert!(GgufModel::parse(&header).is_err());
+
+        let mut header = Vec::new();
+        push_u32(&mut header, 0x4655_4747); push_u32(&mut header, 3);
+        push_u64(&mut header, 0); push_u64(&mut header, 1);
+        push_string(&mut header, "nested"); push_u32(&mut header, 9);
+        for _ in 0..20 { push_u32(&mut header, 9); push_u64(&mut header, 1); }
+        push_u32(&mut header, 0); push_u64(&mut header, 1); header.push(0);
+        assert!(GgufModel::parse(&header).is_err());
+    }
+
+    #[test]
+    fn tensor_sizes_are_checked_and_unknown_encodings_are_not_guessed() {
+        let mut t = TensorInfo { name: "w", dimensions: vec![128, 3], ggml_type: 143, offset: 0 };
+        assert_eq!(t.storage_bytes().unwrap(), 84);
+        t.dimensions[0] = 127; assert!(t.storage_bytes().is_err());
+        t.dimensions = vec![u64::MAX, 2]; assert!(t.storage_bytes().is_err());
+        t.dimensions = vec![128]; t.ggml_type = 999; assert!(t.storage_bytes().is_err());
+        t.dimensions = vec![0]; assert!(t.elements().is_err());
+    }
+
+    #[test]
+    fn rejects_overlap_duplicate_names_and_out_of_bounds_payloads() {
+        for (second_name, second_offset, object_len, valid) in [
+            ("b", 0, 256, false), ("a", 32, 256, false),
+            ("b", 32, 159, false), ("b", 32, 256, true),
+        ] {
+            let mut bytes = Vec::new();
+            push_u32(&mut bytes, 0x4655_4747); push_u32(&mut bytes, 3);
+            push_u64(&mut bytes, 2); push_u64(&mut bytes, 0);
+            for (name, offset) in [("a", 0), (second_name, second_offset)] {
+                push_string(&mut bytes, name); push_u32(&mut bytes, 1);
+                push_u64(&mut bytes, 8); push_u32(&mut bytes, 0); push_u64(&mut bytes, offset);
+            }
+            bytes.resize(256, 0);
+            let model = GgufModel::parse(&bytes).unwrap();
+            assert_eq!(model.validate_tensor_layout(object_len).is_ok(), valid);
+        }
     }
 }

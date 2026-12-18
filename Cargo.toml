@@ -2,6 +2,7 @@
 name = "spark"
 version = "0.1.0"
 edition = "2021"
+default-run = "spark"
 license = "MIT"
 
 [dependencies]
