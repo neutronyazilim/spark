@@ -29,7 +29,7 @@ out.mkdir(exist_ok=True)
 (out / 'source.json').write_text(json.dumps({{'git_revision': {subprocess.check_output(['git','rev-parse','HEAD'],text=True).strip()!r}, 'archive_sha256': {sha!r}}}))
 subprocess.run([sys.executable, '-u', str(root / 'tools/kaggle_train.py')], check=True)
 '''
-notebook = {'nbformat': 4, 'nbformat_minor': 5, 'metadata': {'kernelspec': {'display_name': 'Python 3', 'language': 'python', 'name': 'python3'}}, 'cells': [{'cell_type': 'markdown', 'metadata': {}, 'source': ['# Spark native T4 compression training\n', 'Learned vector codebooks, measured affine projection reconstruction and sensitivity-aware mixed precision. All model math runs in native Rust/PTX. Full nonlinear layer reconstruction remains future work. Serialized ceiling: 3,300,000,000 bytes. Device 0 only.']}, {'cell_type': 'code', 'metadata': {}, 'execution_count': None, 'outputs': [], 'source': code.splitlines(keepends=True)}]}
+notebook = {'nbformat': 4, 'nbformat_minor': 5, 'metadata': {'kernelspec': {'display_name': 'Python 3', 'language': 'python', 'name': 'python3'}}, 'cells': [{'cell_type': 'markdown', 'id': 'spark-description', 'metadata': {}, 'source': ['# Spark native T4 compression training\n', 'Learned vector codebooks, measured affine projection reconstruction and sensitivity-aware mixed precision. All model math runs in native Rust/PTX. Full nonlinear layer reconstruction remains future work. Serialized ceiling: 3,300,000,000 bytes. Device 0 only.']}, {'cell_type': 'code', 'id': 'spark-training', 'metadata': {}, 'execution_count': None, 'outputs': [], 'source': code.splitlines(keepends=True)}]}
 a.output.mkdir(parents=True, exist_ok=True)
 (a.output / 'spark-training.ipynb').write_text(json.dumps(notebook))
 meta = json.loads(a.metadata.read_text())
