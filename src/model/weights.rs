@@ -145,6 +145,7 @@ impl TernaryMatrix<'_> {
 
 #[derive(Debug, Clone, Copy)]
 pub struct PTQ1Matrix<'a> {
+    pub encoded: bool,
     pub name: &'a str,
     pub rotation: Option<super::hadamard::Rotation<'a>>,
     pub bytes: &'a [u8],
@@ -154,6 +155,10 @@ pub struct PTQ1Matrix<'a> {
 
 impl PTQ1Matrix<'_> {
     pub fn blocks(&self) -> &[crate::kernel::ternary::BlockPTQ1_0] {
+        assert!(
+            !self.encoded,
+            "encoded projections must use native vector execution"
+        );
         let count = (self.rows * self.cols) / 128;
         unsafe { std::slice::from_raw_parts(self.bytes.as_ptr().cast(), count) }
     }
@@ -176,6 +181,18 @@ impl PTQ1Matrix<'_> {
         } else {
             input
         };
+        if self.encoded {
+            if output.len() < self.rows {
+                return Err(GemvError::OutputLength {
+                    expected: self.rows,
+                    actual: output.len(),
+                });
+            }
+            crate::quant::vector::Frame::validated(self.bytes)
+                .gemv(input, &mut output[..self.rows])
+                .expect("validated standalone projection dimensions");
+            return Ok(());
+        }
         let rows = self.rows.min(output.len());
         crate::kernel::ternary::gemv_ptq1_0(
             self.blocks(),
@@ -210,6 +227,18 @@ impl PTQ1Matrix<'_> {
         } else {
             input
         };
+        if self.encoded {
+            if output.len() < self.rows {
+                return Err(GemvError::OutputLength {
+                    expected: self.rows,
+                    actual: output.len(),
+                });
+            }
+            crate::quant::vector::Frame::validated(self.bytes)
+                .gemv(input, &mut output[..self.rows])
+                .expect("validated standalone projection dimensions");
+            return Ok(());
+        }
         let rows = self.rows.min(output.len());
         pool.gemv_ptq1_0(
             self.blocks(),
@@ -898,8 +927,14 @@ fn matrix<'a>(
                     "PTQ columns must be divisible by 128".into(),
                 ));
             }
-            let bytes = model.tensor_bytes(tensor, rows * (cols / 128) * 28)?;
+            let frame = model.vector_frame(tensor.name);
+            let bytes = if let Some(frame) = frame {
+                frame
+            } else {
+                model.tensor_bytes(tensor, rows * (cols / 128) * 28)?
+            };
             Ok(QuantizedMatrix::PTQ1(PTQ1Matrix {
+                encoded: frame.is_some(),
                 name: tensor.name,
                 bytes,
                 rows,

@@ -1,0 +1,37 @@
+{
+  "backend": "hybrid",
+  "compressed_archive": "research/work/kaggle/model-v2/spark-results/best-retained.svq",
+  "execution": "native_cuda_with_cpu_auxiliary_ops",
+  "latencies_seconds": [
+    2.213932281,
+    0.316342753
+  ],
+  "quality": {
+    "candidate_mean_nll": 8.912908562379911,
+    "candidate_perplexity": 7427.232280907977,
+    "mean_kl_reference_to_candidate": 0.0,
+    "positions": 2,
+    "reference_mean_nll": 8.912908562379911,
+    "reference_perplexity": 7427.232280907977,
+    "top_token_agreement": 1.0
+  },
+  "residency": {
+    "available_projection_weight_budget_bytes": 2845114368,
+    "memory_limited": true,
+    "output_head_resident": true,
+    "post_upload_free_vram_bytes": 320143360,
+    "reserved_vram_headroom_bytes": 268435456,
+    "resident_layers": 63,
+    "resident_projection_weight_bytes": 2791737024,
+    "resident_weight_arena_bytes": 2791806720,
+    "total_layers": 64
+  },
+  "scope": "teacher-forced native-model trace, not accepted generation throughput; self-comparison KL is zero by construction",
+  "teacher_forced_seconds": 2.5302750339999998,
+  "teacher_forced_tokens_per_second": 0.7904279072928639,
+  "tokens": [
+    151644,
+    872,
+    198
+  ]
+}

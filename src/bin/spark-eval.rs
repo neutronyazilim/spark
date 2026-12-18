@@ -113,7 +113,7 @@ fn run() -> Result<(), Box<dyn std::error::Error>> {
         }
         let capture = a[0] == "calibrate";
         if capture {
-            if std::env::var_os("SPARK_VQ_MODEL").is_some() {
+            if model.is_vector_archive() || std::env::var_os("SPARK_VQ_MODEL").is_some() {
                 return Err("calibration teacher must be the original model".into());
             }
             let root = std::env::var_os("SPARK_CAPTURE_DIR")

@@ -176,7 +176,13 @@ impl Archive {
         let file = File::open(path).map_err(|e| e.to_string())?;
         // SAFETY: archived weights are immutable for the lifetime of this mapping.
         let mmap = unsafe { Mmap::map(&file) }.map_err(|e| e.to_string())?;
-        let b = &mmap[..];
+        let frames = Self::validate_bytes(&mmap, source)?;
+        Ok(Self { mmap, frames })
+    }
+    pub(crate) fn validate_bytes(
+        b: &[u8],
+        source: &GgufModel<'_>,
+    ) -> Result<HashMap<String, (usize, usize)>, String> {
         if b.len() < 64
             || &b[..8] != b"SPARKVQM"
             || b[8..12] != 1u32.to_le_bytes()
@@ -261,7 +267,7 @@ impl Archive {
         if previous != b.len() {
             return Err("vector archive trailing bytes".into());
         }
-        Ok(Self { mmap, frames })
+        Ok(frames)
     }
     /// Borrow the serialized tensor payload; the flag identifies learned frames.
     /// Raw payloads retain the source tensor's original storage type.

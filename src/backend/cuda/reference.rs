@@ -100,11 +100,8 @@ impl ReferenceEngine {
         archive: Option<&crate::quant::vector_archive::Archive>,
     ) -> Result<Self, String> {
         let matrices = HashMap::new();
-        let vector_kernel = if archive.is_some() {
-            Some(super::vector::VectorKernel::new(Arc::clone(&device))?)
-        } else {
-            None
-        };
+        // Standalone archives bind encoded matrices directly, without an overlay.
+        let vector_kernel = Some(super::vector::VectorKernel::new(Arc::clone(&device))?);
         let max_cols = weights
             .qwen35_layers
             .iter()
@@ -261,6 +258,11 @@ impl ReferenceEngine {
         if let (QuantizedMatrix::PTQ1(m), Some(archive)) = (matrix, archive) {
             if let Some(frame) = archive.frame_bytes(m.name) {
                 return (frame, true);
+            }
+        }
+        if let QuantizedMatrix::PTQ1(m) = matrix {
+            if m.encoded {
+                return (m.bytes, true);
             }
         }
         (matrix.raw_bytes(), false)

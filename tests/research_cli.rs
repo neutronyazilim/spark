@@ -153,6 +153,54 @@ fn vector_model_archive_rewrite_and_malformed_files_are_checked() {
         fs::metadata(&output).unwrap().len()
     );
     let archive = Archive::load(&output, &model).unwrap();
+    // The model can bind every payload directly from the archive, including
+    // protected tensors, without opening the source GGUF.
+    let packed_bytes = fs::read(&output).unwrap();
+    let standalone = GgufModel::parse(&packed_bytes).unwrap();
+    assert!(standalone.is_vector_archive());
+    standalone
+        .validate_tensor_layout(packed_bytes.len() as u64)
+        .unwrap();
+    let raw_norm = standalone.tensor("norm.weight").unwrap();
+    assert_eq!(
+        standalone.tensor_bytes(raw_norm, 8).unwrap(),
+        &[1.0f32.to_le_bytes(), 2.0f32.to_le_bytes()].concat()
+    );
+    assert!(standalone
+        .tensor_bytes(standalone.tensor("sample.weight").unwrap(), 28)
+        .is_err());
+    let standalone_frame = standalone.vector_frame("sample.weight").unwrap();
+    assert_eq!(
+        standalone_frame,
+        archive.frame_bytes("sample.weight").unwrap()
+    );
+    let matrix = spark::model::weights::PTQ1Matrix {
+        name: "sample.weight",
+        encoded: true,
+        bytes: standalone_frame,
+        rows: 4,
+        cols: 4096,
+        rotation: None,
+    };
+    let input: Vec<_> = (0..4096).map(|i| (i % 19) as f32 / 19.0).collect();
+    let mut expected = [0.0; 4];
+    let mut actual = [0.0; 4];
+    vector::Frame::parse(standalone_frame)
+        .unwrap()
+        .gemv_scalar(&input, &mut expected)
+        .unwrap();
+    matrix.gemv(&input, &mut actual).unwrap();
+    for (a, b) in actual.iter().zip(expected) {
+        assert!((a - b).abs() < 1e-3 * b.abs().max(1.0));
+    }
+    for offset in [8, 16, 24, 32, 40, 48, 56] {
+        let mut corrupt = packed_bytes.clone();
+        corrupt[offset] = 255;
+        assert!(
+            GgufModel::parse(&corrupt).is_err(),
+            "standalone offset {offset}"
+        );
+    }
     let frame = archive.frame_bytes("sample.weight").unwrap();
     let corrected = vector::affine_frame(frame, &[1.25; 4], &[0.1; 4]).unwrap();
     let mut replacements = std::collections::HashMap::new();

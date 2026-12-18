@@ -17,10 +17,13 @@ trailer is separate from the lowercase Turkish subject.
 Do not rewrite existing commits or push without explicit authorization. Preserve
 pre-existing uncommitted changes when staging and committing new work.
 
-The preferred complete serialized model size is 3,000,000,000 bytes. The user
-permits up to 3,300,000,000 bytes when this meaningfully improves quality; count
-metadata, protected tensors and alignment. This allowance concerns model size,
-not additional VRAM headroom. Preserve compatibility with a 4 GB GPU.
+The complete serialized model must not exceed 3,300,000,000 bytes, including
+metadata, protected tensors, scales, codebooks and auxiliary corrections. Spend
+the available budget on quality recovery; do not pursue 2 GB or mobile targets.
+Immediate quality milestone: perplexity below 100, then below 50, with preferred
+perplexity within 10% of the original on identical independent data. Generation
+quality and premature EOS checks are mandatory. Preserve 4 GB GPU compatibility
+and CPU fallback. Compressed inference must not require original model weights.
 
 For the active PTQ/VQ research backend, retain separate default VRAM headroom of
 256 MiB (268,435,456 bytes). Query available VRAM after context, modules and

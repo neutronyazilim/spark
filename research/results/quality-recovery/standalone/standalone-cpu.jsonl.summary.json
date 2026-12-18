@@ -1,0 +1,27 @@
+{
+  "backend": "cpu",
+  "compressed_archive": null,
+  "execution": "cpu",
+  "latencies_seconds": [
+    11.336463446,
+    10.376085387
+  ],
+  "quality": {
+    "candidate_mean_nll": 8.91290685477472,
+    "candidate_perplexity": 7427.219598138405,
+    "mean_kl_reference_to_candidate": 0.0,
+    "positions": 2,
+    "reference_mean_nll": 8.91290685477472,
+    "reference_perplexity": 7427.219598138405,
+    "top_token_agreement": 1.0
+  },
+  "residency": null,
+  "scope": "teacher-forced native-model trace, not accepted generation throughput; self-comparison KL is zero by construction",
+  "teacher_forced_seconds": 21.712548833,
+  "teacher_forced_tokens_per_second": 0.09211263105878584,
+  "tokens": [
+    151644,
+    872,
+    198
+  ]
+}

@@ -1,0 +1,10 @@
+{
+  "archive": "kaggle-v2-boundary",
+  "bytes": 3267461888,
+  "source_model_opened_in_standalone_process": false,
+  "positions": 2,
+  "interpretation": "binding and CPU/GPU numerical regression only; not a quality benchmark",
+  "physical_gpu": "RTX 3050 Laptop 4 GiB",
+  "projection_layers_resident": 63,
+  "top_token_agreement": 1.0
+}
