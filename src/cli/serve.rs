@@ -59,6 +59,9 @@ struct ChatCompletionRequest {
     tools: Vec<Value>,
     #[serde(default)]
     enable_thinking: Option<bool>,
+    /// Compression of conversation content is explicitly opt-in.
+    #[serde(default)]
+    allow_prompt_compaction: bool,
 }
 
 #[derive(Debug, Deserialize)]
@@ -535,7 +538,8 @@ fn fit_prompt(
     if tokens.len() <= budget {
         return Ok((tokens, false));
     }
-    if std::env::var_os("SPARK_NO_PROMPT_COMPACTION").is_some() {
+    if !request.allow_prompt_compaction
+        || std::env::var_os("SPARK_NO_PROMPT_COMPACTION").is_some() {
         return Err(ApiError::bad_request(format!(
             "prompt has {} tokens but only {budget} are available after reserving output space",
             tokens.len()

@@ -56,8 +56,8 @@ pub fn run(
             session.position == 0 && session.tokenizer.should_add_bos(),
         );
         if session.position + tokens.len() > session.context_len() {
-            eprintln!("\x1b[33mcontext limit reached; clearing conversation history\x1b[0m");
-            session.reset();
+            eprintln!("\x1b[33mcontext limit reached; conversation retained. Start a new chat explicitly to clear history.\x1b[0m");
+            continue;
         }
         if let Err(error) = session.push_tokens(&tokens) {
             eprintln!("\x1b[31m{error}\x1b[0m");

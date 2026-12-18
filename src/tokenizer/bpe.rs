@@ -98,7 +98,8 @@ impl BpeTokenizer {
     }
 
     pub fn is_im_end_token(&self, token: u32) -> bool {
-        token == QWEN_IM_END_TOKEN_ID || self.decode_token(token) == Some("<|im_end|>")
+        self.decode_token(token).map_or(token == QWEN_IM_END_TOKEN_ID,
+            |piece| piece == "<|im_end|>")
     }
 
     pub fn encode(&self, text: &str, add_bos: bool) -> Vec<u32> {
@@ -327,5 +328,17 @@ mod tests {
             special_tokens: Vec::new(),
         };
         assert!(tokenizer.is_stop_token(QWEN_IM_END_TOKEN_ID));
+    }
+
+    #[test]
+    fn old_qwen_stop_id_does_not_override_a_different_model_vocabulary() {
+        let mut vocab = vec![String::new(); QWEN_IM_END_TOKEN_ID as usize + 1];
+        vocab[QWEN_IM_END_TOKEN_ID as usize] = "ordinary text".into();
+        vocab[42] = "<|im_end|>".into();
+        let tokenizer = BpeTokenizer { vocab, merges: Vec::new(), bos_token: None,
+            eos_token: Some(43), add_bos_token: false, special_tokens: Vec::new() };
+        assert!(!tokenizer.is_stop_token(QWEN_IM_END_TOKEN_ID));
+        assert!(tokenizer.is_stop_token(42));
+        assert!(tokenizer.is_stop_token(43));
     }
 }
