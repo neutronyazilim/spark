@@ -56,6 +56,18 @@ fn reserve_slot(cursor: usize, bytes: usize) -> Result<(usize, usize), String> {
     let end = at.checked_add(bytes).ok_or("weight arena size overflow")?;
     Ok((at, end))
 }
+// Cloud calibration can keep the original packed model resident. Deployment
+// keeps its 3 GB default; any explicit cap is still bounded by actual free VRAM.
+fn weight_limit(value: Option<&str>) -> Result<usize, String> {
+    match value {
+        None => Ok(3_000_000_000),
+        Some(text) => text
+            .parse::<usize>()
+            .ok()
+            .filter(|&n| n > 0)
+            .ok_or_else(|| "SPARK_GPU_WEIGHT_BUDGET_BYTES must be a positive integer".into()),
+    }
+}
 fn reserve_bytes(value: Option<&str>) -> usize {
     value
         .and_then(|v| v.parse::<usize>().ok())
@@ -125,7 +137,12 @@ impl ReferenceEngine {
             return Err(format!("cuMemGetInfo: {status}"));
         }
         let reserve = reserve_bytes(std::env::var("SPARK_GPU_RESERVE_MIB").ok().as_deref());
-        let budget = free.saturating_sub(reserve).min(3_000_000_000);
+        let cap = weight_limit(
+            std::env::var("SPARK_GPU_WEIGHT_BUDGET_BYTES")
+                .ok()
+                .as_deref(),
+        )?;
+        let budget = free.saturating_sub(reserve).min(cap);
         let mut engine = Self {
             _single_thread: std::marker::PhantomData,
             device,
@@ -313,7 +330,15 @@ impl ReferenceEngine {
 
 #[cfg(test)]
 mod budget_tests {
-    use super::{reserve_bytes, reserve_slot};
+    use super::{reserve_bytes, reserve_slot, weight_limit};
+    #[test]
+    fn cloud_weight_cap_is_explicit_and_independent_of_serialized_limit() {
+        assert_eq!(weight_limit(None).unwrap(), 3_000_000_000);
+        assert_eq!(weight_limit(Some("8000000000")).unwrap(), 8_000_000_000);
+        for invalid in ["0", "-1", "bad", "18446744073709551616"] {
+            assert!(weight_limit(Some(invalid)).is_err());
+        }
+    }
     #[test]
     fn arena_accounts_for_alignment_between_mixed_payloads_and_overflow() {
         let (a, end) = reserve_slot(0, 28).unwrap();

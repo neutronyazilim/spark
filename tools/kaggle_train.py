@@ -1,0 +1,113 @@
+"""Kaggle orchestration only; all model computation runs in native Spark."""
+import hashlib
+import json
+import os
+from pathlib import Path
+import shutil
+import subprocess
+import time
+import urllib.request
+
+ROOT = Path('/kaggle/temp/spark')
+OUT = Path('/kaggle/working/spark-results')
+OUT.mkdir(parents=True, exist_ok=True)
+os.chdir(ROOT)
+ENV = dict(os.environ, SPARK_GPU_WEIGHT_BUDGET_BYTES='8000000000', SPARK_CAPTURE_MAX_SAMPLES='128')
+ENV['PATH'] = str(Path.home() / '.cargo/bin') + ':' + ENV['PATH']
+STATE = {'started_unix': time.time(), 'phases': [], 'scope': 'native learned vector codebooks and affine projection reconstruction; not full nonlinear layer reconstruction', 'serialized_limit_bytes': 3300000000, 'gpu_use': 'device 0 only; GPU memory is not pooled'}
+
+def save():
+    p = OUT / 'status.tmp'
+    p.write_text(json.dumps(STATE, indent=2))
+    p.replace(OUT / 'status.json')
+
+def run(name, args, extra=None):
+    print(f'[{time.strftime("%H:%M:%S")}] {name}', flush=True)
+    phase = {'name': name, 'start': time.time(), 'args': list(map(str, args))}
+    STATE['phases'].append(phase)
+    save()
+    env = dict(ENV)
+    if extra:
+        env.update({k: str(v) for k, v in extra.items()})
+    with (OUT / f'{name}.stdout.log').open('w') as stdout, (OUT / f'{name}.stderr.log').open('w') as stderr:
+        p = subprocess.run(list(map(str, args)), env=env, stdout=stdout, stderr=stderr)
+    phase.update(returncode=p.returncode, seconds=time.time() - phase['start'])
+    save()
+    if p.returncode:
+        print((OUT / f'{name}.stderr.log').read_text()[-6000:], flush=True)
+        raise RuntimeError(f'{name}: exit {p.returncode}')
+
+def digest(path):
+    h = hashlib.sha256()
+    with path.open('rb') as f:
+        for chunk in iter(lambda: f.read(8 * 1024 * 1024), b''):
+            h.update(chunk)
+    return h.hexdigest()
+
+def main():
+    run('gpu', ['nvidia-smi', '--query-gpu=name,memory.total,driver_version,compute_cap', '--format=csv'])
+    if not (Path.home() / '.cargo/bin/rustc').exists() and shutil.which('rustc') is None:
+        installer = ROOT / 'rustup-init.sh'
+        urllib.request.urlretrieve('https://sh.rustup.rs', installer)
+        run('rust-install', ['sh', installer, '-y', '--profile', 'minimal'])
+    run('rust-version', ['rustc', '--version'])
+    run('build', ['cargo', 'build', '--release', '--locked', '--bins'])
+    run('t4-vector', ['cargo', 'test', '--release', '--locked', '--test', 'cuda_vector', '--', '--ignored', '--nocapture'])
+    run('t4-ternary', ['cargo', 'test', '--release', '--locked', '--test', 'cuda_ternary', '--', '--nocapture'])
+    model = ROOT / 'original.gguf'
+    url = 'https://huggingface.co/prism-ml/Ternary-Bonsai-2.5-27B-GGUF/resolve/28a7093cc25bc151cc2b284c5570f12ce343fdcf/Ternary-Bonsai-2.5-27B-PTQ1_0.gguf'
+    run('download-original', ['curl', '--fail', '--location', '--retry', '5', '--output', model, url])
+    assert model.stat().st_size == 5993834848, 'original size mismatch'
+    assert digest(model) == '929560ec9d37cf3cadd4b00cc87b51c570082a628dd830b4692dc0b2ed18dbbe', 'original SHA mismatch'
+    ev, vq = ROOT / 'target/release/spark-eval', ROOT / 'target/release/spark-vq'
+    held = ROOT / 'research/results/bonsai25-quality33/heldout-texts.json'
+    train = ROOT / 'kaggle-calibration.json'
+    pairs = [('Compute 6 * 8.', '48.'), ('Write a Python square function.', 'def square(x):\n    return x * x'), ('Translate house to Turkish.', 'ev.'), ('Name a planet.', 'Mars.'), ('What is 12 plus 13?', '25.'), ('Return JSON with count equal to 3.', '{"count": 3}'), ('Name the opposite of cold.', 'Hot.'), ('Complete: water freezes at zero degrees', ' Celsius.')]
+    train.write_text(json.dumps([f'<|im_start|>user\n{q}<|im_end|>\n<|im_start|>assistant\n<think>\n</think>\n\n{a}<|im_end|>\n' for q, a in pairs]))
+    shutil.copy(train, OUT / train.name)
+    shutil.copy(held, OUT / held.name)
+    run('original-corpus', [ev, 'corpus', model, held, OUT / 'original.jsonl', 'hybrid'])
+    cal = ROOT / 'calibration'
+    cal.mkdir(exist_ok=False)
+    run('teacher-capture', [ev, 'calibrate', model, train, OUT / 'calibration.json', 'hybrid'], {'SPARK_CAPTURE_DIR': cal})
+    candidates = []
+    def evaluate(name, archive):
+        size = archive.stat().st_size
+        assert size <= 3300000000, f'{name}: serialized budget exceeded'
+        item = {'name': name, 'bytes': size, 'sha256': digest(archive)}
+        STATE.setdefault('candidates', []).append(item)
+        save()
+        trace = OUT / f'{name}.jsonl'
+        run(name + '-corpus', [ev, 'corpus', model, held, trace, 'hybrid'], {'SPARK_VQ_MODEL': archive})
+        run(name + '-comparison', [ROOT / 'target/release/spark-research', 'compare-logits', OUT / 'original.jsonl', trace])
+        metrics = json.loads((OUT / f'{name}-comparison.stdout.log').read_text())
+        item['metrics'] = metrics
+        candidates.append((metrics['candidate_perplexity'], name, archive))
+        for task, question in [('math', 'What is 2 plus 2?'), ('code', 'Write a Python function that adds two numbers.')]:
+            prompt = ROOT / f'{task}.txt'
+            prompt.write_text(f'<|im_start|>user\n{question}<|im_end|>\n<|im_start|>assistant\n<think>\n</think>\n\n')
+            run(name + '-' + task, [ev, 'generate', model, prompt, OUT / f'{name}-{task}.json', 'hybrid', '32'], {'SPARK_VQ_MODEL': archive})
+        save()
+    base, affine, mixed, boundary = [ROOT / (x + '.svq') for x in ('base', 'affine', 'mixed', 'boundary')]
+    run('learn-codebooks', [vq, 'pack', model, base])
+    evaluate('base', base)
+    run('affine-reconstruct', [vq, 'reconstruct', model, base, cal, affine, '3300000000'])
+    evaluate('affine', affine)
+    run('sensitivity-mixed', [vq, 'refine', model, affine, cal, OUT / 'affine-reconstruct.stdout.log', mixed, '3300000000', '400'])
+    evaluate('mixed', mixed)
+    names = ROOT / 'research/results/bonsai25-quality33/exact-boundary-blocks-names.json'
+    run('restore-boundaries', [vq, 'restore', model, affine, names, boundary, '3300000000'])
+    evaluate('boundary', boundary)
+    best = min(candidates)
+    retained = [c for c in candidates if c[2].exists()]
+    chosen = min(retained)
+    shutil.copyfile(chosen[2], OUT / 'best-retained.svq')
+    STATE.update(completed_unix=time.time(), lowest_measured_perplexity_candidate=best[1], retained_candidate=chosen[1], quality_status='measurements only; no quality recovery or speed target asserted')
+    save()
+
+try:
+    main()
+except BaseException as exc:
+    STATE['error'] = repr(exc)
+    save()
+    raise

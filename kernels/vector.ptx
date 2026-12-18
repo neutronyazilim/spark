@@ -1,5 +1,5 @@
 .version 7.1
-.target sm_86
+.target sm_75
 .address_size 64
 // One lane reconstructs an entire 8-weight learned vector. Index extraction,
 // group scale and address calculations are amortized across eight FMAs.

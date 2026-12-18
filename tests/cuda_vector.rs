@@ -4,7 +4,7 @@ use spark::{
 };
 use std::sync::Arc;
 #[test]
-#[ignore = "requires an accessible SM 8.6 CUDA GPU"]
+#[ignore = "requires an accessible SM 7.5 or newer CUDA GPU"]
 fn learned_vector_fused_gpu_matches_scalar_for_all_index_widths() {
     let device = Arc::new(CudaDevice::init().expect("CUDA required"));
     let kernel = VectorKernel::new(Arc::clone(&device)).unwrap();
