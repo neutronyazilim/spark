@@ -17,3 +17,6 @@ out/
 *.ptx
 !kernels/gemv.ptx
 !kernels/sq0_8.ptx
+*.svq
+*.svq.partial
+!kernels/vector.ptx

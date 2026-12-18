@@ -688,7 +688,7 @@ fn run_gated_delta_heads(
     let use_avx2 = prefer_avx2
         && std::is_x86_feature_detected!("avx2")
         && std::is_x86_feature_detected!("fma")
-        && head_dim.is_multiple_of(8);
+        && head_dim.is_multiple_of(16);
     for (local_head, value_head) in (head_start..head_end).enumerate() {
         let key_head = value_head % key_heads;
         let qh = &q[key_head * head_dim..(key_head + 1) * head_dim];
@@ -722,7 +722,7 @@ fn run_gated_delta_heads(
 }
 
 /// # Safety
-/// Caller must ensure AVX2/FMA support and lengths divisible by eight.
+/// Caller must ensure AVX2/FMA support and lengths divisible by sixteen.
 #[target_feature(enable = "avx2,fma")]
 #[allow(clippy::too_many_arguments)]
 unsafe fn gated_delta_head_avx2(
@@ -929,6 +929,42 @@ mod tests {
 
         for (a, b) in fused_out.iter().zip(ref_gate.iter()) {
             assert!((a - b).abs() < 1e-6);
+        }
+    }
+}
+
+
+#[cfg(test)]
+mod recurrent_dispatch_tests {
+    use super::run_gated_delta_heads;
+
+    #[test]
+    fn recurrent_dispatch_matches_scalar_for_short_and_release_head_widths() {
+        // Eight is deliberately below the SIMD helper's 16-element unroll.
+        for dim in [8, 16, 128] {
+            let keys = 2;
+            let heads = 6;
+            let values = |n: usize, shift: usize| -> Vec<f32> {
+                (0..n).map(|i| ((i + shift) % 29) as f32 / 79.0 - 0.17).collect()
+            };
+            let q = values(keys * dim, 1);
+            let k = values(keys * dim, 7);
+            let v = values(heads * dim, 13);
+            let gate = vec![-0.2; heads];
+            let beta = vec![0.4; heads];
+            let mut scalar = values(heads * dim * dim, 17);
+            let mut dispatched = scalar.clone();
+            let mut expected = vec![0.0; heads * dim];
+            let mut actual = expected.clone();
+            for _ in 0..3 {
+                run_gated_delta_heads(&q, &k, &v, &gate, &beta, &mut scalar,
+                    &mut expected, keys, dim, 0, heads, false);
+                run_gated_delta_heads(&q, &k, &v, &gate, &beta, &mut dispatched,
+                    &mut actual, keys, dim, 0, heads, true);
+                for (a, b) in actual.iter().zip(&expected).chain(dispatched.iter().zip(&scalar)) {
+                    assert!((a-b).abs() < 1e-5, "head width {dim}: {a} != {b}");
+                }
+            }
         }
     }
 }

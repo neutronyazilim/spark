@@ -30,6 +30,39 @@ fn array_i32<'a>(model: &GgufModel<'a>, key: &str) -> Result<&'a [u8], GgufError
     Ok(&bytes[12..])
 }
 impl<'a> Rotation<'a> {
+    pub fn validate_manifest(model: &GgufModel<'a>) -> Result<(), GgufError> {
+        if model.metadata_value("prism.hadamard.version").is_none() {
+            return Ok(());
+        }
+        let mut seen = std::collections::HashSet::new();
+        for key in [
+            "prism.hadamard.weight_names",
+            "prism.hadamard.inverse_weight_names",
+        ] {
+            let names = model
+                .metadata_value(key)
+                .and_then(|v| v.array_strings())
+                .ok_or_else(|| error(format!("missing {key}")))?;
+            for name in names {
+                if !seen.insert(name) {
+                    return Err(error("duplicate or overlapping Hadamard tensor"));
+                }
+                let tensor = model
+                    .tensor(name)
+                    .ok_or_else(|| error(format!("Hadamard manifest references missing {name}")))?;
+                if tensor.ggml_type != 143 || tensor.dimensions.len() != 2 {
+                    return Err(error("unsupported transformed tensor type or rank"));
+                }
+                let rotation = Self::for_tensor(model, tensor)?
+                    .ok_or_else(|| error("missing tensor rotation"))?;
+                if rotation.inverse && name != "token_embd.weight" {
+                    return Err(error("unsupported inverse transform tensor"));
+                }
+            }
+        }
+        Ok(())
+    }
+
     pub fn for_tensor(
         model: &GgufModel<'a>,
         tensor: &TensorInfo<'_>,

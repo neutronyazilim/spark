@@ -22,30 +22,40 @@ impl Drop for Buffer {
         self.device.free(self.ptr);
     }
 }
+// The user authorized 200–300 MB of VRAM headroom. Clamp explicit overrides
+// as well as defaults so later runs cannot silently reserve a larger budget.
+fn reserve_bytes(value: Option<&str>) -> usize {
+    value
+        .and_then(|v| v.parse::<usize>().ok())
+        .and_then(|v| v.checked_mul(1024 * 1024))
+        .unwrap_or(256 * 1024 * 1024)
+        .clamp(200_000_000, 300_000_000)
+}
 pub struct ReferenceEngine {
     _single_thread: std::marker::PhantomData<std::rc::Rc<()>>,
     device: Arc<CudaDevice>,
-    matrices: HashMap<usize, Buffer>,
+    matrices: HashMap<usize, (Buffer, bool)>,
+    vector_kernel: Option<super::vector::VectorKernel>,
     input: Buffer,
     output: Buffer,
     pub resident_bytes: usize,
     pub resident_layers: usize,
+    pub reserved_headroom_bytes: usize,
+    pub available_weight_budget_bytes: usize,
 }
 impl ReferenceEngine {
     pub fn upload(
         device: Arc<CudaDevice>,
         weights: &ModelWeights<'_>,
         requested: Option<usize>,
+        archive: Option<&crate::quant::vector_archive::Archive>,
     ) -> Result<Self, String> {
-        let mut free = 0;
-        let mut total = 0;
-        // SAFETY: driver writes two live usize values in this current context.
-        let status = unsafe { (device.driver.cu_mem_get_info)(&mut free, &mut total) };
-        if status != 0 {
-            return Err(format!("cuMemGetInfo: {status}"));
-        }
-        let budget = free.saturating_sub(512 * 1024 * 1024).min(3_000_000_000);
         let matrices = HashMap::new();
+        let vector_kernel = if archive.is_some() {
+            Some(super::vector::VectorKernel::new(Arc::clone(&device))?)
+        } else {
+            None
+        };
         let max_cols = weights
             .qwen35_layers
             .iter()
@@ -69,19 +79,32 @@ impl ReferenceEngine {
             &device,
             max_rows.checked_mul(4).ok_or("output size overflow")?,
         )?;
+        // Query after context, modules and execution buffers exist; reserve
+        // covers later driver/desktop usage rather than already-paid overhead.
+        let mut free = 0;
+        let mut total = 0;
+        let status = unsafe { (device.driver.cu_mem_get_info)(&mut free, &mut total) };
+        if status != 0 {
+            return Err(format!("cuMemGetInfo: {status}"));
+        }
+        let reserve = reserve_bytes(std::env::var("SPARK_GPU_RESERVE_MIB").ok().as_deref());
+        let budget = free.saturating_sub(reserve).min(3_000_000_000);
         let mut engine = Self {
             _single_thread: std::marker::PhantomData,
             device,
             matrices,
+            vector_kernel,
             input,
             output,
             resident_bytes: 0,
             resident_layers: 0,
+            reserved_headroom_bytes: reserve,
+            available_weight_budget_bytes: budget,
         };
         if requested == Some(0) {
             return Ok(engine);
         }
-        engine.add(&weights.output, budget)?;
+        engine.add(&weights.output, budget, archive)?;
         for layer in weights
             .qwen35_layers
             .iter()
@@ -96,28 +119,48 @@ impl ReferenceEngine {
                     set.extend([qkv, z, output])
                 }
             }
-            let cost = set.iter().map(|m| m.raw_bytes().len()).sum::<usize>();
+            let cost = set
+                .iter()
+                .map(|m| Self::payload(m, archive).0.len())
+                .sum::<usize>();
             if cost > budget.saturating_sub(engine.resident_bytes) {
                 break;
             }
             for matrix in set {
-                engine.add(matrix, budget)?;
+                engine.add(matrix, budget, archive)?;
             }
             engine.resident_layers += 1;
         }
         Ok(engine)
     }
-    fn add(&mut self, matrix: &QuantizedMatrix<'_>, budget: usize) -> Result<(), String> {
+    fn payload<'a>(
+        matrix: &'a QuantizedMatrix<'_>,
+        archive: Option<&'a crate::quant::vector_archive::Archive>,
+    ) -> (&'a [u8], bool) {
+        if let (QuantizedMatrix::PTQ1(m), Some(archive)) = (matrix, archive) {
+            if let Some(frame) = archive.frame_bytes(m.name) {
+                return (frame, true);
+            }
+        }
+        (matrix.raw_bytes(), false)
+    }
+    fn add(
+        &mut self,
+        matrix: &QuantizedMatrix<'_>,
+        budget: usize,
+        archive: Option<&crate::quant::vector_archive::Archive>,
+    ) -> Result<(), String> {
         if !matches!(matrix, QuantizedMatrix::PTQ1(_)) {
             return Err("baseline offload requires PTQ1 matrices".into());
         }
-        let raw = matrix.raw_bytes();
+        let (raw, is_vector) = Self::payload(matrix, archive);
         if raw.len() > budget.saturating_sub(self.resident_bytes) {
             return Ok(());
         }
         let buffer = Buffer::new(&self.device, raw.len())?;
         self.device.copy_to_device(buffer.ptr, raw)?;
-        self.matrices.insert(raw.as_ptr() as usize, buffer);
+        self.matrices
+            .insert(matrix.raw_bytes().as_ptr() as usize, (buffer, is_vector));
         self.resident_bytes += raw.len();
         Ok(())
     }
@@ -127,7 +170,7 @@ impl ReferenceEngine {
         input: &[f32],
         output: &mut [f32],
     ) -> Option<Result<(), String>> {
-        let buffer = self.matrices.get(&(matrix.raw_bytes().as_ptr() as usize))?;
+        let (buffer, is_vector) = self.matrices.get(&(matrix.raw_bytes().as_ptr() as usize))?;
         Some((|| {
             if input.len() != matrix.cols() || output.len() != matrix.rows() {
                 return Err("baseline GPU GEMV shape mismatch".into());
@@ -153,13 +196,26 @@ impl ReferenceEngine {
                 )
             };
             self.device.copy_to_device(self.input.ptr, bytes)?;
-            self.device.launch_gemv_ternary(
-                buffer.ptr,
-                self.input.ptr,
-                self.output.ptr,
-                matrix.cols(),
-                matrix.rows(),
-            )?;
+            if *is_vector {
+                self.vector_kernel
+                    .as_ref()
+                    .ok_or("missing vector kernel")?
+                    .launch(
+                        buffer.ptr,
+                        self.input.ptr,
+                        self.output.ptr,
+                        matrix.cols(),
+                        matrix.rows(),
+                    )?;
+            } else {
+                self.device.launch_gemv_ternary(
+                    buffer.ptr,
+                    self.input.ptr,
+                    self.output.ptr,
+                    matrix.cols(),
+                    matrix.rows(),
+                )?;
+            }
             let bytes = unsafe {
                 std::slice::from_raw_parts_mut(
                     output.as_mut_ptr().cast::<u8>(),
@@ -168,5 +224,17 @@ impl ReferenceEngine {
             };
             self.device.copy_from_device(bytes, self.output.ptr)
         })())
+    }
+}
+
+#[cfg(test)]
+mod budget_tests {
+    use super::reserve_bytes;
+    #[test]
+    fn requested_vram_headroom_stays_in_authorized_range() {
+        assert_eq!(reserve_bytes(None), 268_435_456);
+        assert_eq!(reserve_bytes(Some("1024")), 300_000_000);
+        assert_eq!(reserve_bytes(Some("1")), 200_000_000);
+        assert_eq!(reserve_bytes(Some("invalid")), 268_435_456);
     }
 }

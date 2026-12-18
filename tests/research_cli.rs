@@ -113,3 +113,98 @@ fn complete_container_budget_and_roundtrip_with_corruption() {
     assert!(!overwrite.status.success());
     fs::remove_dir_all(dir).unwrap();
 }
+
+#[test]
+fn vector_model_archive_rewrite_and_malformed_files_are_checked() {
+    use spark::loader::gguf::GgufModel;
+    use spark::quant::{
+        vector,
+        vector_archive::{self, Archive, Policy},
+    };
+    let nonce = SystemTime::now()
+        .duration_since(UNIX_EPOCH)
+        .unwrap()
+        .as_nanos();
+    let dir = std::env::temp_dir().join(format!("spark-vq-{}-{nonce}", std::process::id()));
+    fs::create_dir(&dir).unwrap();
+    let source = dir.join("source.gguf");
+    let output = dir.join("quant.svq");
+    let bytes = fixture();
+    fs::write(&source, &bytes).unwrap();
+    let model = GgufModel::parse(&bytes).unwrap();
+    let policy = Policy {
+        protected: Vec::new(),
+        iterations: 3,
+        budget_bytes: 100_000,
+        ..Policy::default()
+    };
+    let report = vector_archive::pack(&source, &output, &policy).unwrap();
+    assert_eq!(
+        report["complete_bytes"].as_u64().unwrap(),
+        fs::metadata(&output).unwrap().len()
+    );
+    let archive = Archive::load(&output, &model).unwrap();
+    let frame = archive.frame_bytes("sample.weight").unwrap();
+    let corrected = vector::affine_frame(frame, &[1.25; 4], &[0.1; 4]).unwrap();
+    let mut replacements = std::collections::HashMap::new();
+    replacements.insert("sample.weight".into(), corrected);
+    let revised = dir.join("affine.svq");
+    assert!(vector_archive::rewrite(
+        &model,
+        &bytes[..model.tensor_data_offset()],
+        &archive,
+        &replacements,
+        &revised,
+        1
+    )
+    .is_err());
+    assert!(!revised.exists());
+    let len = vector_archive::rewrite(
+        &model,
+        &bytes[..model.tensor_data_offset()],
+        &archive,
+        &replacements,
+        &revised,
+        100_000,
+    )
+    .unwrap();
+    assert_eq!(len, fs::metadata(&revised).unwrap().len());
+    let loaded = Archive::load(&revised, &model).unwrap();
+    let x = vec![0.125; 4096];
+    let mut a = [0.0; 4];
+    let mut b = [0.0; 4];
+    archive
+        .frame("sample.weight")
+        .unwrap()
+        .gemv_scalar(&x, &mut a)
+        .unwrap();
+    loaded
+        .frame("sample.weight")
+        .unwrap()
+        .gemv_scalar(&x, &mut b)
+        .unwrap();
+    for (i, &expected) in a.iter().enumerate() {
+        assert!((b[i] - expected.mul_add(1.25, 0.1)).abs() < 1e-6);
+    }
+    let good = fs::read(&revised).unwrap();
+    let bad = dir.join("bad.svq");
+    for at in [0, 8, 12, 16, 24, 32, 40, 48] {
+        let mut b = good.clone();
+        b[at] = 255;
+        fs::write(&bad, b).unwrap();
+        assert!(Archive::load(&bad, &model).is_err(), "header {at}");
+    }
+    for end in [0, 63, 64, good.len() - 1] {
+        fs::write(&bad, &good[..end]).unwrap();
+        assert!(Archive::load(&bad, &model).is_err());
+    }
+    let directory = u64::from_le_bytes(good[24..32].try_into().unwrap()) as usize;
+    let frame_at =
+        u64::from_le_bytes(good[directory + 8..directory + 16].try_into().unwrap()) as usize;
+    let mut nan = good.clone();
+    nan[frame_at + 64..frame_at + 68].copy_from_slice(&f32::NAN.to_le_bytes());
+    fs::write(&bad, nan).unwrap();
+    assert!(Archive::load(&bad, &model).is_err());
+    assert!(vector_archive::pack(&source, &output, &policy).is_err());
+    fs::remove_dir_all(dir).unwrap();
+}

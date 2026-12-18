@@ -1,0 +1,52 @@
+.version 7.1
+.target sm_86
+.address_size 64
+// One lane reconstructs an entire 8-weight learned vector. Index extraction,
+// group scale and address calculations are amortized across eight FMAs.
+.visible .entry vector_gemv(
+ .param .u64 frame_ptr,.param .u64 input_ptr,.param .u64 output_ptr,
+ .param .u32 cols,.param .u32 rows
+){
+ .reg .pred %bad,%done,%more;
+ .reg .b16 %half;
+ .reg .b32 %r<32>;
+ .reg .b64 %p<20>;
+ .reg .f32 %f<24>;
+ ld.param.u64 %p0,[frame_ptr];ld.param.u64 %p1,[input_ptr];ld.param.u64 %p2,[output_ptr];
+ ld.param.u32 %r0,[cols];ld.param.u32 %r1,[rows];
+ mov.u32 %r2,%tid.x;mov.u32 %r3,%tid.y;mov.u32 %r4,%ctaid.x;mov.u32 %r5,%ntid.y;mad.lo.u32 %r3,%r4,%r5,%r3;
+ setp.ge.u32 %bad,%r3,%r1;@%bad ret;
+ ld.global.u32 %r6,[%p0+20];ld.global.u32 %r7,[%p0+16];sub.u32 %r7,%r7,1;
+ ld.global.u64 %p3,[%p0+48];add.u64 %p3,%p0,%p3;
+ ld.global.u64 %p4,[%p0+56];add.u64 %p4,%p0,%p4;
+ cvt.u64.u32 %p5,%r6;shr.u32 %r16,%r0,3;mul.wide.u32 %p6,%r3,%r16;
+ mov.u32 %r8,%r2;mov.f32 %f0,0f00000000;
+$loop:
+ setp.ge.u32 %done,%r8,%r16;@%done bra $reduce;
+ cvt.u64.u32 %p7,%r8;add.u64 %p7,%p6,%p7;
+ mul.lo.u64 %p8,%p7,%p5;cvt.u32.u64 %r9,%p8;and.b32 %r9,%r9,7;
+ shr.u64 %p9,%p8,3;add.u64 %p9,%p4,%p9;
+ ld.global.u8 %r10,[%p9];add.u32 %r11,%r9,%r6;setp.gt.u32 %more,%r11,8;
+ @%more ld.global.u8 %r12,[%p9+1];@%more shl.b32 %r12,%r12,8;@%more or.b32 %r10,%r10,%r12;
+ shr.u32 %r10,%r10,%r9;and.b32 %r10,%r10,%r7;
+ mul.wide.u32 %p10,%r10,32;add.u64 %p10,%p0,%p10;add.u64 %p10,%p10,64;
+ ld.global.v4.f32 {%f1,%f2,%f3,%f4},[%p10];ld.global.v4.f32 {%f5,%f6,%f7,%f8},[%p10+16];
+ mul.wide.u32 %p12,%r8,32;add.u64 %p12,%p1,%p12;
+ ld.global.v4.f32 {%f9,%f10,%f11,%f12},[%p12];ld.global.v4.f32 {%f13,%f14,%f15,%f16},[%p12+16];
+ mul.f32 %f17,%f1,%f9;fma.rn.f32 %f17,%f2,%f10,%f17;fma.rn.f32 %f17,%f3,%f11,%f17;fma.rn.f32 %f17,%f4,%f12,%f17;
+ fma.rn.f32 %f17,%f5,%f13,%f17;fma.rn.f32 %f17,%f6,%f14,%f17;fma.rn.f32 %f17,%f7,%f15,%f17;fma.rn.f32 %f17,%f8,%f16,%f17;
+ shr.u64 %p11,%p7,4;shl.b64 %p11,%p11,1;add.u64 %p11,%p3,%p11;ld.global.u16 %half,[%p11];cvt.f32.f16 %f18,%half;
+ fma.rn.f32 %f0,%f17,%f18,%f0;add.u32 %r8,%r8,32;bra $loop;
+$reduce:
+ shfl.sync.down.b32 %f19,%f0,16,31,0xffffffff;add.f32 %f0,%f0,%f19;
+ shfl.sync.down.b32 %f19,%f0,8,31,0xffffffff;add.f32 %f0,%f0,%f19;
+ shfl.sync.down.b32 %f19,%f0,4,31,0xffffffff;add.f32 %f0,%f0,%f19;
+ shfl.sync.down.b32 %f19,%f0,2,31,0xffffffff;add.f32 %f0,%f0,%f19;
+ shfl.sync.down.b32 %f19,%f0,1,31,0xffffffff;add.f32 %f0,%f0,%f19;
+ setp.ne.u32 %bad,%r2,0;@%bad ret;
+ ld.global.u32 %r15,[%p0+8];setp.eq.u32 %bad,%r15,1;@%bad bra $store;
+ mul.wide.u32 %p14,%r0,%r1;mul.lo.u64 %p14,%p14,%p5;shr.u64 %p14,%p14,6;add.u64 %p14,%p4,%p14;add.u64 %p14,%p14,15;and.b64 %p14,%p14,0xfffffffffffffff0;
+ mul.wide.u32 %p15,%r3,4;add.u64 %p15,%p14,%p15;ld.global.f32 %f20,[%p15];mul.wide.u32 %p16,%r1,4;add.u64 %p15,%p15,%p16;ld.global.f32 %f21,[%p15];fma.rn.f32 %f0,%f0,%f20,%f21;
+$store:
+ mul.wide.u32 %p13,%r3,4;add.u64 %p13,%p2,%p13;st.global.f32 [%p13],%f0;ret;
+}

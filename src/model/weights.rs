@@ -1,8 +1,12 @@
 use crate::{
     kernel::{
-        gemv_q4_0, gemv_q4_0_parallel, gemv_q8_0, gemv_q8_0_parallel, pool::ThreadPool,
-        q1_0::BlockQ1_0, q4_0::BlockQ4_0, q8_0::BlockQ8_0,
-        ternary::{gemv_ternary, BlockQ2_0}, GemvError,
+        gemv_q4_0, gemv_q4_0_parallel, gemv_q8_0, gemv_q8_0_parallel,
+        pool::ThreadPool,
+        q1_0::BlockQ1_0,
+        q4_0::BlockQ4_0,
+        q8_0::BlockQ8_0,
+        ternary::{gemv_ternary, BlockQ2_0},
+        GemvError,
     },
     loader::gguf::{GgufError, GgufModel, TensorInfo},
     profile::ProfileStats,
@@ -35,11 +39,20 @@ impl Q1Matrix<'_> {
         profile: Option<&mut ProfileStats>,
     ) -> Result<(), GemvError> {
         if input.len() != self.cols {
-            return Err(GemvError::ActivationLength { expected: self.cols, actual: input.len() });
+            return Err(GemvError::ActivationLength {
+                expected: self.cols,
+                actual: input.len(),
+            });
         }
         let rows = self.rows.min(output.len());
         let quantized = crate::kernel::q1_0::quantize_activations_q8_0(input);
-        pool.gemv_q1_0(self.blocks(), &quantized, &mut output[..rows], self.cols, profile);
+        pool.gemv_q1_0(
+            self.blocks(),
+            &quantized,
+            &mut output[..rows],
+            self.cols,
+            profile,
+        );
         Ok(())
     }
 }
@@ -132,6 +145,7 @@ impl TernaryMatrix<'_> {
 
 #[derive(Debug, Clone, Copy)]
 pub struct PTQ1Matrix<'a> {
+    pub name: &'a str,
     pub rotation: Option<super::hadamard::Rotation<'a>>,
     pub bytes: &'a [u8],
     pub rows: usize,
@@ -145,13 +159,30 @@ impl PTQ1Matrix<'_> {
     }
 
     pub fn gemv(&self, input: &[f32], output: &mut [f32]) -> Result<(), GemvError> {
-        if input.len() != self.cols { return Err(GemvError::ActivationLength{expected:self.cols,actual:input.len()}); }
+        if input.len() != self.cols {
+            return Err(GemvError::ActivationLength {
+                expected: self.cols,
+                actual: input.len(),
+            });
+        }
         let transformed;
         let input = if let Some(rotation) = self.rotation.filter(|r| !r.inverse) {
-            let mut x = input.to_vec(); rotation.apply(&mut x).expect("validated rotation dimensions"); transformed=x; &transformed
-        } else {input};
+            let mut x = input.to_vec();
+            rotation
+                .apply(&mut x)
+                .expect("validated rotation dimensions");
+            transformed = x;
+            &transformed
+        } else {
+            input
+        };
         let rows = self.rows.min(output.len());
-        crate::kernel::ternary::gemv_ptq1_0(self.blocks(), input, &mut output[..rows], self.cols / 128);
+        crate::kernel::ternary::gemv_ptq1_0(
+            self.blocks(),
+            input,
+            &mut output[..rows],
+            self.cols / 128,
+        );
         Ok(())
     }
 
@@ -162,13 +193,31 @@ impl PTQ1Matrix<'_> {
         pool: &ThreadPool,
         profile: Option<&mut ProfileStats>,
     ) -> Result<(), GemvError> {
-        if input.len() != self.cols { return Err(GemvError::ActivationLength{expected:self.cols,actual:input.len()}); }
+        if input.len() != self.cols {
+            return Err(GemvError::ActivationLength {
+                expected: self.cols,
+                actual: input.len(),
+            });
+        }
         let transformed;
         let input = if let Some(rotation) = self.rotation.filter(|r| !r.inverse) {
-            let mut x = input.to_vec(); rotation.apply(&mut x).expect("validated rotation dimensions"); transformed=x; &transformed
-        } else {input};
+            let mut x = input.to_vec();
+            rotation
+                .apply(&mut x)
+                .expect("validated rotation dimensions");
+            transformed = x;
+            &transformed
+        } else {
+            input
+        };
         let rows = self.rows.min(output.len());
-        pool.gemv_ptq1_0(self.blocks(), input, &mut output[..rows], self.cols, profile);
+        pool.gemv_ptq1_0(
+            self.blocks(),
+            input,
+            &mut output[..rows],
+            self.cols,
+            profile,
+        );
         Ok(())
     }
 }
@@ -255,7 +304,9 @@ pub struct F32Vector<'a> {
 
 impl F32Vector<'_> {
     pub fn values(&self) -> &[f32] {
-        if self.len == 0 { return &[]; }
+        if self.len == 0 {
+            return &[];
+        }
         unsafe { std::slice::from_raw_parts(self.bytes.as_ptr().cast(), self.len) }
     }
 }
@@ -268,13 +319,79 @@ pub struct F32Matrix<'a> {
 }
 
 impl F32Matrix<'_> {
-    pub fn raw_row(&self,row:usize)->&[u8]{&self.bytes[row*self.cols*4..(row+1)*self.cols*4]}
-    pub fn gemv(&self,input:&[f32],output:&mut[f32])->Result<(),GemvError>{
-        if input.len()!=self.cols{return Err(GemvError::ActivationLength{expected:self.cols,actual:input.len()})}
-        if output.len()!=self.rows{return Err(GemvError::OutputLength{expected:self.rows,actual:output.len()})}
-        for(row,y)in self.bytes.chunks_exact(self.cols*4).zip(output){*y=row.as_chunks::<4>().0.iter().zip(input).fold(0.0,|sum,(raw,&x)|f32::from_le_bytes(*raw).mul_add(x,sum));}Ok(())
+    pub fn raw_row(&self, row: usize) -> &[u8] {
+        &self.bytes[row * self.cols * 4..(row + 1) * self.cols * 4]
+    }
+    pub fn gemv(&self, input: &[f32], output: &mut [f32]) -> Result<(), GemvError> {
+        let expected = self
+            .rows
+            .checked_mul(self.cols)
+            .and_then(|v| v.checked_mul(4))
+            .ok_or(GemvError::WeightLength {
+                expected: usize::MAX,
+                actual: self.bytes.len(),
+            })?;
+        if expected != self.bytes.len() {
+            return Err(GemvError::WeightLength {
+                expected,
+                actual: self.bytes.len(),
+            });
+        }
+        if input.len() != self.cols {
+            return Err(GemvError::ActivationLength {
+                expected: self.cols,
+                actual: input.len(),
+            });
+        }
+        if output.len() != self.rows {
+            return Err(GemvError::OutputLength {
+                expected: self.rows,
+                actual: output.len(),
+            });
+        }
+        if self.cols.is_multiple_of(8)
+            && std::env::var_os("SPARK_SCALAR").is_none()
+            && std::is_x86_feature_detected!("avx2")
+            && std::is_x86_feature_detected!("fma")
+        {
+            // SAFETY: runtime feature checks above, validated exact matrix and
+            // vector sizes, and unaligned vector loads within each row.
+            unsafe {
+                self.gemv_avx2(input, output);
+            }
+            return Ok(());
+        }
+        for (row, y) in self.bytes.chunks_exact(self.cols * 4).zip(output) {
+            *y = row
+                .as_chunks::<4>()
+                .0
+                .iter()
+                .zip(input)
+                .fold(0.0, |sum, (raw, &x)| {
+                    f32::from_le_bytes(*raw).mul_add(x, sum)
+                });
+        }
+        Ok(())
     }
 
+    #[target_feature(enable = "avx2,fma")]
+    unsafe fn gemv_avx2(&self, input: &[f32], output: &mut [f32]) {
+        use std::arch::x86_64::*;
+        for (row, y) in output.iter_mut().enumerate() {
+            let ptr = self.bytes.as_ptr().add(row * self.cols * 4).cast::<f32>();
+            let mut sum = _mm256_setzero_ps();
+            for col in (0..self.cols).step_by(8) {
+                sum = _mm256_fmadd_ps(
+                    _mm256_loadu_ps(ptr.add(col)),
+                    _mm256_loadu_ps(input.as_ptr().add(col)),
+                    sum,
+                );
+            }
+            let mut lanes = [0.0f32; 8];
+            _mm256_storeu_ps(lanes.as_mut_ptr(), sum);
+            *y = lanes.iter().sum();
+        }
+    }
     pub fn values(&self) -> &[f32] {
         unsafe { std::slice::from_raw_parts(self.bytes.as_ptr().cast(), self.rows * self.cols) }
     }
@@ -340,7 +457,10 @@ impl<'a> LayerWeights<'a> {
         pool: &ThreadPool,
         profile: Option<&mut ProfileStats>,
     ) -> Result<(), GemvError> {
-        if self.q.cols() != input.len() || self.k.cols() != input.len() || self.v.cols() != input.len() {
+        if self.q.cols() != input.len()
+            || self.k.cols() != input.len()
+            || self.v.cols() != input.len()
+        {
             return Err(GemvError::ActivationLength {
                 expected: self.q.cols(),
                 actual: input.len(),
@@ -348,7 +468,11 @@ impl<'a> LayerWeights<'a> {
         }
 
         match (self.q, self.k, self.v) {
-            (QuantizedMatrix::Q8(q_mat), QuantizedMatrix::Q8(k_mat), QuantizedMatrix::Q8(v_mat)) => {
+            (
+                QuantizedMatrix::Q8(q_mat),
+                QuantizedMatrix::Q8(k_mat),
+                QuantizedMatrix::Q8(v_mat),
+            ) => {
                 pool.gemv_qkv_q8_0(
                     q_mat.blocks(),
                     k_mat.blocks(),
@@ -424,13 +548,22 @@ pub struct ModelWeights<'a> {
 
 impl<'a> ModelWeights<'a> {
     pub fn from_gguf(model: &'a GgufModel<'a>, layers: usize) -> Result<Self, GgufError> {
-        let gdn_v_grouped=model.metadata_value("prism.hadamard.gdn_v_grouped").and_then(|v|v.as_bool()).unwrap_or(false);
+        let gdn_v_grouped = model
+            .metadata_value("prism.hadamard.gdn_v_grouped")
+            .and_then(|v| v.as_bool())
+            .unwrap_or(false);
         let token_embedding = matrix(model, find_tensor(model, &["token_embd.weight"])?)?;
+        if matches!(token_embedding, QuantizedMatrix::PTQ1(_)) {
+            super::hadamard::Rotation::validate_manifest(model)?;
+        }
         let output = matrix(
             model,
             find_tensor(model, &["output.weight", "token_embd.weight"])?,
         )?;
-        let final_norm = vector(model, find_tensor(model, &["output_norm.weight", "norm.weight"])?)?;
+        let final_norm = vector(
+            model,
+            find_tensor(model, &["output_norm.weight", "norm.weight"])?,
+        )?;
 
         if model
             .metadata_value("general.architecture")
@@ -442,33 +575,75 @@ impl<'a> ModelWeights<'a> {
                 let prefix = format!("blk.{layer}.");
                 let attn_norm = vector(
                     model,
-                    required_prefixed(model, &prefix, &["attn_norm.weight"])?
+                    required_prefixed(model, &prefix, &["attn_norm.weight"])?,
                 )?;
                 let post_attention_norm = vector(
                     model,
-                    required_prefixed(model, &prefix, &["post_attention_norm.weight"])?
+                    required_prefixed(model, &prefix, &["post_attention_norm.weight"])?,
                 )?;
 
                 let attention = if model.tensor(&format!("{prefix}ssm_out.weight")).is_some() {
                     Qwen35AttentionWeights::Recurrent {
-                        qkv: matrix(model, required_prefixed(model, &prefix, &["attn_qkv.weight"])?)?,
-                        z: matrix(model, required_prefixed(model, &prefix, &["attn_gate.weight"])?)?,
-                        alpha: matrix(model, required_prefixed(model, &prefix, &["ssm_alpha.weight"])?)?,
-                        beta: matrix(model, required_prefixed(model, &prefix, &["ssm_beta.weight"])?)?,
-                        conv1d: f32_matrix(model, required_prefixed(model, &prefix, &["ssm_conv1d.weight"])?)?,
-                        dt_bias: vector(model, required_prefixed(model, &prefix, &["ssm_dt.bias"])?)?,
+                        qkv: matrix(
+                            model,
+                            required_prefixed(model, &prefix, &["attn_qkv.weight"])?,
+                        )?,
+                        z: matrix(
+                            model,
+                            required_prefixed(model, &prefix, &["attn_gate.weight"])?,
+                        )?,
+                        alpha: matrix(
+                            model,
+                            required_prefixed(model, &prefix, &["ssm_alpha.weight"])?,
+                        )?,
+                        beta: matrix(
+                            model,
+                            required_prefixed(model, &prefix, &["ssm_beta.weight"])?,
+                        )?,
+                        conv1d: f32_matrix(
+                            model,
+                            required_prefixed(model, &prefix, &["ssm_conv1d.weight"])?,
+                        )?,
+                        dt_bias: vector(
+                            model,
+                            required_prefixed(model, &prefix, &["ssm_dt.bias"])?,
+                        )?,
                         a: vector(model, required_prefixed(model, &prefix, &["ssm_a"])?)?,
-                        state_norm: vector(model, required_prefixed(model, &prefix, &["ssm_norm.weight"])?)?,
-                        output: matrix(model, required_prefixed(model, &prefix, &["ssm_out.weight"])?)?,
+                        state_norm: vector(
+                            model,
+                            required_prefixed(model, &prefix, &["ssm_norm.weight"])?,
+                        )?,
+                        output: matrix(
+                            model,
+                            required_prefixed(model, &prefix, &["ssm_out.weight"])?,
+                        )?,
                     }
                 } else {
                     Qwen35AttentionWeights::Full {
-                        q: matrix(model, required_prefixed(model, &prefix, &["attn_q.weight"])?)?,
-                        k: matrix(model, required_prefixed(model, &prefix, &["attn_k.weight"])?)?,
-                        v: matrix(model, required_prefixed(model, &prefix, &["attn_v.weight"])?)?,
-                        output: matrix(model, required_prefixed(model, &prefix, &["attn_output.weight"])?)?,
-                        q_norm: vector(model, required_prefixed(model, &prefix, &["attn_q_norm.weight"])?)?,
-                        k_norm: vector(model, required_prefixed(model, &prefix, &["attn_k_norm.weight"])?)?,
+                        q: matrix(
+                            model,
+                            required_prefixed(model, &prefix, &["attn_q.weight"])?,
+                        )?,
+                        k: matrix(
+                            model,
+                            required_prefixed(model, &prefix, &["attn_k.weight"])?,
+                        )?,
+                        v: matrix(
+                            model,
+                            required_prefixed(model, &prefix, &["attn_v.weight"])?,
+                        )?,
+                        output: matrix(
+                            model,
+                            required_prefixed(model, &prefix, &["attn_output.weight"])?,
+                        )?,
+                        q_norm: vector(
+                            model,
+                            required_prefixed(model, &prefix, &["attn_q_norm.weight"])?,
+                        )?,
+                        k_norm: vector(
+                            model,
+                            required_prefixed(model, &prefix, &["attn_k_norm.weight"])?,
+                        )?,
                     }
                 };
 
@@ -476,9 +651,18 @@ impl<'a> ModelWeights<'a> {
                     attn_norm,
                     post_attention_norm,
                     attention,
-                    gate: matrix(model, required_prefixed(model, &prefix, &["ffn_gate.weight"])?)?,
-                    up: matrix(model, required_prefixed(model, &prefix, &["ffn_up.weight"])?)?,
-                    down: matrix(model, required_prefixed(model, &prefix, &["ffn_down.weight"])?)?,
+                    gate: matrix(
+                        model,
+                        required_prefixed(model, &prefix, &["ffn_gate.weight"])?,
+                    )?,
+                    up: matrix(
+                        model,
+                        required_prefixed(model, &prefix, &["ffn_up.weight"])?,
+                    )?,
+                    down: matrix(
+                        model,
+                        required_prefixed(model, &prefix, &["ffn_down.weight"])?,
+                    )?,
                 });
             }
 
@@ -497,21 +681,49 @@ impl<'a> ModelWeights<'a> {
             let prefix = format!("blk.{layer}.");
             let attn_norm = vector(
                 model,
-                required_prefixed(model, &prefix, &["attn_norm.weight", "input_layernorm.weight"])?,
+                required_prefixed(
+                    model,
+                    &prefix,
+                    &["attn_norm.weight", "input_layernorm.weight"],
+                )?,
             )?;
 
             // Support either separate Q/K/V tensors or fused attn_qkv tensor
             let q = matrix(
                 model,
-                required_prefixed(model, &prefix, &["attn_q.weight", "attn_qkv.weight", "self_attn.q_proj.weight"])?,
+                required_prefixed(
+                    model,
+                    &prefix,
+                    &[
+                        "attn_q.weight",
+                        "attn_qkv.weight",
+                        "self_attn.q_proj.weight",
+                    ],
+                )?,
             )?;
             let k = matrix(
                 model,
-                required_prefixed(model, &prefix, &["attn_k.weight", "attn_qkv.weight", "self_attn.k_proj.weight"])?,
+                required_prefixed(
+                    model,
+                    &prefix,
+                    &[
+                        "attn_k.weight",
+                        "attn_qkv.weight",
+                        "self_attn.k_proj.weight",
+                    ],
+                )?,
             )?;
             let v = matrix(
                 model,
-                required_prefixed(model, &prefix, &["attn_v.weight", "attn_qkv.weight", "self_attn.v_proj.weight"])?,
+                required_prefixed(
+                    model,
+                    &prefix,
+                    &[
+                        "attn_v.weight",
+                        "attn_qkv.weight",
+                        "self_attn.v_proj.weight",
+                    ],
+                )?,
             )?;
 
             let q_bias = optional_vector(model, &prefix, &["attn_q.bias", "self_attn.q_proj.bias"]);
@@ -520,7 +732,16 @@ impl<'a> ModelWeights<'a> {
 
             let o = matrix(
                 model,
-                required_prefixed(model, &prefix, &["attn_output.weight", "attn_out.weight", "self_attn.o_proj.weight", "ssm_out.weight"])?,
+                required_prefixed(
+                    model,
+                    &prefix,
+                    &[
+                        "attn_output.weight",
+                        "attn_out.weight",
+                        "self_attn.o_proj.weight",
+                        "ssm_out.weight",
+                    ],
+                )?,
             )?;
 
             let ffn_norm = vector(
@@ -528,7 +749,11 @@ impl<'a> ModelWeights<'a> {
                 required_prefixed(
                     model,
                     &prefix,
-                    &["ffn_norm.weight", "post_attention_norm.weight", "post_attention_layernorm.weight"],
+                    &[
+                        "ffn_norm.weight",
+                        "post_attention_norm.weight",
+                        "post_attention_layernorm.weight",
+                    ],
                 )?,
             )?;
 
@@ -594,11 +819,7 @@ fn required_prefixed<'a>(
     find_tensor(model, &refs)
 }
 
-fn optional_vector<'a>(
-    model: &'a GgufModel<'a>,
-    prefix: &str,
-    suffixes: &[&str],
-) -> F32Vector<'a> {
+fn optional_vector<'a>(model: &'a GgufModel<'a>, prefix: &str, suffixes: &[&str]) -> F32Vector<'a> {
     if let Ok(tensor) = required_prefixed(model, prefix, suffixes) {
         if let Ok(vec) = vector(model, tensor) {
             return vec;
@@ -621,9 +842,19 @@ fn matrix<'a>(
         .map_err(|_| GgufError::CountTooLarge("tensor dimension", tensor.dimensions[0]))?;
     let rows = usize::try_from(tensor.dimensions[1])
         .map_err(|_| GgufError::CountTooLarge("tensor dimension", tensor.dimensions[1]))?;
-    let _ = rows.checked_mul(cols).ok_or_else(|| GgufError::InvalidFormat("matrix element count overflow".into()))?;
-    let alignment=if tensor.ggml_type==0 {4} else if tensor.ggml_type==143 {1} else {2};
-    if !(model.tensor_bytes(tensor,0)?.as_ptr() as usize).is_multiple_of(alignment){return Err(GgufError::InvalidFormat("unaligned tensor storage".into()));}
+    let _ = rows
+        .checked_mul(cols)
+        .ok_or_else(|| GgufError::InvalidFormat("matrix element count overflow".into()))?;
+    let alignment = if tensor.ggml_type == 0 {
+        4
+    } else if tensor.ggml_type == 143 {
+        1
+    } else {
+        2
+    };
+    if !(model.tensor_bytes(tensor, 0)?.as_ptr() as usize).is_multiple_of(alignment) {
+        return Err(GgufError::InvalidFormat("unaligned tensor storage".into()));
+    }
     if !cols.is_multiple_of(32) {
         return Err(GgufError::InvalidFormat(format!(
             "tensor {} columns are not a multiple of 32",
@@ -632,7 +863,7 @@ fn matrix<'a>(
     }
 
     match tensor.ggml_type {
-        GGML_TYPE_F32 => Ok(QuantizedMatrix::F32(f32_matrix(model,tensor)?)),
+        GGML_TYPE_F32 => Ok(QuantizedMatrix::F32(f32_matrix(model, tensor)?)),
         GGML_TYPE_Q1_0 => {
             if !cols.is_multiple_of(128) {
                 return Err(GgufError::InvalidFormat(format!(
@@ -654,13 +885,27 @@ fn matrix<'a>(
         // PTQ1_0 / Q2_0 / 2-bit ternary format
         10 | 20 | 31 => {
             let bytes = model.tensor_bytes(tensor, rows * cols / 32 * BlockQ2_0::BYTE_SIZE)?;
-            Ok(QuantizedMatrix::Ternary(TernaryMatrix { bytes, rows, cols }))
+            Ok(QuantizedMatrix::Ternary(TernaryMatrix {
+                bytes,
+                rows,
+                cols,
+            }))
         }
         GGML_TYPE_PTQ1_0 => {
             // 7 bytes per 32 elements (1.75 bits per weight)
-            if !cols.is_multiple_of(128){return Err(GgufError::InvalidFormat("PTQ columns must be divisible by 128".into()));}
+            if !cols.is_multiple_of(128) {
+                return Err(GgufError::InvalidFormat(
+                    "PTQ columns must be divisible by 128".into(),
+                ));
+            }
             let bytes = model.tensor_bytes(tensor, rows * (cols / 128) * 28)?;
-            Ok(QuantizedMatrix::PTQ1(PTQ1Matrix { bytes, rows, cols, rotation: super::hadamard::Rotation::for_tensor(model,tensor)? }))
+            Ok(QuantizedMatrix::PTQ1(PTQ1Matrix {
+                name: tensor.name,
+                bytes,
+                rows,
+                cols,
+                rotation: super::hadamard::Rotation::for_tensor(model, tensor)?,
+            }))
         }
         other => Err(GgufError::InvalidFormat(format!(
             "tensor {} has unsupported ggml_type {}",
@@ -681,9 +926,13 @@ fn vector<'a>(
     }
     let len = usize::try_from(tensor.dimensions[0])
         .map_err(|_| GgufError::CountTooLarge("tensor dimension", tensor.dimensions[0]))?;
-    let size=len.checked_mul(4).ok_or_else(||GgufError::InvalidFormat("FP32 vector size overflow".into()))?;
+    let size = len
+        .checked_mul(4)
+        .ok_or_else(|| GgufError::InvalidFormat("FP32 vector size overflow".into()))?;
     let bytes = model.tensor_bytes(tensor, size)?;
-    if !(bytes.as_ptr()as usize).is_multiple_of(4){return Err(GgufError::InvalidFormat("unaligned FP32 vector".into()));}
+    if !(bytes.as_ptr() as usize).is_multiple_of(4) {
+        return Err(GgufError::InvalidFormat("unaligned FP32 vector".into()));
+    }
     Ok(F32Vector { bytes, len })
 }
 
@@ -701,9 +950,14 @@ fn f32_matrix<'a>(
         .map_err(|_| GgufError::CountTooLarge("tensor dimension", tensor.dimensions[0]))?;
     let rows = usize::try_from(tensor.dimensions[1])
         .map_err(|_| GgufError::CountTooLarge("tensor dimension", tensor.dimensions[1]))?;
-    let size=rows.checked_mul(cols).and_then(|v|v.checked_mul(4)).ok_or_else(||GgufError::InvalidFormat("FP32 matrix size overflow".into()))?;
+    let size = rows
+        .checked_mul(cols)
+        .and_then(|v| v.checked_mul(4))
+        .ok_or_else(|| GgufError::InvalidFormat("FP32 matrix size overflow".into()))?;
     let bytes = model.tensor_bytes(tensor, size)?;
-    if !(bytes.as_ptr()as usize).is_multiple_of(4){return Err(GgufError::InvalidFormat("unaligned FP32 matrix".into()));}
+    if !(bytes.as_ptr() as usize).is_multiple_of(4) {
+        return Err(GgufError::InvalidFormat("unaligned FP32 matrix".into()));
+    }
     Ok(F32Matrix { bytes, rows, cols })
 }
 
@@ -711,12 +965,42 @@ fn f32_matrix<'a>(
 mod native_tests {
     use super::*;
     #[test]
+    fn fp32_simd_projection_agrees_with_independent_scalar_reference() {
+        let values: Vec<f32> = (0..3 * 5120)
+            .map(|i| ((i % 101) as f32 - 50.0) / 211.0)
+            .collect();
+        let bytes: Vec<u8> = values.iter().flat_map(|v| v.to_le_bytes()).collect();
+        let m = F32Matrix {
+            bytes: &bytes,
+            rows: 3,
+            cols: 5120,
+        };
+        let input: Vec<f32> = (0..5120).map(|i| ((i % 47) as f32 - 23.0) / 31.0).collect();
+        let mut actual = [0.0; 3];
+        m.gemv(&input, &mut actual).unwrap();
+        for (row, &got) in actual.iter().enumerate() {
+            let expected = values[row * 5120..(row + 1) * 5120]
+                .iter()
+                .zip(&input)
+                .map(|(&a, &b)| a as f64 * b as f64)
+                .sum::<f64>();
+            assert!((got as f64 - expected).abs() < 1e-4);
+        }
+    }
+    #[test]
     fn fp32_projection_matches_dense_math_and_checks_shapes() {
-        let values=[1.0f32,-2.0,0.5,4.0,0.0,-1.0];
-        let bytes:Vec<u8>=values.iter().flat_map(|v|v.to_le_bytes()).collect();
-        let m=F32Matrix{bytes:&bytes,rows:2,cols:3};let mut y=[0.0;2];
-        m.gemv(&[2.0,3.0,4.0],&mut y).unwrap();assert_eq!(y,[-2.0,4.0]);
-        assert!(m.gemv(&[1.0],&mut y).is_err());assert_eq!(y,[-2.0,4.0]);
-        assert!(m.gemv(&[1.0;3],&mut[0.0]).is_err());
+        let values = [1.0f32, -2.0, 0.5, 4.0, 0.0, -1.0];
+        let bytes: Vec<u8> = values.iter().flat_map(|v| v.to_le_bytes()).collect();
+        let m = F32Matrix {
+            bytes: &bytes,
+            rows: 2,
+            cols: 3,
+        };
+        let mut y = [0.0; 2];
+        m.gemv(&[2.0, 3.0, 4.0], &mut y).unwrap();
+        assert_eq!(y, [-2.0, 4.0]);
+        assert!(m.gemv(&[1.0], &mut y).is_err());
+        assert_eq!(y, [-2.0, 4.0]);
+        assert!(m.gemv(&[1.0; 3], &mut [0.0]).is_err());
     }
 }

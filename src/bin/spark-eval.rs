@@ -10,6 +10,17 @@ use std::{
     io::{self, BufWriter, Write},
     time::Instant,
 };
+fn output_rate(latencies: &[f64], stopped: bool, seconds: f64) -> (usize, Option<f64>) {
+    let emitted = latencies.len().saturating_sub(usize::from(stopped));
+    // EOS is not emitted content. A cached first sample alone provides no
+    // sustained decoding observation, so return no throughput measurement.
+    let rate = if emitted >= 2 && seconds > 0.0 {
+        Some(emitted as f64 / seconds)
+    } else {
+        None
+    };
+    (emitted, rate)
+}
 fn run() -> Result<(), Box<dyn std::error::Error>> {
     let a: Vec<_> = std::env::args().skip(1).collect();
     if a.len() < 3 {
@@ -45,12 +56,24 @@ fn run() -> Result<(), Box<dyn std::error::Error>> {
     if backend == "cpu" {
         std::env::set_var("SPARK_NO_CUDA", "1");
     }
-    let mut session = InferenceSession::from_model(
+    let mut session = InferenceSession::from_model_with_context(
         &model,
         4,
         if backend == "cpu" { Some(0) } else { None },
         Some(512),
     )?;
+    let residency=session.transformer.reference_cuda.as_ref().map(|e|json!({"resident_layers":e.resident_layers,"resident_projection_weight_bytes":e.resident_bytes,"total_layers":session.transformer.config.layers,"reserved_vram_headroom_bytes":e.reserved_headroom_bytes,"available_projection_weight_budget_bytes":e.available_weight_budget_bytes}));
+    let execution = if session.transformer.reference_cuda.is_some() {
+        "native_cuda_with_cpu_auxiliary_ops"
+    } else if session.transformer.cuda.is_some() || session.transformer.qwen35_cuda.is_some() {
+        "native_cuda"
+    } else {
+        "cpu"
+    };
+    let profiling = std::env::var_os("SPARK_EVAL_PROFILE").is_some();
+    if profiling {
+        session.enable_profile();
+    }
     if a[0] == "generate" {
         let prompt = std::fs::read_to_string(&a[2])?;
         let tokens = session.tokenizer.encode(&prompt, false);
@@ -85,7 +108,11 @@ fn run() -> Result<(), Box<dyn std::error::Error>> {
             eprintln!("accepted {} tokens", output.len());
         }
         let seconds = start.elapsed().as_secs_f64();
-        let report = json!({"backend":backend,"prompt":prompt,"prompt_tokens":tokens,"output_tokens":output,"text":text,"stopped_on_eos":stopped,"prefill_seconds":prefill,"generation_seconds":seconds,"accepted_tokens_per_second":output.len()as f64/seconds,"sample_latencies_seconds":latencies,"note":"greedy original-model run; first output uses prefill logits; later outputs include committing the previous sampled token. EOS is included in accepted token count."});
+        let (emitted, rate) = output_rate(&latencies, stopped, seconds);
+        let report = json!({"backend":backend,"execution":execution,"residency":residency,"compressed_archive":std::env::var("SPARK_VQ_MODEL").ok(),"prompt":prompt,"prompt_tokens":tokens,"output_tokens":output,"text":text,"stopped_on_eos":stopped,"prefill_seconds":prefill,"generation_seconds":seconds,"sampled_token_count":output.len(),"emitted_token_count":emitted,"accepted_tokens_per_second":rate,"time_to_first_emitted_token_seconds":if emitted>0 {Some(prefill+latencies[0])}else{None},"overall_output_tokens_per_second_including_prefill":emitted as f64/(prefill+seconds),"sample_latencies_seconds":latencies,"note":"greedy native-model run; first sample uses prefill logits; EOS is excluded from emitted-token throughput. Rate is null for fewer than two emitted tokens. Model loading and tokenization are excluded; prefill is reported separately."});
+        if profiling {
+            session.print_profile(tokens.len() + output.len().saturating_sub(1));
+        }
         serde_json::to_writer_pretty(File::create(&a[3])?, &report)?;
         println!("{text}");
         return Ok(());
@@ -116,7 +143,10 @@ fn run() -> Result<(), Box<dyn std::error::Error>> {
         eprintln!("position {i}: {seconds:.3}s");
     }
     let sum = latencies.iter().sum::<f64>();
-    let report = json!({"backend":backend,"tokens":tokens,"quality":quality.report()?,"teacher_forced_seconds":sum,"teacher_forced_tokens_per_second":latencies.len()as f64/sum,"latencies_seconds":latencies,"scope":"teacher-forced original-model trace, not accepted generation throughput; self-comparison KL is zero by construction"});
+    let report = json!({"backend":backend,"execution":execution,"residency":residency,"compressed_archive":std::env::var("SPARK_VQ_MODEL").ok(),"tokens":tokens,"quality":quality.report()?,"teacher_forced_seconds":sum,"teacher_forced_tokens_per_second":latencies.len()as f64/sum,"latencies_seconds":latencies,"scope":"teacher-forced native-model trace, not accepted generation throughput; self-comparison KL is zero by construction"});
+    if profiling {
+        session.print_profile(latencies.len());
+    }
     serde_json::to_writer_pretty(File::create(format!("{}.summary.json", a[3]))?, &report)?;
     Ok(())
 }
@@ -124,5 +154,20 @@ fn main() {
     if let Err(e) = run() {
         eprintln!("error: {e}");
         std::process::exit(1)
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::output_rate;
+    #[test]
+    fn eos_and_cached_single_sample_cannot_be_reported_as_generation_throughput() {
+        assert_eq!(output_rate(&[0.0001], true, 0.0001), (0, None));
+        assert_eq!(output_rate(&[0.0001], false, 0.0001), (1, None));
+        assert_eq!(output_rate(&[0.0001, 0.02], true, 0.0201), (1, None));
+        assert_eq!(
+            output_rate(&[0.001, 0.02, 0.02], true, 0.05),
+            (2, Some(40.0))
+        );
     }
 }

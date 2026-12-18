@@ -10,6 +10,7 @@ use crate::memory::arena::Arena;
 use crate::profile::ProfileStats;
 
 pub struct Transformer<'a> {
+    pub vector_quant: Option<crate::quant::vector_archive::Archive>,
     pub reference_cuda: Option<crate::backend::cuda::reference::ReferenceEngine>,
     pub config: ModelConfig,
     pub weights: ModelWeights<'a>,
@@ -299,7 +300,7 @@ impl<'a> Transformer<'a> {
         forward_started: Option<std::time::Instant>,
     ) -> Result<&'b [f32], String> {
         let cfg = &self.config;
-        let use_avx_gdn = (self.qwen35_cuda.is_some()
+        let use_avx_gdn = ((self.qwen35_cuda.is_some() || self.reference_cuda.is_some())
             && std::env::var_os("SPARK_NO_GDN_AVX").is_none())
             || std::env::var_os("SPARK_GDN_AVX").is_some();
         let hidden = cfg.hidden_dim;
@@ -382,9 +383,9 @@ impl<'a> Transformer<'a> {
                         ];
                         cuda.gemv_many(&[gq, gk, gv], norm, &mut outputs)?;
                     } else {
-                        qwen35_gemv(self.reference_cuda.as_ref(),&self.pool, None, &q_weight, None, norm, &mut projection[..qg_dim])?;
-                        qwen35_gemv(self.reference_cuda.as_ref(),&self.pool, None, &k_weight, None, norm, &mut k[..full_kv_dim])?;
-                        qwen35_gemv(self.reference_cuda.as_ref(),&self.pool, None, &v_weight, None, norm, &mut v[..full_kv_dim])?;
+                        qwen35_gemv(self.reference_cuda.as_ref(),self.vector_quant.as_ref(),&self.pool, None, &q_weight, None, norm, &mut projection[..qg_dim])?;
+                        qwen35_gemv(self.reference_cuda.as_ref(),self.vector_quant.as_ref(),&self.pool, None, &k_weight, None, norm, &mut k[..full_kv_dim])?;
+                        qwen35_gemv(self.reference_cuda.as_ref(),self.vector_quant.as_ref(),&self.pool, None, &v_weight, None, norm, &mut v[..full_kv_dim])?;
                     }
                     record(&mut profiler, |p| &mut p.qkv, started);
 
@@ -444,7 +445,7 @@ impl<'a> Transformer<'a> {
                     }
                     record(&mut profiler, |p| &mut p.attention, started);
                     let started = profiler.as_ref().and_then(|p| p.start());
-                    qwen35_gemv(self.reference_cuda.as_ref(),
+                    qwen35_gemv(self.reference_cuda.as_ref(),self.vector_quant.as_ref(),
                         &self.pool,
                         self.qwen35_cuda.as_ref(),
                         &output,
@@ -483,10 +484,10 @@ impl<'a> Transformer<'a> {
                         ];
                         cuda.gemv_many(&[gqkv, gz, ga, gb], norm, &mut outputs)?;
                     } else {
-                        qwen35_gemv(self.reference_cuda.as_ref(),&self.pool, None, &qkv, None, norm, &mut projection[..conv_dim])?;
-                        qwen35_gemv(self.reference_cuda.as_ref(),&self.pool, None, &z_weight, None, norm, &mut z[..cfg.ssm_inner_size])?;
-                        qwen35_gemv(self.reference_cuda.as_ref(),&self.pool, None, &alpha_weight, None, norm, alpha)?;
-                        qwen35_gemv(self.reference_cuda.as_ref(),&self.pool, None, &beta_weight, None, norm, beta)?;
+                        qwen35_gemv(self.reference_cuda.as_ref(),self.vector_quant.as_ref(),&self.pool, None, &qkv, None, norm, &mut projection[..conv_dim])?;
+                        qwen35_gemv(self.reference_cuda.as_ref(),self.vector_quant.as_ref(),&self.pool, None, &z_weight, None, norm, &mut z[..cfg.ssm_inner_size])?;
+                        qwen35_gemv(self.reference_cuda.as_ref(),self.vector_quant.as_ref(),&self.pool, None, &alpha_weight, None, norm, alpha)?;
+                        qwen35_gemv(self.reference_cuda.as_ref(),self.vector_quant.as_ref(),&self.pool, None, &beta_weight, None, norm, beta)?;
                     }
                     record(&mut profiler, |p| &mut p.qkv, started);
 
@@ -587,7 +588,7 @@ impl<'a> Transformer<'a> {
                     if self.weights.gdn_v_grouped {
                         super::hadamard::group_recurrent_values(&mut context[..cfg.ssm_inner_size],cfg.ssm_group_count,cfg.ssm_time_step_rank,value_head_dim)?;
                     }
-                    qwen35_gemv(self.reference_cuda.as_ref(),
+                    qwen35_gemv(self.reference_cuda.as_ref(),self.vector_quant.as_ref(),
                         &self.pool,
                         self.qwen35_cuda.as_ref(),
                         &output,
@@ -615,13 +616,13 @@ impl<'a> Transformer<'a> {
                 let mut outputs: [&mut [f32]; 2] = [ffn_gate, ffn_up];
                 cuda.gemv_many(&[&gpu_layer.gate, &gpu_layer.up], norm, &mut outputs)?;
             } else {
-                qwen35_gemv(self.reference_cuda.as_ref(),&self.pool, None, &layer.gate, None, norm, ffn_gate)?;
-                qwen35_gemv(self.reference_cuda.as_ref(),&self.pool, None, &layer.up, None, norm, ffn_up)?;
+                qwen35_gemv(self.reference_cuda.as_ref(),self.vector_quant.as_ref(),&self.pool, None, &layer.gate, None, norm, ffn_gate)?;
+                qwen35_gemv(self.reference_cuda.as_ref(),self.vector_quant.as_ref(),&self.pool, None, &layer.up, None, norm, ffn_up)?;
             }
             super::ops::swiglu(ffn_gate, ffn_up);
             record(&mut profiler, |p| &mut p.ffn_gate_up, started);
             let started = profiler.as_ref().and_then(|p| p.start());
-            qwen35_gemv(self.reference_cuda.as_ref(),
+            qwen35_gemv(self.reference_cuda.as_ref(),self.vector_quant.as_ref(),
                 &self.pool,
                 self.qwen35_cuda.as_ref(),
                 &layer.down,
@@ -644,7 +645,7 @@ impl<'a> Transformer<'a> {
         rmsnorm(norm, x, self.weights.final_norm.values(), cfg.rms_epsilon);
         record(&mut profiler, |p| &mut p.rmsnorm, started);
         let started = profiler.as_ref().and_then(|p| p.start());
-        qwen35_gemv(self.reference_cuda.as_ref(),
+        qwen35_gemv(self.reference_cuda.as_ref(),self.vector_quant.as_ref(),
             &self.pool,
             self.qwen35_cuda.as_ref(),
             &self.weights.output,
@@ -850,8 +851,10 @@ impl<'a> Transformer<'a> {
     }
 }
 
+#[allow(clippy::too_many_arguments)]
 fn qwen35_gemv(
     reference_cuda: Option<&crate::backend::cuda::reference::ReferenceEngine>,
+    vector_quant: Option<&crate::quant::vector_archive::Archive>,
     pool: &ThreadPool,
     cuda: Option<&CudaQwen35Engine>,
     cpu_matrix: &QuantizedMatrix<'_>,
@@ -859,7 +862,14 @@ fn qwen35_gemv(
     input: &[f32],
     output: &mut [f32],
 ) -> Result<(), String> {
+    let result=(|| {
     if let Some(engine)=reference_cuda { if let Some(result)=engine.gemv(cpu_matrix,input,output){return result;} }
+    if let (Some(archive),QuantizedMatrix::PTQ1(m))=(vector_quant,cpu_matrix){
+        if let Some(frame)=archive.frame(m.name){
+            let transformed;let input=if let Some(rotation)=m.rotation.filter(|r|!r.inverse){let mut x=input.to_vec();rotation.apply(&mut x)?;transformed=x;&transformed}else{input};
+            return frame.gemv(input,output);
+        }
+    }
     if let (Some(cuda), Some(matrix)) = (cuda, gpu_matrix) {
         cuda.gemv(matrix, input, output)
     } else {
@@ -867,6 +877,9 @@ fn qwen35_gemv(
             .gemv_parallel(input, output, pool, None)
             .map_err(|error| error.to_string())
     }
+    })();
+    if result.is_ok() && vector_quant.is_none(){if let QuantizedMatrix::PTQ1(m)=cpu_matrix{crate::quant::calibration::record(m.name,input,output)?;}}
+    result
 }
 
 fn sigmoid(value: f32) -> f32 {

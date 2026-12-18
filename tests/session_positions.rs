@@ -106,6 +106,7 @@ fn session<'a>(model: &'a GgufModel<'a>) -> InferenceSession<'a> {
     InferenceSession {
         tokenizer: BpeTokenizer::from_gguf(model).unwrap(),
         transformer: Transformer {
+            vector_quant: None,
             config,
             weights,
             pool: ThreadPool::new(1).unwrap(),

@@ -32,11 +32,33 @@ impl<'a> InferenceSession<'a> {
         threads: usize,
         gpu_layers: Option<usize>,
     ) -> Result<Self, GgufError> {
-        let config = ModelConfig::from_gguf(model)?;
+        Self::from_model_with_context(model, threads, gpu_layers, None)
+    }
+
+    pub fn from_model_with_context(
+        model: &'a GgufModel<'a>,
+        threads: usize,
+        gpu_layers: Option<usize>,
+        context_size: Option<usize>,
+    ) -> Result<Self, GgufError> {
+        let mut config = ModelConfig::from_gguf(model)?;
+        if let Some(context_size) = context_size {
+            let architecture = model.metadata_value("general.architecture").and_then(|v|v.as_str()).unwrap_or("qwen2");
+            let max_context = model.metadata_value(&format!("{architecture}.context_length")).and_then(|v|v.as_u64()).unwrap_or(2048);
+            if context_size == 0 || context_size as u64 > max_context {
+                return Err(GgufError::InvalidArgument(format!("requested context size {context_size} must be in 1..={max_context}")));
+            }
+            config.context_len = context_size;
+        }
         let tokenizer = BpeTokenizer::from_gguf(model)?;
         let weights = ModelWeights::from_gguf(model, config.layers)?;
+        let vector_quant=std::env::var_os("SPARK_VQ_MODEL").map(|path|crate::quant::vector_archive::Archive::load(std::path::Path::new(&path),model).map_err(GgufError::InvalidFormat)).transpose()?;
         let pool =
             ThreadPool::new(threads).map_err(|message| GgufError::InvalidFormat(message.into()))?;
+        let cache_bytes=crate::memory::budget::exact_cache_bytes(&config,&weights).map_err(GgufError::InvalidFormat)?;
+        // Reserve is in addition to the exact persistent host cache. Scratch
+        // arenas and source mappings remain separately accounted allocations.
+        if let Some(available)=crate::memory::budget::available_host_bytes(){crate::memory::budget::check_host_budget(cache_bytes,available,512*1024*1024).map_err(GgufError::InvalidArgument)?;}
         let cache = if config.is_qwen35 {
             let conv_channels = config.ssm_inner_size
                 + 2 * config.ssm_group_count * config.ssm_state_size;
@@ -102,8 +124,8 @@ impl<'a> InferenceSession<'a> {
         let (cuda, qwen35_cuda) = if is_prism_reference {
             if gpu_layers != Some(0) {
                 if let Some(device)=CudaDevice::init(){
-                    match crate::backend::cuda::reference::ReferenceEngine::upload(Arc::new(device),&weights,gpu_layers){
-                        Ok(engine)=>{eprintln!("[spark] original PTQ baseline: {} layers and output head resident, {} weight bytes; remaining tensors execute on CPU",engine.resident_layers,engine.resident_bytes);reference_cuda=Some(engine);},
+                    match crate::backend::cuda::reference::ReferenceEngine::upload(Arc::new(device),&weights,gpu_layers,vector_quant.as_ref()){
+                        Ok(engine)=>{eprintln!("[spark] native projection offload: {} layers and output head resident, {} weight bytes; remaining tensors execute on CPU",engine.resident_layers,engine.resident_bytes);reference_cuda=Some(engine);},
                         Err(error)=>eprintln!("[spark] PTQ reference GPU initialization failed ({error}); using CPU"),
                     }
                 }
@@ -156,6 +178,7 @@ impl<'a> InferenceSession<'a> {
         Ok(Self {
             tokenizer,
             transformer: Transformer {
+                vector_quant,
                 reference_cuda,
                 config,
                 weights,
