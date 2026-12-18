@@ -138,6 +138,15 @@ fn vector_model_archive_rewrite_and_malformed_files_are_checked() {
         budget_bytes: 100_000,
         ..Policy::default()
     };
+    assert_eq!(Policy::default().budget_bytes, 3_300_000_000);
+    assert!(spark::quant::validate_model_budget(3_000_000_000).is_ok());
+    assert!(spark::quant::validate_model_budget(3_300_000_000).is_ok());
+    let oversized_policy = Policy {
+        budget_bytes: 3_300_000_001,
+        ..policy.clone()
+    };
+    assert!(vector_archive::pack(&source, &output, &oversized_policy).is_err());
+    assert!(!output.exists());
     let report = vector_archive::pack(&source, &output, &policy).unwrap();
     assert_eq!(
         report["complete_bytes"].as_u64().unwrap(),
@@ -169,6 +178,38 @@ fn vector_model_archive_rewrite_and_malformed_files_are_checked() {
     )
     .unwrap();
     assert_eq!(len, fs::metadata(&revised).unwrap().len());
+    // Refinement spills candidate frames to disk and rewrites from mmap views.
+    let candidate_path = dir.join("candidate.vq");
+    fs::write(&candidate_path, &replacements["sample.weight"]).unwrap();
+    let candidate_file = fs::File::open(&candidate_path).unwrap();
+    // SAFETY: the fixture file remains immutable until the mapping is dropped.
+    let mapping = unsafe { memmap2::Mmap::map(&candidate_file).unwrap() };
+    let mapped = std::collections::HashMap::from([("sample.weight".into(), mapping)]);
+    let mapped_output = dir.join("mapped.svq");
+    assert!(vector_archive::rewrite(
+        &model,
+        &bytes[..model.tensor_data_offset()],
+        &archive,
+        &mapped,
+        &mapped_output,
+        3_300_000_001
+    )
+    .is_err());
+    assert!(!mapped_output.exists());
+    vector_archive::rewrite(
+        &model,
+        &bytes[..model.tensor_data_offset()],
+        &archive,
+        &mapped,
+        &mapped_output,
+        3_300_000_000,
+    )
+    .unwrap();
+    assert_eq!(
+        fs::read(&mapped_output).unwrap(),
+        fs::read(&revised).unwrap()
+    );
+    drop(mapped);
     let loaded = Archive::load(&revised, &model).unwrap();
     let x = vec![0.125; 4096];
     let mut a = [0.0; 4];

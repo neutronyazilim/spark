@@ -26,7 +26,7 @@ impl Default for Policy {
             tensor_bits: HashMap::new(),
             protected: vec!["token_embd.weight".into(), "output.weight".into()],
             iterations: 10,
-            budget_bytes: 3_000_000_000,
+            budget_bytes: super::MAX_MODEL_BYTES,
         }
     }
 }
@@ -59,6 +59,7 @@ pub fn pack(
     output: &Path,
     policy: &Policy,
 ) -> Result<serde_json::Value, Box<dyn std::error::Error>> {
+    super::validate_model_budget(policy.budget_bytes)?;
     let file = File::open(input)?;
     // SAFETY: source file must remain immutable for conversion; mapping is held
     // until all borrowed tensors and metadata are no longer used.
@@ -150,7 +151,7 @@ pub fn pack(
         out.sync_all()?;
         fs::hard_link(&temporary, output)?;
         Ok(
-            serde_json::json!({"file":output,"complete_bytes":total,"source_bytes":mmap.len(),"fits_3GB":total<=3_000_000_000,"lossless":false,"policy":policy,"tensors":reports,"quality_status":"not yet evaluated; weight MSE is not model quality"}),
+            serde_json::json!({"file":output,"complete_bytes":total,"source_bytes":mmap.len(),"fits_3GB":total<=super::PREFERRED_MODEL_BYTES,"budget_bytes":policy.budget_bytes,"fits_budget":total<=policy.budget_bytes,"lossless":false,"policy":policy,"tensors":reports,"quality_status":"not yet evaluated; weight MSE is not model quality"}),
         )
     })();
     drop(out);
@@ -282,14 +283,15 @@ impl Archive {
 
 /// Rewrite a few measured tensor candidates without materializing the model.
 /// Existing protected tensors cannot be replaced through this operation.
-pub fn rewrite(
+pub fn rewrite<B: AsRef<[u8]>>(
     source: &GgufModel<'_>,
     header: &[u8],
     archive: &Archive,
-    replacements: &HashMap<String, Vec<u8>>,
+    replacements: &HashMap<String, B>,
     output: &Path,
     budget: u64,
 ) -> Result<u64, Box<dyn std::error::Error>> {
+    super::validate_model_budget(budget)?;
     if output.exists() {
         return Err("output already exists".into());
     }
@@ -298,7 +300,7 @@ pub fn rewrite(
             return Err("attempt to replace protected or missing tensor".into());
         }
         let t = source.tensor(name).ok_or("missing source tensor")?;
-        let f = Frame::parse(bytes)?;
+        let f = Frame::parse(bytes.as_ref())?;
         if f.cols as u64 != t.dimensions[0] || f.rows as u64 != t.dimensions[1] {
             return Err("replacement shape mismatch".into());
         }
@@ -312,7 +314,7 @@ pub fn rewrite(
     let mut entries = Vec::new();
     for (i, t) in source.tensors().iter().enumerate() {
         let (old, encoded) = archive.tensor_payload(i);
-        let bytes = replacements.get(t.name).map(Vec::as_slice).unwrap_or(old);
+        let bytes = replacements.get(t.name).map(AsRef::as_ref).unwrap_or(old);
         total = align(total, 256)?;
         entries.push((total, bytes.len() as u64, encoded));
         total = total
@@ -344,7 +346,7 @@ pub fn rewrite(
         for (i, (t, &(at, n, _))) in source.tensors().iter().zip(&entries).enumerate() {
             zeros(&mut out, at - cursor)?;
             let (old, _) = archive.tensor_payload(i);
-            out.write_all(replacements.get(t.name).map(Vec::as_slice).unwrap_or(old))?;
+            out.write_all(replacements.get(t.name).map(AsRef::as_ref).unwrap_or(old))?;
             cursor = at + n;
         }
         out.sync_all()?;

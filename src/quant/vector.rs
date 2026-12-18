@@ -425,22 +425,41 @@ impl<'a> Frame<'a> {
         Ok(())
     }
 }
-/// Attach calibrated per-output gain/bias. The original index stream is
-/// unchanged; all added parameters and their serialized cost are explicit.
+/// Serialized length after adding or composing a row-wise affine correction.
+pub fn affine_frame_size(bytes: &[u8]) -> Result<usize, String> {
+    let frame = Frame::parse(bytes)?;
+    let end = frame.indices + frame.rows * frame.cols / DIM * frame.bits / 8;
+    align(end, 16)?
+        .checked_add(frame.rows.checked_mul(8).ok_or("affine row overflow")?)
+        .ok_or_else(|| "affine frame length overflow".into())
+}
+
+/// Compose calibrated per-output gain/bias with an existing correction when
+/// present. Indices and codebooks remain unchanged; v2 frames do not grow again.
 pub fn affine_frame(bytes: &[u8], gains: &[f32], biases: &[f32]) -> Result<Vec<u8>, String> {
     let frame = Frame::parse(bytes)?;
-    if small(bytes, 8) != 1
-        || gains.len() != frame.rows
+    if gains.len() != frame.rows
         || biases.len() != frame.rows
         || gains.iter().chain(biases).any(|v| !v.is_finite())
     {
-        return Err("invalid affine reconstruction shape or source version".into());
+        return Err("invalid affine reconstruction shape or values".into());
     }
-    let mut out = bytes.to_vec();
+    let end = frame.indices + frame.rows * frame.cols / DIM * frame.bits / 8;
+    let at = align(end, 16)?;
+    let mut out = bytes[..end].to_vec();
     out[8..12].copy_from_slice(&2u32.to_le_bytes());
-    out.resize(align(out.len(), 16)?, 0);
-    for v in gains.iter().chain(biases) {
-        out.extend_from_slice(&v.to_le_bytes());
+    out.resize(affine_frame_size(bytes)?, 0);
+    for row in 0..frame.rows {
+        let read = |offset| f32::from_le_bytes(bytes[offset..offset + 4].try_into().unwrap());
+        let (old_gain, old_bias) = frame
+            .affine
+            .map(|old| (read(old + row * 4), read(old + (frame.rows + row) * 4)))
+            .unwrap_or((1.0, 0.0));
+        let gain = old_gain * gains[row];
+        let bias = old_bias.mul_add(gains[row], biases[row]);
+        out[at + row * 4..at + row * 4 + 4].copy_from_slice(&gain.to_le_bytes());
+        out[at + (frame.rows + row) * 4..at + (frame.rows + row) * 4 + 4]
+            .copy_from_slice(&bias.to_le_bytes());
     }
     Frame::parse(&out)?;
     Ok(out)
@@ -449,6 +468,28 @@ pub fn affine_frame(bytes: &[u8], gains: &[f32], biases: &[f32]) -> Result<Vec<u
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn repeated_affine_reconstruction_composes_without_growing_or_repacking() {
+        let raw = &include_bytes!("../../tests/fixtures/bonsai25-PTQ1_0.bytes")[..55 * 28];
+        let (base, _) = train(raw, 5, 1408, 5, 3).unwrap();
+        let once = affine_frame(&base, &[1.5; 5], &[-0.25; 5]).unwrap();
+        let twice = affine_frame(&once, &[0.75; 5], &[0.125; 5]).unwrap();
+        assert_eq!(once.len(), twice.len());
+        assert_eq!(twice.len(), affine_frame_size(&base).unwrap());
+        let a = Frame::parse(&once).unwrap();
+        let b = Frame::parse(&twice).unwrap();
+        let x = vec![0.125; 1408];
+        let mut y = [0.0; 5];
+        let mut z = [0.0; 5];
+        a.gemv_scalar(&x, &mut y).unwrap();
+        b.gemv_scalar(&x, &mut z).unwrap();
+        for (y, z) in y.iter().zip(z) {
+            assert!((z - y.mul_add(0.75, 0.125)).abs() < 1e-5);
+        }
+        for i in 0..5 * 1408 {
+            assert_eq!(a.value(i), b.value(i));
+        }
+    }
     #[test]
     fn trained_real_weights_match_reported_distortion_and_serialized_size() {
         let raw = include_bytes!("../../tests/fixtures/bonsai25-PTQ1_0.bytes");

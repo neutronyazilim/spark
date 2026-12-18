@@ -153,3 +153,50 @@ fn decode_and_next_turn_match_teacher_forced_cache_at_every_position() {
     }
     assert_eq!(actual.logits, reference.logits);
 }
+
+#[test]
+fn corpus_cli_resets_context_between_independent_sequences() {
+    use std::{fs, process::Command};
+    let dir = std::env::temp_dir().join(format!("spark-corpus-{}", std::process::id()));
+    fs::create_dir(&dir).unwrap();
+    let bytes = fixture();
+    let model = GgufModel::parse(&bytes).unwrap();
+    let source = dir.join("tiny.gguf");
+    fs::write(&source, &bytes).unwrap();
+    let dataset = dir.join("texts.json");
+    fs::write(&dataset, r#"["abc","dc"]"#).unwrap();
+    let trace = dir.join("logits.jsonl");
+    let result = Command::new(env!("CARGO_BIN_EXE_spark-eval"))
+        .args([
+            "corpus",
+            source.to_str().unwrap(),
+            dataset.to_str().unwrap(),
+            trace.to_str().unwrap(),
+            "cpu",
+        ])
+        .output()
+        .unwrap();
+    assert!(
+        result.status.success(),
+        "{}",
+        String::from_utf8_lossy(&result.stderr)
+    );
+    let records: Vec<serde_json::Value> = fs::read_to_string(&trace)
+        .unwrap()
+        .lines()
+        .map(|s| serde_json::from_str(s).unwrap())
+        .collect();
+    assert_eq!(records.len(), 3);
+    for (i, (prefix, target)) in [(vec![0], 1), (vec![0, 1], 2), (vec![3], 2)]
+        .iter()
+        .enumerate()
+    {
+        let mut fresh = session(&model);
+        fresh.push_tokens(prefix).unwrap();
+        let actual: Vec<f32> = serde_json::from_value(records[i]["logits"].clone()).unwrap();
+        assert_eq!(actual, *fresh.logits.as_ref().unwrap());
+        assert_eq!(records[i]["position"], i);
+        assert_eq!(records[i]["target"], *target);
+    }
+    fs::remove_dir_all(dir).unwrap();
+}

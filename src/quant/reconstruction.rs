@@ -160,6 +160,7 @@ pub fn reconstruct(
     output: &Path,
     budget: u64,
 ) -> Result<serde_json::Value, Box<dyn std::error::Error>> {
+    super::validate_model_budget(budget)?;
     let source = File::open(source_path)?;
     // SAFETY: immutable source remains mapped for all tensor/metadata borrows.
     let mmap = unsafe { memmap2::Mmap::map(&source)? };
@@ -182,12 +183,7 @@ pub fn reconstruct(
     for (i, t) in model.tensors().iter().enumerate() {
         let (data, encoded) = archive.tensor_payload(i);
         let len = if encoded {
-            let f = Frame::parse(data)?;
-            ((data.len() as u64)
-                .checked_add(15)
-                .ok_or("affine alignment overflow")?
-                & !15u64)
-                + f.rows as u64 * 8
+            vector::affine_frame_size(data)? as u64
         } else {
             data.len() as u64
         };
@@ -287,6 +283,13 @@ pub fn refine(
     budget: u64,
     probe_count: usize,
 ) -> Result<serde_json::Value, Box<dyn std::error::Error>> {
+    super::validate_model_budget(budget)?;
+    if output.exists() {
+        return Err("output already exists".into());
+    }
+    if probe_count == 0 {
+        return Err("probe count must be positive".into());
+    }
     let file = File::open(source_path)?;
     // SAFETY: original source is immutable and outlives all tensor borrows.
     let mmap = unsafe { memmap2::Mmap::map(&file)? };
@@ -319,6 +322,9 @@ pub fn refine(
     });
     let device = Arc::new(CudaDevice::init().ok_or("mixed precision probing requires CUDA")?);
     let kernel = crate::backend::cuda::vector::VectorKernel::new(device)?;
+    // Keep only one candidate on the heap. A full 400-projection sweep would
+    // otherwise retain several GB of candidate frames alongside model mappings.
+    let spool = CandidateSpool::new(output)?;
     let mut trained = Vec::new();
     let mut choices = Vec::new();
     let mut reports = Vec::new();
@@ -370,7 +376,9 @@ pub fn refine(
             ],
         });
         reports.push(serde_json::json!({"name":name,"extra_aligned_bytes":cost,"old_measured_projection_relative_error":old_error,"candidate_training":training,"candidate_fit":fit}));
-        trained.push((name.to_owned(), candidate));
+        let path = spool.0.join(format!("{}.vq", trained.len()));
+        fs::write(&path, &candidate)?;
+        trained.push((name.to_owned(), path));
     }
     let base = fs::metadata(archive_path)?.len();
     let allocation = super::budget::allocate(&choices, budget, base, 200_000)?;
@@ -379,7 +387,11 @@ pub fn refine(
     for (i, choice) in allocation.choices.iter().enumerate() {
         if *choice == 1 {
             selected.push(trained[i].0.clone());
-            replacements.insert(trained[i].0.clone(), std::mem::take(&mut trained[i].1));
+            let file = File::open(&trained[i].1)?;
+            // SAFETY: owned spool files are immutable and kept alive through
+            // archive publication. Mappings avoid holding all frames on heap.
+            let mmap = unsafe { memmap2::Mmap::map(&file)? };
+            replacements.insert(trained[i].0.clone(), mmap);
         }
     }
     let size = super::vector_archive::rewrite(
@@ -391,8 +403,22 @@ pub fn refine(
         budget,
     )?;
     Ok(
-        serde_json::json!({"file":output,"complete_bytes":size,"fits_3GB":size<=3_000_000_000,"base_bytes":base,"planned_upper_bound_bytes":allocation.bytes,"selected_higher_precision_tensors":selected,"measured_projection_distortion_objective":allocation.distortion,"allocation":"exact discrete Pareto search over measured 5/6-bit candidate projection distortions; all other tensors and protected originals remain fixed","probes":reports,"quality_status":"allocation calibration scores are not full-model quality; evaluate held-out model logits separately"}),
+        serde_json::json!({"file":output,"complete_bytes":size,"fits_3GB":size<=super::PREFERRED_MODEL_BYTES,"budget_bytes":budget,"fits_budget":size<=budget,"base_bytes":base,"planned_upper_bound_bytes":allocation.bytes,"selected_higher_precision_tensors":selected,"measured_projection_distortion_objective":allocation.distortion,"allocation":"exact discrete Pareto search over measured 5/6-bit candidate projection distortions; all other tensors and protected originals remain fixed","probes":reports,"quality_status":"allocation calibration scores are not full-model quality; evaluate held-out model logits separately"}),
     )
+}
+
+struct CandidateSpool(std::path::PathBuf);
+impl CandidateSpool {
+    fn new(output: &Path) -> Result<Self, std::io::Error> {
+        let path = output.with_extension(format!("candidates.{}", std::process::id()));
+        fs::create_dir(&path)?;
+        Ok(Self(path))
+    }
+}
+impl Drop for CandidateSpool {
+    fn drop(&mut self) {
+        let _ = fs::remove_dir_all(&self.0);
+    }
 }
 
 #[cfg(test)]

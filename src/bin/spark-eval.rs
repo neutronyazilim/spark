@@ -24,7 +24,7 @@ fn output_rate(latencies: &[f64], stopped: bool, seconds: f64) -> (usize, Option
 fn run() -> Result<(), Box<dyn std::error::Error>> {
     let a: Vec<_> = std::env::args().skip(1).collect();
     if a.len() < 3 {
-        return Err("usage: spark-eval tokenize MODEL TEXT.json | trace MODEL TOKENS.json OUTPUT.jsonl [cpu|hybrid] | generate MODEL PROMPT.txt OUTPUT.json [cpu|hybrid] [TOKENS]".into());
+        return Err("usage: spark-eval tokenize MODEL TEXT.json | trace MODEL TOKENS.json OUTPUT.jsonl [cpu|hybrid] | corpus MODEL TEXTS.json OUTPUT.jsonl [cpu|hybrid] | calibrate MODEL TEXTS.json REPORT.json [cpu|hybrid] | generate MODEL PROMPT.txt OUTPUT.json [cpu|hybrid] [TOKENS]".into());
     }
     let file = File::open(&a[1])?;
     // SAFETY: the source file is immutable throughout this command; mapping
@@ -56,11 +56,14 @@ fn run() -> Result<(), Box<dyn std::error::Error>> {
     if backend == "cpu" {
         std::env::set_var("SPARK_NO_CUDA", "1");
     }
+    let eval_context = spark::model::config::ModelConfig::from_gguf(&model)?
+        .context_len
+        .min(512);
     let mut session = InferenceSession::from_model_with_context(
         &model,
         4,
         if backend == "cpu" { Some(0) } else { None },
-        Some(512),
+        Some(eval_context),
     )?;
     let residency=session.transformer.reference_cuda.as_ref().map(|e|json!({"resident_layers":e.resident_layers,"resident_projection_weight_bytes":e.resident_bytes,"total_layers":session.transformer.config.layers,"reserved_vram_headroom_bytes":e.reserved_headroom_bytes,"available_projection_weight_budget_bytes":e.available_weight_budget_bytes}));
     let execution = if session.transformer.reference_cuda.is_some() {
@@ -73,6 +76,78 @@ fn run() -> Result<(), Box<dyn std::error::Error>> {
     let profiling = std::env::var_os("SPARK_EVAL_PROFILE").is_some();
     if profiling {
         session.enable_profile();
+    }
+    if matches!(a[0].as_str(), "calibrate" | "corpus") {
+        let texts: Vec<String> = serde_json::from_reader(File::open(&a[2])?)?;
+        let sequences: Vec<_> = texts
+            .iter()
+            .map(|text| session.tokenizer.encode(text, false))
+            .collect();
+        if sequences.is_empty()
+            || sequences
+                .iter()
+                .any(|tokens| tokens.len() < 2 || tokens.len() > session.context_len())
+        {
+            return Err(
+                "corpus requires nonempty independent sequences of 2..=context tokens".into(),
+            );
+        }
+        let capture = a[0] == "calibrate";
+        if capture {
+            if std::env::var_os("SPARK_VQ_MODEL").is_some() {
+                return Err("calibration teacher must be the original model".into());
+            }
+            let root = std::env::var_os("SPARK_CAPTURE_DIR")
+                .ok_or("calibrate requires SPARK_CAPTURE_DIR")?;
+            let path = std::path::Path::new(&root);
+            if path.exists() && std::fs::read_dir(path)?.next().is_some() {
+                return Err("calibration output directory must be empty; preserve prior datasets separately".into());
+            }
+        }
+        let mut out = if capture {
+            None
+        } else {
+            Some(BufWriter::new(File::create(&a[3])?))
+        };
+        let mut quality = LogitComparison::default();
+        let mut position = 0;
+        let mut reports = Vec::new();
+        for (i, tokens) in sequences.iter().enumerate() {
+            session.reset();
+            let start = Instant::now();
+            if capture {
+                session.push_tokens(tokens)?;
+            } else {
+                for pair in tokens.windows(2) {
+                    session.push_tokens(&pair[..1])?;
+                    let logits = session.logits.as_ref().ok_or("missing native logits")?;
+                    quality.push(logits, logits, pair[1] as usize)?;
+                    serde_json::to_writer(
+                        out.as_mut().unwrap(),
+                        &json!({"position":position,"target":pair[1],"logits":logits}),
+                    )?;
+                    out.as_mut().unwrap().write_all(b"\n")?;
+                    position += 1;
+                }
+            }
+            let seconds = start.elapsed().as_secs_f64();
+            eprintln!(
+                "independent sequence {i}: {} tokens, {seconds:.3}s",
+                tokens.len()
+            );
+            reports.push(json!({"sequence":i,"token_count":tokens.len(),"seconds":seconds}));
+        }
+        if let Some(out) = out.as_mut() {
+            out.flush()?;
+        }
+        let report = json!({"command":a[0],"source":a[1],"dataset":a[2],"backend":backend,"execution":execution,"residency":residency,"compressed_archive":std::env::var("SPARK_VQ_MODEL").ok(),"independent_sequences":reports,"scored_positions":position,"self_comparison":if capture {None}else{Some(quality.report()?)},"scope":"native teacher forcing with state reset per independent sequence; self-comparison is not evidence of candidate quality; compare original/candidate traces separately"});
+        let path = if capture {
+            a[3].clone()
+        } else {
+            format!("{}.summary.json", a[3])
+        };
+        serde_json::to_writer_pretty(File::create(path)?, &report)?;
+        return Ok(());
     }
     if a[0] == "generate" {
         let prompt = std::fs::read_to_string(&a[2])?;

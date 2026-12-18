@@ -17,8 +17,13 @@ trailer is separate from the lowercase Turkish subject.
 Do not rewrite existing commits or push without explicit authorization. Preserve
 pre-existing uncommitted changes when staging and committing new work.
 
-For the active PTQ/VQ research backend, keep VRAM headroom within 200–300 MB
-(decimal bytes), defaulting to 256 MiB (268,435,456 bytes). Query available VRAM
-after context, modules and execution buffers exist. Record actual layer residency
+The preferred complete serialized model size is 3,000,000,000 bytes. The user
+permits up to 3,300,000,000 bytes when this meaningfully improves quality; count
+metadata, protected tensors and alignment. This allowance concerns model size,
+not additional VRAM headroom. Preserve compatibility with a 4 GB GPU.
+
+For the active PTQ/VQ research backend, retain separate default VRAM headroom of
+256 MiB (268,435,456 bytes). Query available VRAM after context, modules and
+execution buffers exist. Record actual layer residency
 and competing resource usage rather than treating partial offload as full GPU
 residency. Do not disrupt unrelated applications to improve benchmark results.

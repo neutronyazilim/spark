@@ -17,7 +17,9 @@ fn learned_vector_fused_gpu_matches_scalar_for_all_index_widths() {
             &[0.1, -0.1, 0.0, 0.5, -0.25],
         )
         .unwrap();
-        for bytes in [bytes, affine] {
+        let composed =
+            spark::quant::vector::affine_frame(&affine, &[0.75; 5], &[0.125; 5]).unwrap();
+        for bytes in [bytes, affine, composed] {
             let frame = Frame::parse(&bytes).unwrap();
             let input: Vec<f32> = (0..1408).map(|i| ((i % 71) as f32 - 31.0) / 23.0).collect();
             let mut expected = [0.0; 5];

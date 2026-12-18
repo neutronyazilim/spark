@@ -22,8 +22,8 @@ impl Drop for Buffer {
         self.device.free(self.ptr);
     }
 }
-// The user authorized 200–300 MB of VRAM headroom. Clamp explicit overrides
-// as well as defaults so later runs cannot silently reserve a larger budget.
+// This research backend keeps a separate bounded execution reserve. The
+// serialized model allowance (up to 3.3 GB) is independent of this headroom.
 fn reserve_bytes(value: Option<&str>) -> usize {
     value
         .and_then(|v| v.parse::<usize>().ok())
@@ -231,7 +231,7 @@ impl ReferenceEngine {
 mod budget_tests {
     use super::reserve_bytes;
     #[test]
-    fn requested_vram_headroom_stays_in_authorized_range() {
+    fn research_vram_headroom_remains_separate_from_model_budget() {
         assert_eq!(reserve_bytes(None), 268_435_456);
         assert_eq!(reserve_bytes(Some("1024")), 300_000_000);
         assert_eq!(reserve_bytes(Some("1")), 200_000_000);
