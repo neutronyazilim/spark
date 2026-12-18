@@ -1,0 +1,7 @@
+{
+  "repository": "prism-ml/Ternary-Bonsai-2.5-27B-GGUF",
+  "revision": "28a7093cc25bc151cc2b284c5570f12ce343fdcf",
+  "file": "Ternary-Bonsai-2.5-27B-PTQ1_0.gguf",
+  "content_range": "bytes 0-16777215/5993834848",
+  "header_bytes": 16777216
+}

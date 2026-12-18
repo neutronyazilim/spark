@@ -1,0 +1,85 @@
+{
+  "revision": "28a7093cc25bc151cc2b284c5570f12ce343fdcf",
+  "files": [
+    {
+      "rfilename": "Ternary-Bonsai-2.5-27B-PQ2_0-mtp.gguf",
+      "blobId": "69254171458b808073fbda9285e9366297cd6c2f",
+      "size": 7492338944,
+      "lfs": {
+        "sha256": "ededc9fc0a8a6a8dd30914d107b2d2ce7674d789f1d05a1a481f240609aa6c23",
+        "size": 7492338944,
+        "pointerSize": 135
+      }
+    },
+    {
+      "rfilename": "Ternary-Bonsai-2.5-27B-PQ2_0.gguf",
+      "blobId": "a6f46190dff426d1303e8e875fd98c1701a01bf2",
+      "size": 7253354848,
+      "lfs": {
+        "sha256": "103a11c94324029d8bae3f8152f30bba414730064cfb77438f8589db72e1aa85",
+        "size": 7253354848,
+        "pointerSize": 135
+      }
+    },
+    {
+      "rfilename": "Ternary-Bonsai-2.5-27B-PTQ1_0-mtp.gguf",
+      "blobId": "d87ad3e728e5d3496fc68a61ee537ac9b1418f30",
+      "size": 6232818944,
+      "lfs": {
+        "sha256": "e0fc5f3d47b9c926d52677d303b19df356a2376614b3e1cb9973865fc04ca431",
+        "size": 6232818944,
+        "pointerSize": 135
+      }
+    },
+    {
+      "rfilename": "Ternary-Bonsai-2.5-27B-PTQ1_0.gguf",
+      "blobId": "a5e613a8d50a3414945ff671e552e4445be8eb5d",
+      "size": 5993834848,
+      "lfs": {
+        "sha256": "929560ec9d37cf3cadd4b00cc87b51c570082a628dd830b4692dc0b2ed18dbbe",
+        "size": 5993834848,
+        "pointerSize": 135
+      }
+    },
+    {
+      "rfilename": "Ternary-Bonsai-2.5-27B-Q2_0-mtp.gguf",
+      "blobId": "9fceaf77b53125f43fa7da17a9535745a0c8c8c3",
+      "size": 7912178944,
+      "lfs": {
+        "sha256": "b0f83de8481c3200c529aef5fb495dbfedf2a4a3f017f7a3ea0a69c67be1d306",
+        "size": 7912178944,
+        "pointerSize": 135
+      }
+    },
+    {
+      "rfilename": "Ternary-Bonsai-2.5-27B-Q2_0.gguf",
+      "blobId": "cc72a3acb38c5cd6c19aecaf5567b912fff442c8",
+      "size": 7673194848,
+      "lfs": {
+        "sha256": "84496171ca79d4d33fb45612a2afd8303ec494baf916281023b7dc9cb3b3b9fa",
+        "size": 7673194848,
+        "pointerSize": 135
+      }
+    },
+    {
+      "rfilename": "Ternary-Bonsai-2.5-27B-mmproj-BF16.gguf",
+      "blobId": "fe3f1d0119708de49e8d3166013238229535fa97",
+      "size": 931145856,
+      "lfs": {
+        "sha256": "e287342d92332fa3577ed1d42e921dac9370c08da58ba9337fa450f6cc76cfd7",
+        "size": 931145856,
+        "pointerSize": 134
+      }
+    },
+    {
+      "rfilename": "Ternary-Bonsai-2.5-27B-mmproj-Q8_0.gguf",
+      "blobId": "19ca9905c6e3ddcd06960506f4d1bf19613ce169",
+      "size": 629246976,
+      "lfs": {
+        "sha256": "6807ede61d570bb86ba34b756a0fa109edc33668604de867c6ea6d8f1d631903",
+        "size": 629246976,
+        "pointerSize": 134
+      }
+    }
+  ]
+}

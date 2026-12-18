@@ -1,0 +1,7 @@
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.37s
+     Running tests/cuda_ternary.rs (target/debug/build/spark/c1b963528a8b952f/out/cuda_ternary-c1b963528a8b952f)
+
+running 1 test
+test cuda_q1_q2_and_ptq1_match_scalar_multiblock_reference ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.33s

@@ -1,0 +1,21 @@
+{
+  "model_bytes": 5993834848,
+  "ternary_tensors_scanned": 402,
+  "ternary_weights_scanned": 26869760000,
+  "counts_minus_zero_plus": [
+    9042618786,
+    8802265084,
+    9024876130
+  ],
+  "zero_fraction": 0.3275900150950362,
+  "weighted_per_tensor_entropy_bits_per_trit": 1.5848460606340393,
+  "weighted_adjacent_conditional_bits_per_trit": 1.5848018864249547,
+  "original_scale_bytes": 419840000,
+  "raw_f32_tensor_bytes": 104953856,
+  "empirical_iid_trit_plus_original_scales_bytes": 5742894160.77276,
+  "empirical_iid_with_f32_and_gguf_header_bytes": 5858969008.77276,
+  "sq0_8_lossless_complete_bytes": 6256371200,
+  "sq0_8_vs_original_ratio": 1.0438010653709624,
+  "fits_3GB": false,
+  "note": "Empirical entropy models are diagnostics, not universal compression bounds. SQ cost includes every serialized byte. No Bonsai end-to-end quality or generation performance has been established."
+}

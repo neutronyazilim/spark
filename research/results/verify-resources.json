@@ -1,0 +1,5 @@
+{
+  "wall_seconds": 135.4177070480073,
+  "max_rss_kib": 4475848,
+  "note": "Complete offline source/container equality verification, not model inference."
+}

@@ -1,0 +1,6 @@
+[36m[spark] Hybrid Layer Offloading: 24/24 layers on GPU VRAM (~192.0 MB)[0m
+[32m[spark] GPU Acceleration Active: NVIDIA GeForce RTX 3050 Laptop GPU[0m
+threads: 4
+threads: 4
+prefill: 13 tokens, 241.54 tok/s, 0.05s
+decode: 28 tokens, 270.47 tok/s, 0.10s

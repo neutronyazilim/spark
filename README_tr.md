@@ -157,8 +157,8 @@ Derlenmiş binary ile:
 ```
 
 Sohbetten `exit`, `quit` veya `Ctrl+D` ile çıkılır. Önceki turlar aynı KV-cache
-üzerinde tutulur; context sınırı dolduğunda motor uyarı verip yeni bir sohbet
-cache'i başlatır.
+üzerinde tutulur; context sınırı dolduğunda motor uyarı verir ve geçmişi korur.
+Geçmişi temizlemek için açıkça yeni bir sohbet başlatın.
 
 ### OpenAI-compatible HTTP API
 
@@ -246,10 +246,10 @@ OpenCode V2 için proje veya global `opencode.jsonc` yapılandırması:
 OpenCode'u sunucuyla aynı anahtarla başlatın:
 `SPARK_API_KEY=local-dev-key opencode`. Authentication istemiyorsanız hem sunucudan anahtarı hem de
 yapılandırmadaki `apiKey` ve `env` satırlarını kaldırabilirsiniz. OpenCode'un
-büyük system prompt ve tool şemaları 4 GB kartın 1024-token context sınırını
-aşarsa Spark kısa bir coding-agent talimatını, temel araçları ve en yeni
-mesajları koruyarak prompt'u otomatik sıkıştırır. Bu davranışı kapatmak için
-`SPARK_NO_PROMPT_COMPACTION=1` kullanın. Daha fazla VRAM varsa
+system prompt ve tool şemaları etkin context sınırını aşarsa Spark isteği reddeder;
+içeriği otomatik olarak silmez. API çağrısında `"allow_prompt_compaction": true`
+verilirse eski mesajların çıkarılmasına ve araçların sadeleştirilmesine izin verilir.
+`SPARK_NO_PROMPT_COMPACTION=1` bu isteğe bağlı davranışı da kapatır. Daha fazla VRAM varsa
 `SPARK_QWEN35_GPU_CONTEXT` değerini yükseltebilirsiniz.
 
 Saf generation benchmark'ı:
@@ -406,3 +406,9 @@ komutlarını çalıştırın. Arch Linux/AUR için kökteki `PKGBUILD` dosyası
 
 Bu proje [MIT Lisansı](LICENSE) altında sunulur. Model dosyalarının lisansını ve
 dağıtım koşullarını ayrıca kontrol edin.
+
+## Bonsai 2.5 araştırması
+
+Tensor denetimi, kayıpsız SQ0_8 dönüşümü ve sıkıştırılmış PTX doğrulaması için
+[araştırma belgelerine](research/README.md) bakın. Tam model çıkarımı ve
+3 GB / 40–45 tok/s hedefleri henüz doğrulanmamıştır.

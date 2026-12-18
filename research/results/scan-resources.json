@@ -1,0 +1,5 @@
+{
+  "wall_seconds": 131.89528523999616,
+  "max_child_rss_kib": 1989080,
+  "note": "Offline full tensor scan and size planning, not inference. RSS includes mapped source pages; child maximum may include the preceding release build."
+}

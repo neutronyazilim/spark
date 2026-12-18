@@ -1,0 +1,155 @@
+{
+  "schema_version": 1,
+  "model": "Ternary-Bonsai-2.5-27B-PTQ1_0.gguf",
+  "sha256": "929560ec9d37cf3cadd4b00cc87b51c570082a628dd830b4692dc0b2ed18dbbe",
+  "contexts": [
+    {
+      "context_tokens": 512,
+      "status": "not_run",
+      "reason": "Plain Bonsai baseline initialization fails on blk.0.ssm_alpha.weight (FP32 matrix unsupported); release-specific Hadamard and tokenizer parity also unvalidated.",
+      "measurements": {
+        "prompt_tokens_per_second": null,
+        "time_to_first_token_seconds": null,
+        "accepted_output_tokens_per_second": null,
+        "median_inter_token_ms": null,
+        "p95_inter_token_ms": null,
+        "peak_vram_bytes": null,
+        "steady_vram_bytes": null,
+        "peak_host_ram_bytes": null,
+        "pcie_transfer_bytes": null,
+        "gpu_utilization_percent": null,
+        "effective_memory_bandwidth_bytes_per_second": null,
+        "speculative_acceptance_rate": null,
+        "gpu_temperature_celsius": null,
+        "gpu_power_watts": null
+      }
+    },
+    {
+      "context_tokens": 2048,
+      "status": "not_run",
+      "reason": "Plain Bonsai baseline initialization fails on blk.0.ssm_alpha.weight (FP32 matrix unsupported); release-specific Hadamard and tokenizer parity also unvalidated.",
+      "measurements": {
+        "prompt_tokens_per_second": null,
+        "time_to_first_token_seconds": null,
+        "accepted_output_tokens_per_second": null,
+        "median_inter_token_ms": null,
+        "p95_inter_token_ms": null,
+        "peak_vram_bytes": null,
+        "steady_vram_bytes": null,
+        "peak_host_ram_bytes": null,
+        "pcie_transfer_bytes": null,
+        "gpu_utilization_percent": null,
+        "effective_memory_bandwidth_bytes_per_second": null,
+        "speculative_acceptance_rate": null,
+        "gpu_temperature_celsius": null,
+        "gpu_power_watts": null
+      }
+    },
+    {
+      "context_tokens": 8192,
+      "status": "not_run",
+      "reason": "Plain Bonsai baseline initialization fails on blk.0.ssm_alpha.weight (FP32 matrix unsupported); release-specific Hadamard and tokenizer parity also unvalidated.",
+      "measurements": {
+        "prompt_tokens_per_second": null,
+        "time_to_first_token_seconds": null,
+        "accepted_output_tokens_per_second": null,
+        "median_inter_token_ms": null,
+        "p95_inter_token_ms": null,
+        "peak_vram_bytes": null,
+        "steady_vram_bytes": null,
+        "peak_host_ram_bytes": null,
+        "pcie_transfer_bytes": null,
+        "gpu_utilization_percent": null,
+        "effective_memory_bandwidth_bytes_per_second": null,
+        "speculative_acceptance_rate": null,
+        "gpu_temperature_celsius": null,
+        "gpu_power_watts": null
+      }
+    },
+    {
+      "context_tokens": 32768,
+      "status": "not_run",
+      "reason": "Plain Bonsai baseline initialization fails on blk.0.ssm_alpha.weight (FP32 matrix unsupported); release-specific Hadamard and tokenizer parity also unvalidated.",
+      "measurements": {
+        "prompt_tokens_per_second": null,
+        "time_to_first_token_seconds": null,
+        "accepted_output_tokens_per_second": null,
+        "median_inter_token_ms": null,
+        "p95_inter_token_ms": null,
+        "peak_vram_bytes": null,
+        "steady_vram_bytes": null,
+        "peak_host_ram_bytes": null,
+        "pcie_transfer_bytes": null,
+        "gpu_utilization_percent": null,
+        "effective_memory_bandwidth_bytes_per_second": null,
+        "speculative_acceptance_rate": null,
+        "gpu_temperature_celsius": null,
+        "gpu_power_watts": null
+      }
+    },
+    {
+      "context_tokens": 65536,
+      "status": "not_run",
+      "reason": "Plain Bonsai baseline initialization fails on blk.0.ssm_alpha.weight (FP32 matrix unsupported); release-specific Hadamard and tokenizer parity also unvalidated.",
+      "measurements": {
+        "prompt_tokens_per_second": null,
+        "time_to_first_token_seconds": null,
+        "accepted_output_tokens_per_second": null,
+        "median_inter_token_ms": null,
+        "p95_inter_token_ms": null,
+        "peak_vram_bytes": null,
+        "steady_vram_bytes": null,
+        "peak_host_ram_bytes": null,
+        "pcie_transfer_bytes": null,
+        "gpu_utilization_percent": null,
+        "effective_memory_bandwidth_bytes_per_second": null,
+        "speculative_acceptance_rate": null,
+        "gpu_temperature_celsius": null,
+        "gpu_power_watts": null
+      }
+    },
+    {
+      "context_tokens": 131072,
+      "status": "not_run",
+      "reason": "Plain Bonsai baseline initialization fails on blk.0.ssm_alpha.weight (FP32 matrix unsupported); release-specific Hadamard and tokenizer parity also unvalidated.",
+      "measurements": {
+        "prompt_tokens_per_second": null,
+        "time_to_first_token_seconds": null,
+        "accepted_output_tokens_per_second": null,
+        "median_inter_token_ms": null,
+        "p95_inter_token_ms": null,
+        "peak_vram_bytes": null,
+        "steady_vram_bytes": null,
+        "peak_host_ram_bytes": null,
+        "pcie_transfer_bytes": null,
+        "gpu_utilization_percent": null,
+        "effective_memory_bandwidth_bytes_per_second": null,
+        "speculative_acceptance_rate": null,
+        "gpu_temperature_celsius": null,
+        "gpu_power_watts": null
+      }
+    },
+    {
+      "context_tokens": 262144,
+      "status": "not_run",
+      "reason": "Plain Bonsai baseline initialization fails on blk.0.ssm_alpha.weight (FP32 matrix unsupported); release-specific Hadamard and tokenizer parity also unvalidated.",
+      "measurements": {
+        "prompt_tokens_per_second": null,
+        "time_to_first_token_seconds": null,
+        "accepted_output_tokens_per_second": null,
+        "median_inter_token_ms": null,
+        "p95_inter_token_ms": null,
+        "peak_vram_bytes": null,
+        "steady_vram_bytes": null,
+        "peak_host_ram_bytes": null,
+        "pcie_transfer_bytes": null,
+        "gpu_utilization_percent": null,
+        "effective_memory_bandwidth_bytes_per_second": null,
+        "speculative_acceptance_rate": null,
+        "gpu_temperature_celsius": null,
+        "gpu_power_watts": null
+      }
+    }
+  ],
+  "note": "Only the default-context initialization was attempted. Other rows report unrun work, not successful or attempted context benchmarks. No short-context extrapolation."
+}

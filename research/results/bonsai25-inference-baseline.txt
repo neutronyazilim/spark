@@ -1,0 +1,1 @@
+error: tensor blk.0.ssm_alpha.weight has unsupported ggml_type 0

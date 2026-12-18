@@ -161,7 +161,7 @@ Interactive chat:
 
 Exit the chat with `exit`, `quit`, or `Ctrl+D`. Previous turns are retained in
 the same KV cache; when the context limit is reached, the engine displays a
-warning and starts a new chat cache.
+warning and retains the conversation. Start a new chat explicitly to clear it.
 
 ### OpenAI-compatible HTTP API
 
@@ -250,11 +250,11 @@ Project or global `opencode.jsonc` configuration for OpenCode V2:
 Start OpenCode with the same key as the server:
 `SPARK_API_KEY=local-dev-key opencode`. If you do not want authentication,
 remove the key from the server as well as the `apiKey` and `env` lines from the
-configuration. If OpenCode's large system prompt and tool schemas exceed the
-1024-token context limit on a 4 GB GPU, Spark automatically compacts the prompt
-while retaining a concise coding-agent instruction, essential tools, and the
-most recent messages. Use `SPARK_NO_PROMPT_COMPACTION=1` to disable this
-behavior. If more VRAM is available, increase `SPARK_QWEN35_GPU_CONTEXT`.
+configuration. If OpenCode's system prompt and tool schemas exceed the active context limit,
+Spark rejects the request and retains its content. API callers can explicitly
+request content compaction with `"allow_prompt_compaction": true`; this can drop
+older messages and simplify tools. `SPARK_NO_PROMPT_COMPACTION=1` disables even
+that opt-in behavior. If more VRAM is available, increase `SPARK_QWEN35_GPU_CONTEXT`.
 
 Pure generation benchmark:
 
@@ -415,3 +415,9 @@ For Arch Linux/AUR, the root `PKGBUILD` installs the `spark-llm-git` package as
 
 This project is provided under the [MIT License](LICENSE). Check model files'
 licenses and distribution terms separately.
+
+## Bonsai 2.5 research
+
+Native tensor audit, lossless SQ0_8 conversion, compressed PTX validation and
+quality-comparison tools are documented in [research/README.md](research/README.md).
+Full Bonsai 2.5 inference and the 3 GB / 40–45 tok/s targets remain unproven.
