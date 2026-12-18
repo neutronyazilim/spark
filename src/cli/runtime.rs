@@ -97,7 +97,19 @@ impl<'a> InferenceSession<'a> {
                 + max_inter * 2
         };
 
-        let (cuda, qwen35_cuda) = if config.is_qwen35 {
+        let mut reference_cuda=None;
+        let is_prism_reference=config.is_qwen35 && matches!(weights.token_embedding,crate::model::weights::QuantizedMatrix::PTQ1(_));
+        let (cuda, qwen35_cuda) = if is_prism_reference {
+            if gpu_layers != Some(0) {
+                if let Some(device)=CudaDevice::init(){
+                    match crate::backend::cuda::reference::ReferenceEngine::upload(Arc::new(device),&weights,gpu_layers){
+                        Ok(engine)=>{eprintln!("[spark] original PTQ baseline: {} layers and output head resident, {} weight bytes; remaining tensors execute on CPU",engine.resident_layers,engine.resident_bytes);reference_cuda=Some(engine);},
+                        Err(error)=>eprintln!("[spark] PTQ reference GPU initialization failed ({error}); using CPU"),
+                    }
+                }
+            }
+            (None,None)
+        } else if config.is_qwen35 {
             let qwen_cuda = if let Some(device) = CudaDevice::init() {
                 let dev_name = device.name.clone();
                 let dev_arc = Arc::new(device);
@@ -144,6 +156,7 @@ impl<'a> InferenceSession<'a> {
         Ok(Self {
             tokenizer,
             transformer: Transformer {
+                reference_cuda,
                 config,
                 weights,
                 pool,
@@ -199,6 +212,7 @@ impl<'a> InferenceSession<'a> {
     }
 
     pub fn push_tokens(&mut self, tokens: &[u32]) -> Result<Duration, GgufError> {
+        if tokens.is_empty() { return Ok(Duration::ZERO); }
         let end = self
             .position
             .checked_add(tokens.len())
@@ -210,6 +224,14 @@ impl<'a> InferenceSession<'a> {
             )));
         }
         let started = Instant::now();
+        // position counts emitted tokens as well as cached tokens. A sampled
+        // token remains pending until the next forward, at position - 1.
+        if self.logits.is_none() {
+            if let Some(pending) = self.last_token {
+                let logits = self.transformer.forward_token(pending, self.position.checked_sub(1).ok_or_else(|| GgufError::InvalidFormat("pending token without a position".into()))?, &mut self.cache, &mut self.arena, self.profile.as_mut()).map_err(GgufError::InvalidFormat)?;
+                self.logits = Some(logits.to_vec());
+            }
+        }
         for &token in tokens {
             let profiler = self.profile.as_mut();
             let logits = self
@@ -238,6 +260,7 @@ impl<'a> InferenceSession<'a> {
         &mut self,
         sampler: &mut Sampler,
     ) -> Result<(u32, bool, Duration), GgufError> {
+        if self.position >= self.context_len() { return Err(GgufError::InvalidArgument("context limit reached".into())); }
         let rng_seed = sampler.next_random();
         let temperature = sampler.temperature;
         let top_p = sampler.top_p;
@@ -262,7 +285,7 @@ impl<'a> InferenceSession<'a> {
                 self.transformer
                     .forward_token_and_sample(
                         prev,
-                        self.position,
+                        self.position - 1,
                         &mut self.cache,
                         &mut self.arena,
                         temperature,
@@ -277,7 +300,7 @@ impl<'a> InferenceSession<'a> {
                     .transformer
                     .forward_token(
                         prev,
-                        self.position,
+                        self.position - 1,
                         &mut self.cache,
                         &mut self.arena,
                         profiler,

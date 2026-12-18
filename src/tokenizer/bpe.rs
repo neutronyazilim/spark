@@ -1,3 +1,4 @@
+use std::collections::HashMap;
 use crate::loader::gguf::{GgufError, GgufModel};
 
 pub const QWEN_IM_END_TOKEN_ID: u32 = 151_645;
@@ -5,6 +6,9 @@ pub const QWEN_IM_END_TOKEN_ID: u32 = 151_645;
 #[derive(Debug)]
 pub struct BpeTokenizer {
     vocab: Vec<String>,
+    vocab_index: HashMap<String,u32>,
+    merge_index: HashMap<(String,String),usize>,
+    pretokenizer: Option<fancy_regex::Regex>,
     merges: Vec<(String, String)>,
     bos_token: Option<u32>,
     eos_token: Option<u32>,
@@ -45,7 +49,7 @@ impl BpeTokenizer {
             .metadata_value("tokenizer.ggml.merges")
             .and_then(|value| value.array_strings())
             .ok_or_else(|| GgufError::InvalidFormat("missing tokenizer merges".into()))?;
-        let merges = merge_strings
+        let merges: Vec<(String,String)> = merge_strings
             .into_iter()
             .filter_map(|merge| {
                 let (left, right) = merge.split_once(' ')?;
@@ -68,7 +72,14 @@ impl BpeTokenizer {
             .map(|(index, token)| (token.clone(), index as u32))
             .collect();
         special_tokens.sort_unstable_by_key(|token| std::cmp::Reverse(token.0.len()));
+        let vocab_index=vocab.iter().enumerate().fold(HashMap::new(),|mut m,(i,s)|{m.entry(s.clone()).or_insert(i as u32);m});
+        let merge_index=merges.into_iter().enumerate().fold(HashMap::new(),|mut m,(i,p)|{m.entry(p).or_insert(i);m});
+        let merges=Vec::new();
+        let pretokenizer=if model.metadata_value("tokenizer.ggml.pre").and_then(|v|v.as_str())==Some("qwen35"){
+            Some(fancy_regex::Regex::new(r"(?i:'s|'t|'re|'ve|'m|'ll|'d)|[^\r\n\p{L}\p{N}]?[\p{L}\p{M}]+|\p{N}| ?[^\s\p{L}\p{M}\p{N}]+[\r\n]*|\s*[\r\n]+|\s+(?!\S)|\s+").map_err(|e|GgufError::InvalidFormat(format!("invalid qwen35 pretokenizer: {e}")))?)
+        }else{None};
         Ok(Self {
+            vocab_index,merge_index,pretokenizer,
             vocab,
             merges,
             bos_token: metadata_id(model, "tokenizer.ggml.bos_token_id"),
@@ -135,6 +146,16 @@ impl BpeTokenizer {
 
     fn encode_text(&self, text: &str) -> Vec<u32> {
         let mut ids = Vec::new();
+        if let Some(regex)=&self.pretokenizer{
+            let mut end=0;
+            for piece in regex.find_iter(text){
+                let piece=piece.expect("trusted qwen35 splitting expression exceeded matcher limits");
+                assert_eq!(piece.start(),end,"pretokenizer must cover every input byte");
+                ids.extend(self.encode_segment(piece.as_str()));end=piece.end();
+            }
+            assert_eq!(end,text.len(),"pretokenizer must not discard trailing input");return ids;
+        }
+
         let mut segment = String::new();
         let mut kind = SegmentKind::None;
 
@@ -166,23 +187,24 @@ impl BpeTokenizer {
         let mut ids = Vec::with_capacity(symbols.len());
         while symbols.len() > 1 {
             let mut best: Option<(usize, usize)> = None;
-            for (rank, (left, right)) in self.merges.iter().enumerate() {
-                for index in 0..symbols.len() - 1 {
-                    if symbols[index] == *left
-                        && symbols[index + 1] == *right
-                        && best.is_none_or(|(best_rank, _)| rank < best_rank)
-                    {
-                        best = Some((rank, index));
+            if !self.merge_index.is_empty(){
+                for index in 0..symbols.len()-1{
+                    if let Some(&rank)=self.merge_index.get(&(symbols[index].clone(),symbols[index+1].clone())){
+                        if best.is_none_or(|(r,_)|rank<r){best=Some((rank,index));}
                     }
                 }
+            }else{
+                for(rank,(left,right))in self.merges.iter().enumerate(){for index in 0..symbols.len()-1{
+                    if symbols[index]==*left && symbols[index+1]==*right && best.is_none_or(|(r,_)|rank<r){best=Some((rank,index));}
+                }}
             }
             let Some((_, index)) = best else { break };
             let merged = symbols[index].clone() + &symbols[index + 1];
             symbols.splice(index..=index + 1, [merged]);
         }
         for symbol in symbols {
-            if let Some(id) = self.vocab.iter().position(|vocab| vocab == &symbol) {
-                ids.push(id as u32);
+            if let Some(id) = self.vocab_index.get(&symbol).copied().or_else(|| if self.vocab_index.is_empty(){self.vocab.iter().position(|v|v==&symbol).map(|i|i as u32)}else{None}) {
+                ids.push(id);
             } else {
                 for character in symbol.chars() {
                     if let Some(id) = self
@@ -291,6 +313,7 @@ mod tests {
     #[test]
     fn special_chat_tokens_are_kept_as_single_tokens() {
         let tokenizer = BpeTokenizer {
+            vocab_index: Default::default(),merge_index: Default::default(),pretokenizer:None,
             vocab: vec![
                 "<|im_start|>".into(),
                 "<|im_end|>".into(),
@@ -320,6 +343,7 @@ mod tests {
     #[test]
     fn qwen_im_end_id_is_always_a_stop_token() {
         let tokenizer = BpeTokenizer {
+            vocab_index: Default::default(),merge_index: Default::default(),pretokenizer:None,
             vocab: Vec::new(),
             merges: Vec::new(),
             bos_token: None,
@@ -335,7 +359,7 @@ mod tests {
         let mut vocab = vec![String::new(); QWEN_IM_END_TOKEN_ID as usize + 1];
         vocab[QWEN_IM_END_TOKEN_ID as usize] = "ordinary text".into();
         vocab[42] = "<|im_end|>".into();
-        let tokenizer = BpeTokenizer { vocab, merges: Vec::new(), bos_token: None,
+        let tokenizer = BpeTokenizer { vocab_index: Default::default(),merge_index: Default::default(),pretokenizer:None, vocab, merges: Vec::new(), bos_token: None,
             eos_token: Some(43), add_bos_token: false, special_tokens: Vec::new() };
         assert!(!tokenizer.is_stop_token(QWEN_IM_END_TOKEN_ID));
         assert!(tokenizer.is_stop_token(42));

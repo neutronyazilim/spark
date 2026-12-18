@@ -6,6 +6,7 @@ default-run = "spark"
 license = "MIT"
 
 [dependencies]
+fancy-regex = "0.19"
 memmap2 = "0.9"
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"

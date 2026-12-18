@@ -132,6 +132,7 @@ impl TernaryMatrix<'_> {
 
 #[derive(Debug, Clone, Copy)]
 pub struct PTQ1Matrix<'a> {
+    pub rotation: Option<super::hadamard::Rotation<'a>>,
     pub bytes: &'a [u8],
     pub rows: usize,
     pub cols: usize,
@@ -144,6 +145,11 @@ impl PTQ1Matrix<'_> {
     }
 
     pub fn gemv(&self, input: &[f32], output: &mut [f32]) -> Result<(), GemvError> {
+        if input.len() != self.cols { return Err(GemvError::ActivationLength{expected:self.cols,actual:input.len()}); }
+        let transformed;
+        let input = if let Some(rotation) = self.rotation.filter(|r| !r.inverse) {
+            let mut x = input.to_vec(); rotation.apply(&mut x).expect("validated rotation dimensions"); transformed=x; &transformed
+        } else {input};
         let rows = self.rows.min(output.len());
         crate::kernel::ternary::gemv_ptq1_0(self.blocks(), input, &mut output[..rows], self.cols / 128);
         Ok(())
@@ -156,6 +162,11 @@ impl PTQ1Matrix<'_> {
         pool: &ThreadPool,
         profile: Option<&mut ProfileStats>,
     ) -> Result<(), GemvError> {
+        if input.len() != self.cols { return Err(GemvError::ActivationLength{expected:self.cols,actual:input.len()}); }
+        let transformed;
+        let input = if let Some(rotation) = self.rotation.filter(|r| !r.inverse) {
+            let mut x = input.to_vec(); rotation.apply(&mut x).expect("validated rotation dimensions"); transformed=x; &transformed
+        } else {input};
         let rows = self.rows.min(output.len());
         pool.gemv_ptq1_0(self.blocks(), input, &mut output[..rows], self.cols, profile);
         Ok(())
@@ -164,6 +175,7 @@ impl PTQ1Matrix<'_> {
 
 #[derive(Debug, Clone, Copy)]
 pub enum QuantizedMatrix<'a> {
+    F32(F32Matrix<'a>),
     Q1(Q1Matrix<'a>),
     Q8(Q8Matrix<'a>),
     Q4(Q4Matrix<'a>),
@@ -174,6 +186,7 @@ pub enum QuantizedMatrix<'a> {
 impl<'a> QuantizedMatrix<'a> {
     pub fn rows(&self) -> usize {
         match self {
+            Self::F32(m) => m.rows,
             Self::Q1(m) => m.rows,
             Self::Q8(m) => m.rows,
             Self::Q4(m) => m.rows,
@@ -184,6 +197,7 @@ impl<'a> QuantizedMatrix<'a> {
 
     pub fn cols(&self) -> usize {
         match self {
+            Self::F32(m) => m.cols,
             Self::Q1(m) => m.cols,
             Self::Q8(m) => m.cols,
             Self::Q4(m) => m.cols,
@@ -194,6 +208,7 @@ impl<'a> QuantizedMatrix<'a> {
 
     pub fn raw_bytes(&self) -> &'a [u8] {
         match self {
+            Self::F32(m) => m.bytes,
             Self::Q1(m) => m.bytes,
             Self::Q8(m) => m.bytes,
             Self::Q4(m) => m.bytes,
@@ -222,6 +237,7 @@ impl<'a> QuantizedMatrix<'a> {
         profile: Option<&mut ProfileStats>,
     ) -> Result<(), GemvError> {
         match self {
+            Self::F32(m) => m.gemv(input, output),
             Self::Q1(m) => m.gemv_parallel(input, output, pool, profile),
             Self::Q8(m) => m.gemv_parallel(input, output, pool, profile),
             Self::Q4(m) => m.gemv_parallel(input, output, pool, profile),
@@ -239,6 +255,7 @@ pub struct F32Vector<'a> {
 
 impl F32Vector<'_> {
     pub fn values(&self) -> &[f32] {
+        if self.len == 0 { return &[]; }
         unsafe { std::slice::from_raw_parts(self.bytes.as_ptr().cast(), self.len) }
     }
 }
@@ -251,6 +268,13 @@ pub struct F32Matrix<'a> {
 }
 
 impl F32Matrix<'_> {
+    pub fn raw_row(&self,row:usize)->&[u8]{&self.bytes[row*self.cols*4..(row+1)*self.cols*4]}
+    pub fn gemv(&self,input:&[f32],output:&mut[f32])->Result<(),GemvError>{
+        if input.len()!=self.cols{return Err(GemvError::ActivationLength{expected:self.cols,actual:input.len()})}
+        if output.len()!=self.rows{return Err(GemvError::OutputLength{expected:self.rows,actual:output.len()})}
+        for(row,y)in self.bytes.chunks_exact(self.cols*4).zip(output){*y=row.as_chunks::<4>().0.iter().zip(input).fold(0.0,|sum,(raw,&x)|f32::from_le_bytes(*raw).mul_add(x,sum));}Ok(())
+    }
+
     pub fn values(&self) -> &[f32] {
         unsafe { std::slice::from_raw_parts(self.bytes.as_ptr().cast(), self.rows * self.cols) }
     }
@@ -390,6 +414,7 @@ impl<'a> LayerWeights<'a> {
 
 #[derive(Debug)]
 pub struct ModelWeights<'a> {
+    pub gdn_v_grouped: bool,
     pub token_embedding: QuantizedMatrix<'a>,
     pub output: QuantizedMatrix<'a>,
     pub final_norm: F32Vector<'a>,
@@ -399,6 +424,7 @@ pub struct ModelWeights<'a> {
 
 impl<'a> ModelWeights<'a> {
     pub fn from_gguf(model: &'a GgufModel<'a>, layers: usize) -> Result<Self, GgufError> {
+        let gdn_v_grouped=model.metadata_value("prism.hadamard.gdn_v_grouped").and_then(|v|v.as_bool()).unwrap_or(false);
         let token_embedding = matrix(model, find_tensor(model, &["token_embd.weight"])?)?;
         let output = matrix(
             model,
@@ -457,6 +483,7 @@ impl<'a> ModelWeights<'a> {
             }
 
             return Ok(Self {
+                gdn_v_grouped,
                 token_embedding,
                 output,
                 final_norm,
@@ -534,6 +561,7 @@ impl<'a> ModelWeights<'a> {
             });
         }
         Ok(Self {
+            gdn_v_grouped,
             token_embedding,
             output,
             final_norm,
@@ -593,6 +621,9 @@ fn matrix<'a>(
         .map_err(|_| GgufError::CountTooLarge("tensor dimension", tensor.dimensions[0]))?;
     let rows = usize::try_from(tensor.dimensions[1])
         .map_err(|_| GgufError::CountTooLarge("tensor dimension", tensor.dimensions[1]))?;
+    let _ = rows.checked_mul(cols).ok_or_else(|| GgufError::InvalidFormat("matrix element count overflow".into()))?;
+    let alignment=if tensor.ggml_type==0 {4} else if tensor.ggml_type==143 {1} else {2};
+    if !(model.tensor_bytes(tensor,0)?.as_ptr() as usize).is_multiple_of(alignment){return Err(GgufError::InvalidFormat("unaligned tensor storage".into()));}
     if !cols.is_multiple_of(32) {
         return Err(GgufError::InvalidFormat(format!(
             "tensor {} columns are not a multiple of 32",
@@ -601,6 +632,7 @@ fn matrix<'a>(
     }
 
     match tensor.ggml_type {
+        GGML_TYPE_F32 => Ok(QuantizedMatrix::F32(f32_matrix(model,tensor)?)),
         GGML_TYPE_Q1_0 => {
             if !cols.is_multiple_of(128) {
                 return Err(GgufError::InvalidFormat(format!(
@@ -626,8 +658,9 @@ fn matrix<'a>(
         }
         GGML_TYPE_PTQ1_0 => {
             // 7 bytes per 32 elements (1.75 bits per weight)
-            let bytes = model.tensor_bytes(tensor, (rows * cols * 7) / 32)?;
-            Ok(QuantizedMatrix::PTQ1(PTQ1Matrix { bytes, rows, cols }))
+            if !cols.is_multiple_of(128){return Err(GgufError::InvalidFormat("PTQ columns must be divisible by 128".into()));}
+            let bytes = model.tensor_bytes(tensor, rows * (cols / 128) * 28)?;
+            Ok(QuantizedMatrix::PTQ1(PTQ1Matrix { bytes, rows, cols, rotation: super::hadamard::Rotation::for_tensor(model,tensor)? }))
         }
         other => Err(GgufError::InvalidFormat(format!(
             "tensor {} has unsupported ggml_type {}",
@@ -648,7 +681,9 @@ fn vector<'a>(
     }
     let len = usize::try_from(tensor.dimensions[0])
         .map_err(|_| GgufError::CountTooLarge("tensor dimension", tensor.dimensions[0]))?;
-    let bytes = model.tensor_bytes(tensor, len * std::mem::size_of::<f32>())?;
+    let size=len.checked_mul(4).ok_or_else(||GgufError::InvalidFormat("FP32 vector size overflow".into()))?;
+    let bytes = model.tensor_bytes(tensor, size)?;
+    if !(bytes.as_ptr()as usize).is_multiple_of(4){return Err(GgufError::InvalidFormat("unaligned FP32 vector".into()));}
     Ok(F32Vector { bytes, len })
 }
 
@@ -666,6 +701,22 @@ fn f32_matrix<'a>(
         .map_err(|_| GgufError::CountTooLarge("tensor dimension", tensor.dimensions[0]))?;
     let rows = usize::try_from(tensor.dimensions[1])
         .map_err(|_| GgufError::CountTooLarge("tensor dimension", tensor.dimensions[1]))?;
-    let bytes = model.tensor_bytes(tensor, rows * cols * std::mem::size_of::<f32>())?;
+    let size=rows.checked_mul(cols).and_then(|v|v.checked_mul(4)).ok_or_else(||GgufError::InvalidFormat("FP32 matrix size overflow".into()))?;
+    let bytes = model.tensor_bytes(tensor, size)?;
+    if !(bytes.as_ptr()as usize).is_multiple_of(4){return Err(GgufError::InvalidFormat("unaligned FP32 matrix".into()));}
     Ok(F32Matrix { bytes, rows, cols })
+}
+
+#[cfg(test)]
+mod native_tests {
+    use super::*;
+    #[test]
+    fn fp32_projection_matches_dense_math_and_checks_shapes() {
+        let values=[1.0f32,-2.0,0.5,4.0,0.0,-1.0];
+        let bytes:Vec<u8>=values.iter().flat_map(|v|v.to_le_bytes()).collect();
+        let m=F32Matrix{bytes:&bytes,rows:2,cols:3};let mut y=[0.0;2];
+        m.gemv(&[2.0,3.0,4.0],&mut y).unwrap();assert_eq!(y,[-2.0,4.0]);
+        assert!(m.gemv(&[1.0],&mut y).is_err());assert_eq!(y,[-2.0,4.0]);
+        assert!(m.gemv(&[1.0;3],&mut[0.0]).is_err());
+    }
 }

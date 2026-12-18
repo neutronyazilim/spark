@@ -11,3 +11,4 @@ pub use qwen35::{
 };
 pub use weights::{CudaLayerWeights, CudaMatrix, CudaModelWeights};
 pub mod sq0_8;
+pub mod reference;
