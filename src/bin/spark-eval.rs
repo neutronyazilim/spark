@@ -21,6 +21,20 @@ fn output_rate(latencies: &[f64], stopped: bool, seconds: f64) -> (usize, Option
     };
     (emitted, rate)
 }
+// Keep the bounded activation format while sampling every independent sequence.
+fn capture_tail(value: Option<&str>, sequences: usize) -> Result<Option<usize>, String> {
+    value
+        .map(|text| {
+            text.parse::<usize>()
+                .ok()
+                .filter(|&tail| tail > 0 && tail.checked_mul(sequences).is_some_and(|n| n <= 128))
+                .ok_or_else(|| {
+                    "SPARK_CAPTURE_TAIL_TOKENS must be positive and tail * sequence count <= 128"
+                        .into()
+                })
+        })
+        .transpose()
+}
 fn run() -> Result<(), Box<dyn std::error::Error>> {
     let a: Vec<_> = std::env::args().skip(1).collect();
     if a.len() < 3 {
@@ -109,6 +123,16 @@ fn run() -> Result<(), Box<dyn std::error::Error>> {
                 return Err("calibration output directory must be empty; preserve prior datasets separately".into());
             }
         }
+        let tail = if capture {
+            capture_tail(
+                std::env::var("SPARK_CAPTURE_TAIL_TOKENS").ok().as_deref(),
+                sequences.len(),
+            )?
+        } else {
+            None
+        };
+        let capture_root = std::env::var_os("SPARK_CAPTURE_DIR");
+        let mut captured_total = 0usize;
         let mut out = if capture {
             None
         } else {
@@ -121,7 +145,19 @@ fn run() -> Result<(), Box<dyn std::error::Error>> {
             session.reset();
             let start = Instant::now();
             if capture {
-                session.push_tokens(tokens)?;
+                if let Some(tail) = tail {
+                    let split = tokens.len().saturating_sub(tail);
+                    // Warm recurrent/KV state with the entire original prefix;
+                    // only the tail contributes stored reconstruction records.
+                    std::env::remove_var("SPARK_CAPTURE_DIR");
+                    session.push_tokens(&tokens[..split])?;
+                    std::env::set_var("SPARK_CAPTURE_DIR", capture_root.as_ref().unwrap());
+                    captured_total += tokens.len() - split;
+                    std::env::set_var("SPARK_CAPTURE_MAX_SAMPLES", captured_total.to_string());
+                    session.push_tokens(&tokens[split..])?;
+                } else {
+                    session.push_tokens(tokens)?;
+                }
             } else {
                 for pair in tokens.windows(2) {
                     session.push_tokens(&pair[..1])?;
@@ -145,7 +181,7 @@ fn run() -> Result<(), Box<dyn std::error::Error>> {
         if let Some(out) = out.as_mut() {
             out.flush()?;
         }
-        let report = json!({"command":a[0],"source":a[1],"dataset":a[2],"backend":backend,"execution":execution,"residency":residency,"compressed_archive":std::env::var("SPARK_VQ_MODEL").ok(),"independent_sequences":reports,"scored_positions":position,"self_comparison":if capture {None}else{Some(quality.report()?)},"scope":"native teacher forcing with state reset per independent sequence; self-comparison is not evidence of candidate quality; compare original/candidate traces separately"});
+        let report = json!({"capture_tail_tokens_per_sequence":tail,"selected_capture_token_count":if tail.is_some(){Some(captured_total)}else{None},"command":a[0],"source":a[1],"dataset":a[2],"backend":backend,"execution":execution,"residency":residency,"compressed_archive":std::env::var("SPARK_VQ_MODEL").ok(),"independent_sequences":reports,"scored_positions":position,"self_comparison":if capture {None}else{Some(quality.report()?)},"scope":"native teacher forcing with state reset per independent sequence; self-comparison is not evidence of candidate quality; compare original/candidate traces separately"});
         let path = if capture {
             a[3].clone()
         } else {
@@ -240,6 +276,14 @@ fn main() {
 #[cfg(test)]
 mod tests {
     use super::output_rate;
+    #[test]
+    fn tail_capture_is_bounded_across_all_sequences() {
+        assert_eq!(super::capture_tail(None, 8).unwrap(), None);
+        assert_eq!(super::capture_tail(Some("16"), 8).unwrap(), Some(16));
+        for value in ["0", "17", "-1", "bad", "18446744073709551616"] {
+            assert!(super::capture_tail(Some(value), 8).is_err());
+        }
+    }
     #[test]
     fn eos_and_cached_single_sample_cannot_be_reported_as_generation_throughput() {
         assert_eq!(output_rate(&[0.0001], true, 0.0001), (0, None));

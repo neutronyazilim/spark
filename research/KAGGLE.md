@@ -68,3 +68,14 @@ and model archives. It fails on a failed worker, missing status artifact or
 reported experiment error. Updated jobs print phase heartbeats, print candidate
 metrics as they are measured, and also profile original-model generation.
 Changes committed after a submission affect only subsequently prepared jobs.
+
+Subsequent balanced-capture jobs set `SPARK_CAPTURE_TAIL_TOKENS=16` for eight
+independent training sequences. Spark warms each full original prefix without
+recording, then records its last 16 tokens. The recurrent/KV state is preserved
+between prefix and tail, and reset between sequences. Native validation bounds
+`tail * sequence_count` to 128. Each projection's actual record count is checked
+against the selected total. This keeps storage bounded while representing all
+training sequences rather than only the first sequences before a global cap.
+These jobs also compare a refitted boundary-protected model and sensitivity
+upgrades within its remaining serialized budget. Additional affine fitting and
+six-bit allocation must still pass the independent full-model quality checks.

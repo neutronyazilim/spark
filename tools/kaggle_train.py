@@ -4,6 +4,7 @@ import json
 import os
 from pathlib import Path
 import shutil
+import struct
 import subprocess
 import time
 import urllib.request
@@ -12,7 +13,7 @@ ROOT = Path('/kaggle/temp/spark')
 OUT = Path('/kaggle/working/spark-results')
 OUT.mkdir(parents=True, exist_ok=True)
 os.chdir(ROOT)
-ENV = dict(os.environ, SPARK_GPU_WEIGHT_BUDGET_BYTES='8000000000', SPARK_CAPTURE_MAX_SAMPLES='128', SPARK_EVAL_PROFILE='1')
+ENV = dict(os.environ, SPARK_GPU_WEIGHT_BUDGET_BYTES='8000000000', SPARK_CAPTURE_MAX_SAMPLES='128', SPARK_CAPTURE_TAIL_TOKENS='16', SPARK_EVAL_PROFILE='1')
 ENV['PATH'] = str(Path.home() / '.cargo/bin') + ':' + ENV['PATH']
 STATE = {'started_unix': time.time(), 'phases': [], 'scope': 'native learned vector codebooks and affine projection reconstruction; not full nonlinear layer reconstruction', 'serialized_limit_bytes': 3300000000, 'gpu_use': 'device 0 only; GPU memory is not pooled'}
 
@@ -87,6 +88,18 @@ def main():
     cal = ROOT / 'calibration'
     cal.mkdir(exist_ok=False)
     run('teacher-capture', [ev, 'calibrate', model, train, OUT / 'calibration.json', 'hybrid'], {'SPARK_CAPTURE_DIR': cal})
+    selected = json.loads((OUT / 'calibration.json').read_text())['selected_capture_token_count']
+    capture_counts = {}
+    for path in cal.glob('*.cal'):
+        with path.open('rb') as stream:
+            magic, cols, rows, reserved = struct.unpack('<8sQQQ', stream.read(32))
+        stride = (cols + rows) * 4
+        assert magic == b'SPKCAL1\0' and reserved == 0 and stride > 0
+        count, remainder = divmod(path.stat().st_size - 32, stride)
+        assert remainder == 0 and count == selected, f'{path.name}: unexpected capture count'
+        capture_counts[path.name] = count
+    assert len(capture_counts) == 400, 'expected all native compressed projections'
+    (OUT / 'capture-counts.json').write_text(json.dumps(capture_counts, indent=2))
     candidates = []
     def evaluate(name, archive):
         size = archive.stat().st_size
@@ -116,6 +129,12 @@ def main():
     names = ROOT / 'research/results/bonsai25-quality33/exact-boundary-blocks-names.json'
     run('restore-boundaries', [vq, 'restore', model, affine, names, boundary, '3300000000'])
     evaluate('boundary', boundary)
+    boundary_fit = ROOT / 'boundary-refitted.svq'
+    boundary_mixed = ROOT / 'boundary-mixed.svq'
+    run('boundary-reconstruct', [vq, 'reconstruct', model, boundary, cal, boundary_fit, '3300000000'])
+    evaluate('boundary-refitted', boundary_fit)
+    run('boundary-sensitivity-mixed', [vq, 'refine', model, boundary_fit, cal, OUT / 'boundary-reconstruct.stdout.log', boundary_mixed, '3300000000', '400'])
+    evaluate('boundary-mixed', boundary_mixed)
     best = min(candidates)
     retained = [c for c in candidates if c[2].exists()]
     chosen = min(retained)
