@@ -449,21 +449,7 @@ Experimental features should not be considered production-ready unless explicitl
 
 ## Contributing
 
-Contributions are welcome.
-
-Areas of interest include:
-
-- Compute kernel optimization.
-- Model architecture support.
-- Memory management.
-- Quantization and compression research.
-- Hardware backend development.
-- Testing and benchmarking.
-- Documentation.
-
-For substantial architectural changes, please open an issue before submitting a pull request.
-
-All contributions should comply with the repository's contribution and licensing policies.
+Contributions are welcome. Please read our [Contribution Guidelines](CONTRIBUTING.md) before submitting a pull request.
 
 ## Support
 
